@@ -50,7 +50,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAsidV1vN3JYipevqUAwEsy44em1jLD9aU',
+    apiKey: 'AIzaSyDvytBrikiD0mWPzsoX3xckoGniZIbfxKk',
     appId: '1:47506105642:android:05090c4e988c5493c22a53',
     messagingSenderId: '47506105642',
     projectId: 'smart-byte-1c7e0',
@@ -83,4 +83,5 @@ class DefaultFirebaseOptions {
     authDomain: 'smart-byte-1c7e0.firebaseapp.com',
     storageBucket: 'smart-byte-1c7e0.firebasestorage.app',
   );
+
 }
