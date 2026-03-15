@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:simple_barcode_scanner/simple_barcode_scanner.dart';
 
 class BarCode extends StatefulWidget {
   const BarCode({super.key});
@@ -10,6 +11,25 @@ class BarCode extends StatefulWidget {
 class _BarCodeState extends State<BarCode> {
   String _scanResult = 'Unknown';
   final TextEditingController _manualInputController = TextEditingController();
+
+  Future<void> _scanBarcode() async {
+    String? res = await SimpleBarcodeScanner.scanBarcode(
+      context,
+      barcodeAppBar: const BarcodeAppBar(
+        appBarTitle: 'Scan Barcode',
+        centerTitle: false,
+        enableBackButton: true,
+        backButtonIcon: Icon(Icons.arrow_back_ios),
+      ),
+      isShowFlashIcon: true,
+      delayMillis: 2000,
+      cameraFace: CameraFace.back,
+    );
+
+    if (res != null && res != '-1') {
+      _processBarcode(res);
+    }
+  }
 
   void _processBarcode(String barcode) {
     setState(() {
@@ -33,12 +53,7 @@ class _BarCodeState extends State<BarCode> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ElevatedButton.icon(
-              onPressed: () {
-                //do camera scanner
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Scanner functionality coming soon!')),
-                );
-              },
+              onPressed: _scanBarcode,
               icon: const Icon(Icons.qr_code_scanner),
               label: const Text('Open Scanner'),
               style: ElevatedButton.styleFrom(
@@ -74,10 +89,7 @@ class _BarCodeState extends State<BarCode> {
               ],
             ),
             const SizedBox(height: 30),
-            Text('Scan Result: $_scanResult', 
-              style: const TextStyle(fontWeight: FontWeight.bold), 
-              textAlign: TextAlign.center
-            ),
+            Text('Scan Result: $_scanResult', style: const TextStyle(fontWeight: FontWeight.bold), textAlign: TextAlign.center),
           ],
         ),
       ),
