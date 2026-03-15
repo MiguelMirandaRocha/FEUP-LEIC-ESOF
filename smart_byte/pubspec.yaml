@@ -36,6 +36,8 @@ dependencies:
   cupertino_icons: ^1.0.8
   simple_barcode_scanner: ^0.4.0
   http: ^1.2.2
+  firebase_core: ^4.5.0
+  cloud_firestore: ^6.1.3
 
 dev_dependencies:
   flutter_test:
