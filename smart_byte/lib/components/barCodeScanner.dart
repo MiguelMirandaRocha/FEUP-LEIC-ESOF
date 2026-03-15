@@ -153,17 +153,33 @@ class _BarCodeState extends State<BarCode> {
             if (_errorMessage != null)
               Text(_errorMessage!, style: const TextStyle(color: Colors.red), textAlign: TextAlign.center),
             if (_product != null) ...[
-              if (_product!.productName != null)
+              if (_product!.productName != null && _product!.productName!.isNotEmpty)
                 Text('Name: ${_product!.productName}', 
                   style: Theme.of(context).textTheme.titleLarge,
                   textAlign: TextAlign.center,
+                )
+              else
+                const TextField(
+                  decoration: InputDecoration(
+                    labelText: 'Product name not found. Enter name:',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              const SizedBox(height: 5),
-              if (_product!.brands != null)
-                Text('Brand: ${_product!.brands}', textAlign: TextAlign.center,),
+              const SizedBox(height: 15),
+              if (_product!.brands != null && _product!.brands!.isNotEmpty)
+                Text('Brand: ${_product!.brands}', textAlign: TextAlign.center,)
+              else
+                const TextField(
+                  decoration: InputDecoration(
+                    labelText: 'Brand not found. Enter brand:',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
               const SizedBox(height: 15),
               if (_product!.imageFrontUrl != null)
-                Center(child: Image.network(_product!.imageFrontUrl!, height: 200)),
+                Center(child: Image.network(_product!.imageFrontUrl!, height: 200))
+              else
+                const Text('No image available', textAlign: TextAlign.center, style: TextStyle(fontStyle: FontStyle.italic)),
             ]
           ],
         ),
