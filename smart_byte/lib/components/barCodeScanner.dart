@@ -77,6 +77,25 @@ class _BarCodeState extends State<BarCode> {
     }
   }
 
+  String? _getProductName() {
+    if (_productInfo == null) return null;
+    return _productInfo!['product_name'] ??
+        _productInfo!['product_name_pt'] ??
+        _productInfo!['product_name_en'] ??
+        _productInfo!['generic_name'] ??
+        _productInfo!['generic_name_pt'] ??
+        'Unknown Name';
+  }
+
+  String? _getProductBrand() {
+    if (_productInfo == null) return null;
+    return _productInfo!['brands'] ??
+        _productInfo!['brand_owner'] ??
+        (_productInfo!['brands_tags'] != null && (_productInfo!['brands_tags'] as List).isNotEmpty 
+            ? _productInfo!['brands_tags'][0].toString().replaceAll('en:', '') 
+            : 'Unknown Brand');
+  }
+
   @override
   void dispose() {
     _manualInputController.dispose();
@@ -136,8 +155,17 @@ class _BarCodeState extends State<BarCode> {
               if (_productInfo!.containsKey('error'))
                 Text(_productInfo!['error'], style: const TextStyle(color: Colors.red), textAlign: TextAlign.center)
               else ...[
-                Text('Raw Data Fetched Successfully!', style: const TextStyle(color: Colors.green), textAlign: TextAlign.center),
-                // We will add the UI polish and image display in the next commit!
+                if (_getProductName() != null)
+                  Text('Name: ${_getProductName()}', 
+                    style: Theme.of(context).textTheme.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                const SizedBox(height: 5),
+                if (_getProductBrand() != null)
+                  Text('Brand: ${_getProductBrand()}', textAlign: TextAlign.center,),
+                const SizedBox(height: 15),
+                if (_productInfo!['image_url'] != null)
+                  Center(child: Image.network(_productInfo!['image_url'], height: 200)),
               ]
             ]
           ],
