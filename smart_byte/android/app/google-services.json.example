@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "47506105642",
-    "project_id": "smart-byte-1c7e0",
-    "storage_bucket": "smart-byte-1c7e0.firebasestorage.app"
+    "project_number": "SEU_PROJECT_NUMBER",
+    "project_id": "seu-project-id",
+    "storage_bucket": "seu-project-id.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:47506105642:android:05090c4e988c5493c22a53",
+        "mobilesdk_app_id": "1:SEU_PROJECT_NUMBER:android:XXXXXXXX",
         "android_client_info": {
           "package_name": "com.example.smart_byte"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDvytBrikiD0mWPzsoX3xckoGniZIbfxKk"
+          "current_key": "SUA_CHAVE_ANDROID_AQUI"
         }
       ],
       "services": {
