@@ -1,7 +1,6 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:simple_barcode_scanner/simple_barcode_scanner.dart';
-import 'package:http/http.dart' as http;
+import 'package:openfoodfacts/openfoodfacts.dart';
 
 class BarCode extends StatefulWidget {
   const BarCode({super.key});
@@ -12,7 +11,8 @@ class BarCode extends StatefulWidget {
 
 class _BarCodeState extends State<BarCode> {
   String _scanResult = 'Unknown';
-  Map<String, dynamic>? _productInfo;
+  Product? _product;
+  String? _errorMessage;
   bool _isLoading = false;
   
   final TextEditingController _manualInputController = TextEditingController();
@@ -40,60 +40,59 @@ class _BarCodeState extends State<BarCode> {
     setState(() {
       _scanResult = barcode;
       _isLoading = true;
-      _productInfo = null;
+      _product = null;
+      _errorMessage = null;
     });
     _fetchProductInfo(barcode);
   }
 
   Future<void> _fetchProductInfo(String barcode) async {
     try {
-      final url = Uri.parse('https://world.openfoodfacts.org/api/v2/product/$barcode.json');
-      final response = await http.get(url);
+      OpenFoodAPIConfiguration.userAgent = UserAgent(
+        name: 'Smart Byte',
+        system: 'Flutter Device',
+      );
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        if (data['status'] == 1) {
-          setState(() {
-            _productInfo = data['product'];
-            _isLoading = false;
-          });
-        } else {
-          setState(() {
-            _productInfo = {'error': 'Product not found'};
-            _isLoading = false;
-          });
-        }
+      final ProductQueryConfiguration configuration = ProductQueryConfiguration(
+        barcode,
+        language: OpenFoodFactsLanguage.PORTUGUESE,
+        fields: [
+          ProductField.NAME,
+          ProductField.BRANDS,
+          ProductField.IMAGE_FRONT_URL,
+        ],
+        version: ProductQueryVersion.v3,
+      );
+
+      final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(configuration);
+
+      if (result.status == ProductResultV3.statusSuccess) {
+        setState(() {
+          _product = result.product;
+          _isLoading = false;
+        });
       } else {
         setState(() {
-          _productInfo = {'error': 'Failed to fetch data'};
+          _errorMessage = 'Product not found';
           _isLoading = false;
         });
       }
     } catch (e) {
+      String errorMessage = 'An unexpected error occurred.';
+      final eStr = e.toString();
+      if (eStr.contains('SocketException') || eStr.contains('Failed host lookup')) {
+        errorMessage = 'No internet connection.';
+      } else if (eStr.contains('TimeoutException')) {
+        errorMessage = 'Connection timed out.';
+      } else if (eStr.contains('FormatException')) {
+        errorMessage = 'Invalid data received.';
+      }
+
       setState(() {
-        _productInfo = {'error': 'Error: $e'};
+        _errorMessage = errorMessage;
         _isLoading = false;
       });
     }
-  }
-
-  String? _getProductName() {
-    if (_productInfo == null) return null;
-    return _productInfo!['product_name'] ??
-        _productInfo!['product_name_pt'] ??
-        _productInfo!['product_name_en'] ??
-        _productInfo!['generic_name'] ??
-        _productInfo!['generic_name_pt'] ??
-        'Unknown Name';
-  }
-
-  String? _getProductBrand() {
-    if (_productInfo == null) return null;
-    return _productInfo!['brands'] ??
-        _productInfo!['brand_owner'] ??
-        (_productInfo!['brands_tags'] != null && (_productInfo!['brands_tags'] as List).isNotEmpty 
-            ? _productInfo!['brands_tags'][0].toString().replaceAll('en:', '') 
-            : 'Unknown Brand');
   }
 
   @override
@@ -151,22 +150,20 @@ class _BarCodeState extends State<BarCode> {
             Text('Scan Result: $_scanResult', style: const TextStyle(fontWeight: FontWeight.bold), textAlign: TextAlign.center),
             const SizedBox(height: 20),
             if (_isLoading) const Center(child: CircularProgressIndicator()),
-            if (_productInfo != null) ...[
-              if (_productInfo!.containsKey('error'))
-                Text(_productInfo!['error'], style: const TextStyle(color: Colors.red), textAlign: TextAlign.center)
-              else ...[
-                if (_getProductName() != null)
-                  Text('Name: ${_getProductName()}', 
-                    style: Theme.of(context).textTheme.titleLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                const SizedBox(height: 5),
-                if (_getProductBrand() != null)
-                  Text('Brand: ${_getProductBrand()}', textAlign: TextAlign.center,),
-                const SizedBox(height: 15),
-                if (_productInfo!['image_url'] != null)
-                  Center(child: Image.network(_productInfo!['image_url'], height: 200)),
-              ]
+            if (_errorMessage != null)
+              Text(_errorMessage!, style: const TextStyle(color: Colors.red), textAlign: TextAlign.center),
+            if (_product != null) ...[
+              if (_product!.productName != null)
+                Text('Name: ${_product!.productName}', 
+                  style: Theme.of(context).textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+              const SizedBox(height: 5),
+              if (_product!.brands != null)
+                Text('Brand: ${_product!.brands}', textAlign: TextAlign.center,),
+              const SizedBox(height: 15),
+              if (_product!.imageFrontUrl != null)
+                Center(child: Image.network(_product!.imageFrontUrl!, height: 200)),
             ]
           ],
         ),
