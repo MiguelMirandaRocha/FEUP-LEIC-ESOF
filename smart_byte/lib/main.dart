@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:openfoodfacts/openfoodfacts.dart';
 
 import 'components/barCodeScanner.dart';
+import 'components/add_product_by_search.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'services/user_foods_service.dart';
@@ -39,8 +40,21 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   final UserFoodsService _userFoodsService = UserFoodsService();
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
 
   Future<void> _addToMyFoods(String barcode, Product product, String? expiryDate) async {
     await _userFoodsService.addFood(barcode, product, expiryDate: expiryDate);
@@ -52,14 +66,31 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('Smart Byte'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: const [
+            Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
+            Tab(icon: Icon(Icons.search), text: 'Pesquisar'),
+          ],
+        ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: BarCode(onAddToMyFoods: _addToMyFoods),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    child: BarCode(onAddToMyFoods: _addToMyFoods),
+                  ),
+                ),
+                SingleChildScrollView(
+                  child: AddProductBySearch(onAddToMyFoods: _addToMyFoods),
+                ),
+              ],
             ),
           ),
           const Padding(
@@ -85,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (docs.isEmpty) {
                   return const Center(
                     child: Text(
-                      'Ainda não tens alimentos. Escaneia um código de barras e adiciona.',
+                      'Ainda não tens alimentos. Usa o Scanner ou Pesquisar para adicionar.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey),
                     ),
