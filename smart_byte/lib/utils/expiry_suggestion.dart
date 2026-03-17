@@ -1,5 +1,7 @@
 import 'package:openfoodfacts/openfoodfacts.dart';
 
+import '../models/predefined_food.dart';
+
 /// Suggests a typical expiry duration (in days) based on product name and categories.
 /// The barcode only identifies the product type; actual expiry depends on the batch, so this is a rough guide.
 int? suggestExpiryDays(Product? product) {
@@ -44,4 +46,46 @@ int? suggestExpiryDays(Product? product) {
 
 bool _matches(String text, List<String> keywords) {
   return keywords.any((k) => text.contains(k));
+}
+
+/// Suggests a typical expiry duration (in days) for a predefined catalog food.
+/// This is used in manual add flow.
+int? suggestExpiryDaysForPredefined(PredefinedFood? food) {
+  if (food == null) return null;
+
+  switch (food.key) {
+    case 'milk':
+    case 'yogurt':
+    case 'bread':
+      return 7;
+    case 'meat':
+    case 'fish':
+      return 5;
+    case 'eggs':
+    case 'cheese':
+      return 21;
+    case 'butter':
+      return 60;
+    case 'juice':
+      return 45;
+    case 'cereal':
+    case 'cookies':
+      return 180;
+    case 'pasta':
+    case 'rice':
+    case 'canned':
+    case 'coffee':
+    case 'tea':
+    case 'oil':
+    case 'chocolate':
+      return 365;
+  }
+
+  // Tag-based fallback.
+  if (food.tags.contains('dairy')) return 14;
+  if (food.tags.contains('meat') || food.tags.contains('fish')) return 5;
+  if (food.tags.contains('grain') || food.tags.contains('pantry')) return 180;
+  if (food.tags.contains('drink')) return 30;
+
+  return 7;
 }

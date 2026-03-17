@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:openfoodfacts/openfoodfacts.dart';
 
 import 'components/barCodeScanner.dart';
 import 'components/add_product_by_search.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'models/predefined_food.dart';
 import 'services/user_foods_service.dart';
 
 void main() async {
@@ -56,8 +56,35 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
-  Future<void> _addToMyFoods(String barcode, Product product, String? expiryDate) async {
-    await _userFoodsService.addFood(barcode, product, expiryDate: expiryDate);
+  Future<void> _addPredefinedFoodManual(PredefinedFood food, String? brand, String expiryDate, int quantity) async {
+    await _userFoodsService.addPredefinedFood(
+      food: food,
+      brand: brand,
+      expiryDate: expiryDate,
+      quantity: quantity,
+      source: 'manual',
+    );
+  }
+
+  Future<void> _addPredefinedFoodFromScan(
+    PredefinedFood food,
+    String? brand,
+    String expiryDate,
+    int quantity,
+    String? barcode,
+    String? imageUrl,
+    Map<String, dynamic>? sourceProductData,
+  ) async {
+    await _userFoodsService.addPredefinedFood(
+      food: food,
+      brand: brand,
+      expiryDate: expiryDate,
+      quantity: quantity,
+      barcode: barcode,
+      imageFrontUrl: imageUrl,
+      sourceProductData: sourceProductData,
+      source: 'scan',
+    );
   }
 
   @override
@@ -84,11 +111,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 SingleChildScrollView(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: BarCode(onAddToMyFoods: _addToMyFoods),
+                    child: BarCode(onAddToMyFoods: _addPredefinedFoodFromScan),
                   ),
                 ),
                 SingleChildScrollView(
-                  child: AddProductBySearch(onAddToMyFoods: _addToMyFoods),
+                  child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
                 ),
               ],
             ),
@@ -128,8 +155,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   itemBuilder: (context, index) {
                     final doc = docs[index];
                     final d = doc.data();
-                    final name = d['productName'] as String? ?? 'Sem nome';
-                    final brands = d['brands'] as String? ?? '';
+                  final name = d['name'] as String? ??
+                      d['genericName'] as String? ??
+                      d['productName'] as String? ??
+                      'Sem nome';
+                  final brand = d['brand'] as String? ?? d['brands'] as String? ?? '';
+                  final tags = (d['tags'] as List?)?.map((e) => e.toString()).toList() ?? const <String>[];
+                  // Each item is stored as its own document (quantity=1 implied).
                     final imageUrl = d['imageFrontUrl'] as String?;
                     final expiryDate = d['expiryDate'] as String?;
                     final addedAt = d['addedAt'] as Timestamp?;
@@ -151,7 +183,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (brands.isNotEmpty) Text(brands),
+                          if (brand.isNotEmpty) Text('Marca: $brand'),
+                          if (tags.isNotEmpty)
+                            Text(
+                              'Tags: ${tags.join(', ')}',
+                              style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                            ),
                             Text(
                               expiryDate != null && expiryDate.isNotEmpty
                                   ? 'Validade: $expiryDate'
