@@ -46,14 +46,16 @@ class DefaultFirebaseOptions {
     messagingSenderId: '47506105642',
     projectId: 'smart-byte-1c7e0',
     authDomain: 'smart-byte-1c7e0.firebaseapp.com',
+    databaseURL: 'https://smart-byte-1c7e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-byte-1c7e0.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAAAR9hEenGFW7-GdnwHSB340-Bt33Dn_U',
+    apiKey: 'AIzaSyBu8QSSR4hLVivtsxnQdZJTvTa4tid0OBs',
     appId: '1:47506105642:android:05090c4e988c5493c22a53',
     messagingSenderId: '47506105642',
     projectId: 'smart-byte-1c7e0',
+    databaseURL: 'https://smart-byte-1c7e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-byte-1c7e0.firebasestorage.app',
   );
 
@@ -62,6 +64,7 @@ class DefaultFirebaseOptions {
     appId: '1:47506105642:ios:deb9c5ebeab05c18c22a53',
     messagingSenderId: '47506105642',
     projectId: 'smart-byte-1c7e0',
+    databaseURL: 'https://smart-byte-1c7e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-byte-1c7e0.firebasestorage.app',
     iosBundleId: 'com.example.smartByte',
   );
@@ -71,6 +74,7 @@ class DefaultFirebaseOptions {
     appId: '1:47506105642:ios:deb9c5ebeab05c18c22a53',
     messagingSenderId: '47506105642',
     projectId: 'smart-byte-1c7e0',
+    databaseURL: 'https://smart-byte-1c7e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-byte-1c7e0.firebasestorage.app',
     iosBundleId: 'com.example.smartByte',
   );
@@ -81,6 +85,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '47506105642',
     projectId: 'smart-byte-1c7e0',
     authDomain: 'smart-byte-1c7e0.firebaseapp.com',
+    databaseURL: 'https://smart-byte-1c7e0-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'smart-byte-1c7e0.firebasestorage.app',
   );
+
 }
