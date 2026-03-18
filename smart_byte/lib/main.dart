@@ -36,7 +36,7 @@ class MyApp extends StatelessWidget {
         name: 'joe',
         imagePath: 'assets/images/carrots.png',
         addedDate: DateTime.now(),
-        expirationDate: DateTime.now().add(const Duration(days: 7)),
+        expirationDate: DateTime.now().add(const Duration(days: 0)),
 
       ),
       PantryItem(
