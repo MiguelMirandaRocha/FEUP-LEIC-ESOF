@@ -83,5 +83,4 @@ class DefaultFirebaseOptions {
     authDomain: 'smart-byte-1c7e0.firebaseapp.com',
     storageBucket: 'smart-byte-1c7e0.firebasestorage.app',
   );
-
 }
