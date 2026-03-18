@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'models/predefined_food.dart';
 import 'services/user_foods_service.dart';
+import 'screens/recipe_suggestions_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
   }
 
   @override
@@ -96,10 +97,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
           tabs: const [
             Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
             Tab(icon: Icon(Icons.search), text: 'Pesquisar'),
             Tab(icon: Icon(Icons.calendar_month), text: 'Calendar'),
+            Tab(icon: Icon(Icons.restaurant_menu), text: 'Receitas'),
           ],
         ),
       ),
@@ -120,6 +123,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
                 ),
                 const CalendarBody(),
+                const RecipeSuggestionsScreen(),
               ],
             ),
           ),
