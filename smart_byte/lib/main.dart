@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -99,6 +99,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           tabs: const [
             Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
             Tab(icon: Icon(Icons.search), text: 'Pesquisar'),
+            Tab(icon: Icon(Icons.calendar_month), text: 'Calendar'),
           ],
         ),
       ),
@@ -118,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 SingleChildScrollView(
                   child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
                 ),
+                const CalendarBody(),
               ],
             ),
           ),
