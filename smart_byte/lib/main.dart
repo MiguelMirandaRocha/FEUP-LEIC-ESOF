@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'screens/home_screen.dart';
+import 'screens/calendar_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'components/barCodeScanner.dart';
 import 'components/add_product_by_search.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -47,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -98,6 +99,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           tabs: const [
             Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
             Tab(icon: Icon(Icons.search), text: 'Pesquisar'),
+            Tab(icon: Icon(Icons.calendar_month), text: 'Calendar'),
           ],
         ),
       ),
@@ -117,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 SingleChildScrollView(
                   child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
                 ),
+                const CalendarBody(),
               ],
             ),
           ),
@@ -222,5 +225,44 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   String _formatDate(Timestamp t) {
     final d = t.toDate();
     return '${d.day}/${d.month}/${d.year}';
+  }
+}
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _selectedIndex = 0;
+
+  static const _titles = ['Smart Byte', 'Meal Planner'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(_titles[_selectedIndex]),
+      ),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: const [
+          HomeBody(),
+          CalendarBody(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (i) => setState(() => _selectedIndex = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(
+              icon: Icon(Icons.calendar_month), label: 'Calendar'),
+        ],
+      ),
+    );
   }
 }
