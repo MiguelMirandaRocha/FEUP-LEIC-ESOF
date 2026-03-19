@@ -2,13 +2,13 @@
 
 class PantryItem {
   final String name;
-  final String? imagePath; // optional
+  final String? imagePath;
   final DateTime addedDate;
   final DateTime expirationDate;
 
   PantryItem({
     required this.name,
-    this.imagePath, // not required anymore
+    this.imagePath, 
     required this.addedDate,
     required this.expirationDate,
   });

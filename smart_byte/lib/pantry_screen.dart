@@ -30,7 +30,7 @@ class _PantryScreenState extends State<PantryScreen> {
 
     return filtered;
   }
-
+  //a barra vai representar 30 dias pq se fosse percentagem da validade iam haver barras maiores para item menos perto de expirar
   double _calculateProgress(PantryItem item) {
     final daysLeft = item.expirationDate.difference(DateTime.now()).inDays;
     if (daysLeft >= 30) return 0.0;
@@ -39,7 +39,7 @@ class _PantryScreenState extends State<PantryScreen> {
   }
 
   Color _getProgressColor(double progress) {
-    // Linear interpolation: green → yellow → red
+    if(progress>=1){return Colors.deepPurple;}
     if (progress <= 0.5) {
       return Color.lerp(Colors.green, Colors.yellow, progress * 2)!;
     } else {
@@ -132,7 +132,7 @@ class PantryItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final daysLeft = item.expirationDate.difference(DateTime.now()).inDays;
     return Card(
-      elevation: 4,
+      elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -143,7 +143,7 @@ class PantryItemCard extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [color.withOpacity(0.8), color],
+                colors: [ color],
               ),
             ),
           ),
