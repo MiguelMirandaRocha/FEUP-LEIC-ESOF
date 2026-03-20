@@ -258,33 +258,49 @@ class _RecipeCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      recipe.label,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          recipe.label,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         const Icon(Icons.local_fire_department, size: 14, color: Colors.orange),
                         const SizedBox(width: 4),
-                        Text(
-                          '${recipe.calories.round()} kcal',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        Expanded(
+                          child: Text(
+                            '${recipe.calories.round()} kcal',
+                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
                     if (recipe.totalTime > 0)
-                      Row(
-                        children: [
-                          const Icon(Icons.access_time, size: 14, color: Colors.blue),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${recipe.totalTime.round()} min',
-                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                          ),
-                        ],
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2.0),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.access_time, size: 14, color: Colors.blue),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                '${recipe.totalTime.round()} min',
+                                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                   ],
                 ),
