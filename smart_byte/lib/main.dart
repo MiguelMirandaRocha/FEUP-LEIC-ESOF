@@ -5,6 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'components/barCodeScanner.dart';
 import 'components/add_product_by_search.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'components/auth-page.dart';
 import 'firebase_options.dart';
 import 'models/predefined_food.dart';
 import 'services/user_foods_service.dart';
@@ -12,10 +14,12 @@ import 'screens/recipe_suggestions_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  }
+  
 
   runApp(const MyApp());
 }
@@ -30,7 +34,18 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const HomeScreen(),
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          }
+          if (snapshot.hasData) {
+            return const HomeScreen();
+          }
+          return const AuthScreen();
+        },
+      ),
     );
   }
 }
@@ -59,13 +74,26 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _addPredefinedFoodManual(PredefinedFood food, String? brand, String expiryDate, int quantity) async {
-    await _userFoodsService.addPredefinedFood(
-      food: food,
-      brand: brand,
-      expiryDate: expiryDate,
-      quantity: quantity,
-      source: 'manual',
-    );
+    try {
+      await _userFoodsService.addPredefinedFood(
+        food: food,
+        brand: brand,
+        expiryDate: expiryDate,
+        quantity: quantity,
+        source: 'manual',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Alimento adicionado com sucesso!'), backgroundColor: Colors.green),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao adicionar: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
   }
 
   Future<void> _addPredefinedFoodFromScan(
@@ -77,16 +105,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     String? imageUrl,
     Map<String, dynamic>? sourceProductData,
   ) async {
-    await _userFoodsService.addPredefinedFood(
-      food: food,
-      brand: brand,
-      expiryDate: expiryDate,
-      quantity: quantity,
-      barcode: barcode,
-      imageFrontUrl: imageUrl,
-      sourceProductData: sourceProductData,
-      source: 'scan',
-    );
+    try {
+      await _userFoodsService.addPredefinedFood(
+        food: food,
+        brand: brand,
+        expiryDate: expiryDate,
+        quantity: quantity,
+        barcode: barcode,
+        imageFrontUrl: imageUrl,
+        sourceProductData: sourceProductData,
+        source: 'scan',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Alimento adicionado com sucesso!'), backgroundColor: Colors.green),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Erro ao adicionar: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
   }
 
   @override
@@ -95,6 +136,12 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       appBar: AppBar(
         title: const Text('Smart Byte'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => FirebaseAuth.instance.signOut(),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           isScrollable: true,
@@ -136,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ),
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: _userFoodsService.watchFoods(kLocalUserId),
+              stream: _userFoodsService.watchFoods(),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
                   return Center(

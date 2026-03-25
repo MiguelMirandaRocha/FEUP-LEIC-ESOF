@@ -1,11 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:openfoodfacts/openfoodfacts.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../utils/generic_name.dart';
 import '../models/predefined_food.dart';
-
-/// Temporary user ID until authentication is implemented.
-const String kLocalUserId = 'local_user';
 
 /// Service to add and list user foods in Firestore.
 /// Path: users/{userId}/foods/{docId}
@@ -18,6 +16,10 @@ class UserFoodsService {
       : _firestore = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _firestore;
+
+  String get _currentUserId {
+    return FirebaseAuth.instance.currentUser?.uid ?? 'local_user';
+  }
 
   CollectionReference<Map<String, dynamic>> _foodsCol(String userId) =>
       _firestore.collection('users').doc(userId).collection('foods');
@@ -48,7 +50,7 @@ class UserFoodsService {
 
     // Store each unit as a separate document (not "xN") as requested.
     final batch = _firestore.batch();
-    final col = _foodsCol(kLocalUserId);
+    final col = _foodsCol(_currentUserId);
     for (var i = 0; i < q; i++) {
       batch.set(col.doc(), base);
     }
@@ -68,12 +70,12 @@ class UserFoodsService {
       'expiryDate': expiryDate ?? product.expirationDate,
       'addedAt': FieldValue.serverTimestamp(),
     };
-    await _foodsCol(kLocalUserId).add(doc);
+    await _foodsCol(_currentUserId).add(doc);
   }
 
   /// Stream of the user's foods, ordered by addedAt descending.
-  Stream<QuerySnapshot<Map<String, dynamic>>> watchFoods(String userId) =>
-      _foodsCol(userId)
+  Stream<QuerySnapshot<Map<String, dynamic>>> watchFoods() =>
+      _foodsCol(_currentUserId)
           .orderBy('addedAt', descending: true)
           .snapshots();
 }
