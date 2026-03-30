@@ -160,7 +160,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ],
         bottom: TabBar(
           controller: _tabController,
-          isScrollable: true,
           tabs: const [
             Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
             Tab(icon: Icon(Icons.search), text: 'Pesquisar'),
@@ -170,22 +169,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: BarCode(onAddToMyFoods: _addPredefinedFoodFromScan),
+      body: SafeArea(
+        child: TabBarView(
+          controller: _tabController,
+          children: [
+            SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: BarCode(onAddToMyFoods: _addPredefinedFoodFromScan),
+              ),
             ),
-          ),
-          SingleChildScrollView(
-            child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
-          ),
-          const CalendarBody(),
-          const RecipeSuggestionsScreen(),
-          PantryTab(),
-        ],
+            SingleChildScrollView(
+              child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
+            ),
+            const CalendarBody(),
+            const RecipeSuggestionsScreen(),
+            PantryTab(),
+          ],
+        ),
       ),
     );
   }
