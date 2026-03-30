@@ -141,7 +141,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
           crossAxisCount: 2,
           mainAxisSpacing: 16,
           crossAxisSpacing: 16,
-          childAspectRatio: 0.75,
+          childAspectRatio: 0.65,
         ),
         delegate: SliverChildBuilderDelegate(
           (context, index) {
@@ -182,7 +182,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
           ),
         ),
         SizedBox(
-          height: 220,
+          height: 260,
           child: FutureBuilder<List<Recipe>>(
             future: futureRecipes,
             builder: (context, snapshot) {
@@ -239,7 +239,6 @@ class _RecipeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              flex: 3,
               child: recipe.image.isNotEmpty
                   ? Image.network(
                       recipe.image,
@@ -251,59 +250,52 @@ class _RecipeCard extends StatelessWidget {
                       child: const Icon(Icons.fastfood, size: 50, color: Colors.white),
                     ),
             ),
-            Expanded(
-              flex: 2,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.topLeft,
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    recipe.label,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.local_fire_department, size: 14, color: Colors.orange),
+                      const SizedBox(width: 4),
+                      Expanded(
                         child: Text(
-                          recipe.label,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                          maxLines: 2,
+                          '${recipe.calories.round()} kcal',
+                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.local_fire_department, size: 14, color: Colors.orange),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            '${recipe.calories.round()} kcal',
-                            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (recipe.totalTime > 0)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2.0),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.access_time, size: 14, color: Colors.blue),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                '${recipe.totalTime.round()} min',
-                                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                    ],
+                  ),
+                  if (recipe.totalTime > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4.0),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.access_time, size: 14, color: Colors.blue),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              '${recipe.totalTime.round()} min',
+                              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
           ],
