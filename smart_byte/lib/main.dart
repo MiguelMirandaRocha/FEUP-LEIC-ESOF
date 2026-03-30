@@ -1,8 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-
 import 'components/add_product_by_search.dart';
 import 'components/auth-page.dart';
 import 'components/barCodeScanner.dart';
@@ -15,11 +13,11 @@ import 'services/user_foods_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    // On some platforms/builds, Firebase may auto-initialize from native config.
-    // If it already exists, initializing again throws [core/duplicate-app].
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+    }
   } on FirebaseException catch (e) {
     if (e.code != 'duplicate-app') rethrow;
   }
@@ -62,8 +60,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   final UserFoodsService _userFoodsService = UserFoodsService();
   late TabController _tabController;
 
@@ -79,12 +76,7 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  Future<void> _addPredefinedFoodManual(
-    PredefinedFood food,
-    String? brand,
-    String expiryDate,
-    int quantity,
-  ) async {
+  Future<void> _addPredefinedFoodManual(PredefinedFood food, String? brand, String expiryDate, int quantity) async {
     try {
       await _userFoodsService.addPredefinedFood(
         food: food,
@@ -175,142 +167,22 @@ class _HomeScreenState extends State<HomeScreen>
           ],
         ),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: TabBarView(
+        controller: _tabController,
         children: [
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    child: BarCode(onAddToMyFoods: _addPredefinedFoodFromScan),
-                  ),
-                ),
-                SingleChildScrollView(
-                  child: AddProductBySearch(
-                    onAddPredefinedFood: _addPredefinedFoodManual,
-                  ),
-                ),
-                const CalendarBody(),
-                PantryTab(),
-              ],
+          SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: BarCode(onAddToMyFoods: _addPredefinedFoodFromScan),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Text(
-              'Os teus alimentos',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+          SingleChildScrollView(
+            child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
           ),
-          Expanded(
-            child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: _userFoodsService.watchFoods(),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Text('Erro: ${snapshot.error}'),
-                  );
-                }
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final docs = snapshot.data?.docs ?? [];
-                if (docs.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      'Ainda não tens alimentos. Usa o Scanner ou Pesquisar para adicionar.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  );
-                }
-                return ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  itemCount: docs.length,
-                  itemBuilder: (context, index) {
-                    final doc = docs[index];
-                    final d = doc.data();
-                    final name = d['name'] as String? ??
-                        d['genericName'] as String? ??
-                        d['productName'] as String? ??
-                        'Sem nome';
-                    final brand =
-                        d['brand'] as String? ?? d['brands'] as String? ?? '';
-                    final tags = (d['tags'] as List?)
-                            ?.map((e) => e.toString())
-                            .toList() ??
-                        const <String>[];
-                    final imageUrl = d['imageFrontUrl'] as String?;
-                    final expiryDate = d['expiryDate'] as String?;
-                    final addedAt = d['addedAt'] as Timestamp?;
-
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: ListTile(
-                        leading: imageUrl != null && imageUrl.isNotEmpty
-                            ? Image.network(
-                                imageUrl,
-                                width: 56,
-                                height: 56,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    const Icon(Icons.fastfood, size: 40),
-                              )
-                            : const Icon(Icons.fastfood, size: 40),
-                        title: Text(name),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (brand.isNotEmpty) Text('Marca: $brand'),
-                            if (tags.isNotEmpty)
-                              Text(
-                                'Tags: ${tags.join(', ')}',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.grey[600],
-                                ),
-                              ),
-                            Text(
-                              expiryDate != null && expiryDate.isNotEmpty
-                                  ? 'Validade: $expiryDate'
-                                  : 'Validade: não disponível na API',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontStyle: expiryDate == null
-                                    ? FontStyle.italic
-                                    : FontStyle.normal,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                            if (addedAt != null)
-                              Text(
-                                'Adicionado: ${_formatDate(addedAt)}',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.grey[600],
-                                ),
-                              ),
-                          ],
-                        ),
-                        isThreeLine: true,
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
+          const CalendarBody(),
+          PantryTab(),
         ],
       ),
     );
-  }
-
-  String _formatDate(Timestamp t) {
-    final d = t.toDate();
-    return '${d.day}/${d.month}/${d.year}';
   }
 }

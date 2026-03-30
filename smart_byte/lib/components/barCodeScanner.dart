@@ -241,6 +241,7 @@ class _BarCodeState extends State<BarCode> {
                   onPressed: _pickExpiryDate,
                   icon: const Icon(Icons.calendar_today, size: 18),
                   label: Text(_userPickedExpiry == null ? 'Definir data de validade' : 'Alterar data'),
+
                 ),
               ],
               const SizedBox(height: 15),
