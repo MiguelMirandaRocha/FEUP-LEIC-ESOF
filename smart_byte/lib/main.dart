@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -183,6 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
           ),
           const CalendarBody(),
+          const RecipeSuggestionsScreen(),
           PantryTab(),
         ],
       ),
