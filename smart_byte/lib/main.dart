@@ -36,7 +36,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
+        stream: FirebaseAuth.instance.userChanges(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(
@@ -44,6 +44,9 @@ class MyApp extends StatelessWidget {
             );
           }
           if (snapshot.hasData) {
+            if (!snapshot.data!.emailVerified) {
+              return const AuthScreen();
+            }
             return const HomeScreen();
           }
           return const AuthScreen();
