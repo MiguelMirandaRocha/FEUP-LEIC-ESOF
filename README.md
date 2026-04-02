@@ -33,12 +33,14 @@ Thank you!
 - Dalton Djoesman ([daltonyuiti@hotmail.com](mailto:daltonyuiti@hotmail.com))
 - Gustavo Bastos ([gustpcb1824@gmail.com](mailto:gustpcb1824@gmail.com))
 - Isaac Santos ([isaac.absantos@gmail.com](mailto:isaac.absantos@gmail.com))
-- Miguel Lopes ()
+- Miguel Lopes ([miguellopes.ml5527@gmail.com](mailto:miguellopes.ml5527@gmail.com))
 - Miguel Rocha ([miguelmirandarocha@gmail.com](mailto:miguelmirandarocha@gmail.com))
 
 ---
 
 ## Business Modelling
+
+---
 
 Business modeling in software development involves defining the product's vision, understanding market needs, aligning features with user expectations, and setting the groundwork for strategic planning and execution.
 
@@ -82,15 +84,15 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
   - Local storage is available for offline cache and queued operations.
 - **Conflict Handling (Sync)**: When offline changes are synchronized, the system assumes a simple conflict strategy (e.g., “last update wins” or “operation log replay”) is sufficient for the project scope.
 
----
-
 ## Requirements
+
+---
 
 ### Domain model
 
-
-
 ## Architecture and Design
+
+---
 
 ### Logical Architecture
 
@@ -98,23 +100,38 @@ Smart Byte follows a layered architecture. The UI handles user interaction, the 
 
 Currently, the UI still has a connection to Firebase Auth, however, since that is not the Final implementation goal for the app design, we decided to keep the Logical View simplified and more representative of the future app design.
 
-<img src="docs/uml-logical.png" alt="uml-logical" width="300">
-
 ### Physical Architecture
 
 The Smart Byte mobile application runs on the user's smartphone. The app is built with Flutter and runs entirely client-side, with no intermediate application server. It communicates directly with Google Firebase for user authentication and persistent data storage (pantry items, user profiles); with the Edamam API for recipe search and suggestions; and with Open Food Facts API for barcode-based product lookup.
 
-<img src="docs/uml-physical.png" alt="uml-physical" width="300">
-
-
-
 ### Functional prototype
-
-
 
 ## Project management
 
+---
 
+### Workflow
+
+We manage work using a GitHub Project board with a lightweight Scrum-inspired process. Work items are tracked as user stories and planned into sprint backlogs.
+
+### Definition of Ready (DoR)
+
+A user story is considered **Ready** when:
+
+- It has a clear description and goal (value to the user).
+- It includes a simple UI mockup or a short description of the intended UI flow (when applicable).
+- It has acceptance criteria / acceptance test scenarios (Gherkin-style or equivalent).
+- It has been estimated by the team.
+- It is placed in the sprint/iteration backlog on the project board.
+
+### Definition of Done (DoD)
+
+A user story is considered **Done** when:
+
+- The implementation is merged via a pull request that has been reviewed and approved.
+- Acceptance criteria are met and basic tests/checks pass (unit/integration when applicable).
+- The feature works on a real Android/iOS device (not only an emulator).
+- The change does not break existing core flows (login, pantry, recipe search).
 
 ### Sprint 0
 
