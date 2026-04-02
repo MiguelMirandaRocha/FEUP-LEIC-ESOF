@@ -36,11 +36,7 @@ Thank you!
 - Miguel Lopes ([miguellopes.ml5527@gmail.com](mailto:miguellopes.ml5527@gmail.com))
 - Miguel Rocha ([miguelmirandarocha@gmail.com](mailto:miguelmirandarocha@gmail.com))
 
----
-
 ## Business Modelling
-
----
 
 Business modeling in software development involves defining the product's vision, understanding market needs, aligning features with user expectations, and setting the groundwork for strategic planning and execution.
 
@@ -86,13 +82,9 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
 
 ## Requirements
 
----
-
 ### Domain model
 
 ## Architecture and Design
-
----
 
 ### Logical Architecture
 
@@ -111,8 +103,6 @@ The Smart Byte mobile application runs on the user's smartphone. The app is buil
 ### Functional prototype
 
 ## Project management
-
----
 
 ### Workflow
 
