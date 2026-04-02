@@ -6,6 +6,10 @@ class EdamamService {
   static const String _appId = '5d5e69e0';
   static const String _appKey = '441ab5e4f0e2ec54e386cfa26dfcde36';
   static const String _baseUrl = 'https://api.edamam.com/api/recipes/v2';
+  
+  final http.Client client;
+  
+  EdamamService({http.Client? client}) : client = client ?? http.Client();
 
   Future<List<Recipe>> searchRecipes(String query) async {
     return _fetchRecipes('$_baseUrl?type=public&q=$query&app_id=$_appId&app_key=$_appKey');
@@ -26,7 +30,7 @@ class EdamamService {
 
   Future<List<Recipe>> _fetchRecipes(String url) async {
     try {
-      final response = await http.get(
+      final response = await client.get(
         Uri.parse(url),
         headers: {
           'Edamam-Account-User': _appId,

@@ -11,7 +11,7 @@ import 'screens/pantry_tab.dart';
 import 'services/user_foods_service.dart';
 import 'screens/recipe_suggestions_screen.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     if (Firebase.apps.isEmpty) {
