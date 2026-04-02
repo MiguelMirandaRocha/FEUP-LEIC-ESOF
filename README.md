@@ -100,9 +100,13 @@ Smart Byte follows a layered architecture. The UI handles user interaction, the 
 
 Currently, the UI still has a connection to Firebase Auth, however, since that is not the Final implementation goal for the app design, we decided to keep the Logical View simplified and more representative of the future app design.
 
+![uml-logical](docs/uml-logical.png)
+
 ### Physical Architecture
 
 The Smart Byte mobile application runs on the user's smartphone. The app is built with Flutter and runs entirely client-side, with no intermediate application server. It communicates directly with Google Firebase for user authentication and persistent data storage (pantry items, user profiles); with the Edamam API for recipe search and suggestions; and with Open Food Facts API for barcode-based product lookup.
+
+![uml-physical](docs/uml-physical.png)
 
 ### Functional prototype
 
