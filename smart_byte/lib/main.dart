@@ -9,6 +9,7 @@ import 'models/predefined_food.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/pantry_tab.dart';
 import 'services/user_foods_service.dart';
+import 'screens/recipe_suggestions_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -70,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -166,25 +167,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
             Tab(icon: Icon(Icons.search), text: 'Pesquisar'),
             Tab(icon: Icon(Icons.calendar_month), text: 'Calendar'),
+            Tab(icon: Icon(Icons.restaurant_menu), text: 'Receitas'),
             Tab(icon: Icon(Icons.kitchen), text: 'Pantry'),
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: BarCode(onAddToMyFoods: _addPredefinedFoodFromScan),
+      body: SafeArea(
+        child: TabBarView(
+          controller: _tabController,
+          children: [
+            SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: BarCode(onAddToMyFoods: _addPredefinedFoodFromScan),
+              ),
             ),
-          ),
-          SingleChildScrollView(
-            child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
-          ),
-          const CalendarBody(),
-          PantryTab(),
-        ],
+            SingleChildScrollView(
+              child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
+            ),
+            const CalendarBody(),
+            const RecipeSuggestionsScreen(),
+            PantryTab(),
+          ],
+        ),
       ),
     );
   }
