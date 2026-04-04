@@ -140,18 +140,26 @@ Key achievements
       <img src="docs/search.jpeg" alt="Predefined food search" width="100%"/>
     </td>
     <td align="center" valign="top" width="33%">
+      <strong>Expiry date selection</strong><br><br>
+      <img src="docs/dateDefinition.jpeg" alt="Expiry date selection" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
       <strong>Recipes</strong><br><br>
       <img src="docs/recipes.jpeg" alt="Recipe suggestions" width="100%"/>
     </td>
+  </tr>
+  <tr>
     <td align="center" valign="top" width="33%">
       <strong>Calendar</strong><br><br>
       <img src="docs/calendar.jpeg" alt="Calendar" width="100%"/>
     </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" colspan="3">
+    <td align="center" valign="top" width="33%">
       <strong>Pantry</strong><br><br>
-      <img src="docs/pantry.jpeg" alt="Pantry" style="max-width: 320px; width: 100%;"/>
+      <img src="docs/pantry.jpeg" alt="Pantry" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Food details</strong><br><br>
+      <img src="docs/foodInfo.jpeg" alt="Food item details" width="100%"/>
     </td>
   </tr>
 </table>
