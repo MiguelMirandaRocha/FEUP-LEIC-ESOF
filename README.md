@@ -2,27 +2,25 @@
 
 Welcome to the documentation of *SmartByte*!
 
-This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about *SmartByte*, starting from an high-level vision and going into low-level implementation decisions. 
+This Software Development Report, tailored for LEIC-ES-2025-26, provides comprehensive details about *SmartByte*, starting from a high-level vision and going into low-level implementation decisions. 
 
 It is organised by the following activities: 
 
-- [Business modeling](#Business-Modelling) 
-  - [Product Vision](#Product-Vision)
-  - [Features and Assumptions](#Features-and-Assumptions)
-- [Requirements](#Requirements)
-  - [User stories](#User-stories)
-  - [Domain model](#Domain-model)
-  - [User interfaces](#User-interfaces)
-- [Architecture and Design](#Architecture-And-Design)
-  - [Logical architecture](#Logical-Architecture)
-  - [Physical architecture](#Physical-Architecture)
-  - [Functional prototype](#Functional-Prototype)
-- [Project management](#Project-Management)
-  - [Sprint 0](#Sprint-0)
-  - [Sprint 1](#Sprint-1)
-  - [Sprint 2](#Sprint-2)
-  - [Sprint 3](#Sprint-3)
-  - [Final Release](#Final-Release)
+- [Business modelling](#business-modelling)
+  - [Product Vision](#product-vision)
+  - [Features and Assumptions](#features-and-assumptions)
+- [Requirements](#requirements)
+  - [Domain model](#domain-model)
+- [Architecture and Design](#architecture-and-design)
+  - [Logical architecture](#logical-architecture)
+  - [Physical architecture](#physical-architecture)
+  - [Functional prototype](#functional-prototype)
+- [Project management](#project-management)
+  - [Sprint 0](#sprint-0)
+  - [Sprint 1](#sprint-1)
+  - [Sprint 2](#sprint-2)
+  - [Sprint 3](#sprint-3)
+  - [Final Release](#final-release)
 
 Contributions are expected to be made exclusively by the initial team, but we may open them to the community, after the course, in all areas and topics: requirements, technologies, development, experimentation, testing, etc.
 
@@ -56,9 +54,9 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
 - **Default Expiry Dates & Pantry Sorting**: Every food item must have an expiry date. For predefined foods, the app assigns a default/suggested shelf life (e.g., yogurt ≈ 1 week, rice ≈ 1 year), which users can adjust when adding the item. Users can sort pantry items by expiry date to see what is expiring next.
 - **Meal Planning Calendar**: Users can plan recipes/meals for future dates and view scheduled recipes in a calendar.
 - **Recipe Discovery (Edamam Recipes API)**: Users can search and view recipes fetched from the Edamam API, including key details such as title, image, ingredients list, and basic metadata when available.
-- **Ingredient-Based Filtering (Planned/Partial)**: Users can filter or search recipes using pantry ingredients to reduce food waste and improve meal planning.
-- **Suggested Recipes (Planned)**: The app can propose recipes that match current pantry items and optionally recipes that are “almost possible” (missing a few ingredients).
-- **Photo Support (Planned)**: Users can attach photos to pantry items; photos are intended to be stored in Firebase Storage, with references saved in the database.
+- **Ingredient-Based Filtering**: Users can filter or search recipes using pantry ingredients to reduce food waste and improve meal planning.
+- **Suggested Recipes**: The app can propose recipes that match current pantry items and optionally recipes that are “almost possible” (missing a few ingredients).
+- **Photo Support**: Users can attach photos to pantry items; photos are intended to be stored in Firebase Storage, with references saved in the database.
 - **Offline-First Usage**: Users can add/remove items while offline; changes are queued locally and synchronized when connectivity returns.
 
 #### Assumptions and Dependencies
