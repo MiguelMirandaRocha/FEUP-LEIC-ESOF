@@ -164,7 +164,7 @@ Key achievements
   </tr>
 </table>
 
-Note on current functionality: Please be aware that in this iteration, some buttons and interactive elements are not fully operational. Examples include parts of the calendar / meal planner (UI is in place, but saving and loading planned meals from the backend is still incomplete), and other flows that belong to our roadmap. These will be developed and integrated in subsequent iterations.
+**Note on current functionality:** Please be aware that in this iteration, some buttons and interactive elements are not fully operational. Examples include parts of the calendar / meal planner (UI is in place, but saving and loading planned meals from the backend is still incomplete), and other flows that belong to our roadmap. These will be developed and integrated in subsequent iterations.
 
 ## Project management
 
