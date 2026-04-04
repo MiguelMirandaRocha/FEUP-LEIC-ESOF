@@ -115,7 +115,48 @@ Key achievements
 - **Authentication:** Register, login, and logout with Firebase; session drives which screen is shown.
 - **Pantry:** List user foods from Firestore in real time; add items via catalog search or barcode flow.
 - **Recipes:** Browse and search recipes via Edamam; open recipe pages externally.
-- **Calendar:** UI for weekly/monthly views as a base for future meal planning not fully
+- **Calendar:** UI for weekly/monthly views as a base for future meal planning (persistence not complete yet).
+
+**Screenshots**
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <strong>Account creation</strong><br><br>
+      <img src="docs/accountCreation.jpeg" alt="Account creation" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Login</strong><br><br>
+      <img src="docs/accountLogin.jpeg" alt="Login" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Scanner</strong><br><br>
+      <img src="docs/barScan.jpeg" alt="Barcode scanner" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <strong>Search (catalog)</strong><br><br>
+      <img src="docs/search.jpeg" alt="Predefined food search" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Recipes</strong><br><br>
+      <img src="docs/recipes.jpeg" alt="Recipe suggestions" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Calendar</strong><br><br>
+      <img src="docs/calendar.jpeg" alt="Calendar" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" colspan="3">
+      <strong>Pantry</strong><br><br>
+      <img src="docs/pantry.jpeg" alt="Pantry" style="max-width: 320px; width: 100%;"/>
+    </td>
+  </tr>
+</table>
+
+Note on current functionality: Please be aware that in this iteration, some buttons and interactive elements are not fully operational. Examples include parts of the calendar / meal planner (UI is in place, but saving and loading planned meals from the backend is still incomplete), and other flows that belong to our roadmap. These will be developed and integrated in subsequent iterations.
 
 ## Project management
 
