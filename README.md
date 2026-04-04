@@ -84,6 +84,12 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
 
 ### Domain model
 
+In SmartByte, a **User** is registered with a unique email and password. Each user has a **Pantry**, which acts as an inventory containing a collection of **FoodItems**. Every food item represents a specific instance of a broader **IngredientType** (which defines general details like the name, image, quantity unit, and tag) while tracking specific details like the physical quantity and expiration date.
+
+When a user selects a **Recipe**—which includes details like title, description, image, estimated time, portions, user rating, and a difficulty rating—the required ingredients can be automatically deducted from their pantry. The system does this by matching the **RecipeIngredients** (the required amounts of specific ingredient types) and subtracting that exact quantity from the corresponding food items. Furthermore, the app can suggest recipes based on pantry items that are closest to their expiration dates. Users can then organize these recipes in a calendar by creating a **ScheduledMeal**, categorizing them by title, date, and meal type (Breakfast, Lunch, Dinner, or Snack).
+
+![uml-domain](docs/uml-domain.png)
+
 ## Architecture and Design
 
 ### Logical Architecture
@@ -101,6 +107,15 @@ The Smart Byte mobile application runs on the user's smartphone. The app is buil
 ![uml-physical](docs/uml-physical.png)
 
 ### Functional prototype
+
+In Sprint 0, we delivered a vertical prototype: a runnable Flutter app that connects Firebase Auth + Firestore with Open Food Facts (barcode) and the Edamam recipe API.
+
+Key achievements
+
+- **Authentication:** Register, login, and logout with Firebase; session drives which screen is shown.
+- **Pantry:** List user foods from Firestore in real time; add items via catalog search or barcode flow.
+- **Recipes:** Browse and search recipes via Edamam; open recipe pages externally.
+- **Calendar:** UI for weekly/monthly views as a base for future meal planning not fully
 
 ## Project management
 
@@ -128,6 +143,19 @@ A user story is considered **Done** when:
 - The change does not break existing core flows (login, pantry, recipe search).
 
 ### Sprint 0
+
+#### Retrospective
+**Did well:**
+- Rapid delivery from zero to a functional prototype by focusing on a vertical slice.
+- Early validation of Firebase and external APIs reduced technical uncertainty.
+
+**Do differently:**
+- Break down user stories into smaller tasks earlier to enable more parallel work and smoother reviews.
+- Introduce a lightweight quality checklist earlier (definition of done + basic automated checks).
+
+**Puzzles:**
+- Secure storage of third-party API credentials (Edamam) and management of rate limits/quotas.
+- Final data model decisions (what belongs in Firestore vs Storage vs purely derived UI data).
 
 ### Sprint 1
 
