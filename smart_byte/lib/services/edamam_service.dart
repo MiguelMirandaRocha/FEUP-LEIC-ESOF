@@ -1,10 +1,11 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../models/recipe.dart';
 
 class EdamamService {
-  static const String _appId = '5d5e69e0';
-  static const String _appKey = '441ab5e4f0e2ec54e386cfa26dfcde36';
+  static String get _appId => dotenv.isInitialized ? dotenv.env['EDAMAM_APP_ID'] ?? 'test_id' : 'test_id';
+  static String get _appKey => dotenv.isInitialized ? dotenv.env['EDAMAM_APP_KEY'] ?? 'test_key' : 'test_key';
   static const String _baseUrl = 'https://api.edamam.com/api/recipes/v2';
   
   final http.Client client;
