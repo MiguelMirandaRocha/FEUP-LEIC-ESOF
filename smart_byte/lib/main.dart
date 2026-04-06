@@ -8,11 +8,13 @@ import 'firebase_options.dart';
 import 'models/predefined_food.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/pantry_tab.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'services/user_foods_service.dart';
 import 'screens/recipe_suggestions_screen.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
   try {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(

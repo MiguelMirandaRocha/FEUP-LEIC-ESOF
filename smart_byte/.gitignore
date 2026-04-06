@@ -46,6 +46,7 @@ app.*.map.json
 
 # Firebase / Google services (contém chaves de API – use google-services.json.example como modelo)
 /android/app/google-services.json
+.env
 
 # Firestore seed script (lib/db_ingredient/upload.js) — Admin SDK; nunca commitar a chave
 lib/db_ingredient/serviceAccountKey.json
