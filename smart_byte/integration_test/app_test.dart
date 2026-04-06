@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:smart_byte/main.dart' as app;
 
 void main() {
@@ -27,8 +28,10 @@ void main() {
         expect(passField, findsOneWidget);
 
         // Enter credentials provided
-        await tester.enterText(emailField, 'smartbytet3@gmail.com');
-        await tester.enterText(passField, '123456');
+        final testEmail = dotenv.env['TEST_EMAIL'] ?? 'fallback@example.com';
+        final testPassword = dotenv.env['TEST_PASSWORD'] ?? 'fallback_pass';
+        await tester.enterText(emailField, testEmail);
+        await tester.enterText(passField, testPassword);
 
         // Tap Login
         await tester.tap(loginButtonFinder.first);
