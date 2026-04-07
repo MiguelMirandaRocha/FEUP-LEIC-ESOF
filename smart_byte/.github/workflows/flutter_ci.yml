@@ -1,0 +1,80 @@
+name: Flutter CI
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  test:
+    name: Unit and Widget Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Create .env from secrets
+        env:
+          EDAMAM_APP_ID: ${{ secrets.EDAMAM_APP_ID }}
+          EDAMAM_APP_KEY: ${{ secrets.EDAMAM_APP_KEY }}
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: |
+          echo "EDAMAM_APP_ID=$EDAMAM_APP_ID" > .env
+          echo "EDAMAM_APP_KEY=$EDAMAM_APP_KEY" >> .env
+          echo "TEST_EMAIL=$TEST_EMAIL" >> .env
+          echo "TEST_PASSWORD=$TEST_PASSWORD" >> .env
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run unit and widget tests
+        run: flutter test
+
+  integration_test:
+    name: Integration Tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Create .env from secrets
+        env:
+          EDAMAM_APP_ID: ${{ secrets.EDAMAM_APP_ID }}
+          EDAMAM_APP_KEY: ${{ secrets.EDAMAM_APP_KEY }}
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: |
+          echo "EDAMAM_APP_ID=$EDAMAM_APP_ID" > .env
+          echo "EDAMAM_APP_KEY=$EDAMAM_APP_KEY" >> .env
+          echo "TEST_EMAIL=$TEST_EMAIL" >> .env
+          echo "TEST_PASSWORD=$TEST_PASSWORD" >> .env
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run Integration Tests
+        run: flutter test integration_test -d macos
