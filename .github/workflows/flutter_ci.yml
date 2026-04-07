@@ -1,32 +1,26 @@
-name: Flutter CI
+name: Flutter Tests
 
 on:
   push:
     branches:
       - '**'
 
-defaults:
-  run:
-    working-directory: ./smart_byte
-
 jobs:
-  test:
-    name: Unit and Widget Tests
+  widget-tests:
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./smart_byte
+
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v5
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Setup Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
 
       - name: Create .env from secrets
         env:
@@ -40,31 +34,26 @@ jobs:
           echo "TEST_EMAIL=$TEST_EMAIL" >> .env
           echo "TEST_PASSWORD=$TEST_PASSWORD" >> .env
 
-      - name: Install dependencies
+      - name: Get dependencies
         run: flutter pub get
 
-      - name: Run unit and widget tests
+      - name: Run widget tests
         run: flutter test
 
-  integration_test:
-    name: Integration Tests
-    runs-on: macos-latest
+  integration-tests:
+    runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@v5
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'zulu'
-          java-version: '17'
-
-      - name: Setup Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
 
       - name: Create .env from secrets
+        working-directory: ./smart_byte
         env:
           EDAMAM_APP_ID: ${{ secrets.EDAMAM_APP_ID }}
           EDAMAM_APP_KEY: ${{ secrets.EDAMAM_APP_KEY }}
@@ -76,8 +65,19 @@ jobs:
           echo "TEST_EMAIL=$TEST_EMAIL" >> .env
           echo "TEST_PASSWORD=$TEST_PASSWORD" >> .env
 
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
-      - name: Run Integration Tests
-        run: flutter test integration_test -d macos
+      - name: Run integration tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          working-directory: ./smart_byte
+          api-level: 29
+          arch: x86_64
+          profile: pixel_5
+          script: |
+            flutter pub get
+            flutter test integration_test/app_test.dart
