@@ -10,6 +10,7 @@ It is organised by the following activities:
   - [Product Vision](#product-vision)
   - [Features and Assumptions](#features-and-assumptions)
 - [Requirements](#requirements)
+  - [Validate Requirements](#validate-requirements)
   - [Domain model](#domain-model)
 - [Architecture and Design](#architecture-and-design)
   - [Logical architecture](#logical-architecture)
