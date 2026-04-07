@@ -5,6 +5,10 @@ on:
     branches:
       - '**'
 
+defaults:
+  run:
+    working-directory: ./smart_byte
+
 jobs:
   test:
     name: Unit and Widget Tests
