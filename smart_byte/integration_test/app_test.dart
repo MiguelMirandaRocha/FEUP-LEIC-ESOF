@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -41,6 +42,9 @@ void main() {
       }
 
       // 2. We should now be on HomeScreen
+      print('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
+      print('DEBUG: emailVerified = ${FirebaseAuth.instance.currentUser?.emailVerified}');
+      debugDumpApp();
       expect(find.text('Scanner'), findsWidgets);
 
       // 3. Tab Navigation Flow
