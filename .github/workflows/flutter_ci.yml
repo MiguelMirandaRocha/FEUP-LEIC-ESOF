@@ -48,7 +48,6 @@ jobs:
 
   integration_test:
     name: Integration Tests
-    if: github.ref == 'refs/heads/main'
     runs-on: macos-latest
     steps:
       - name: Checkout code
