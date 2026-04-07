@@ -1,0 +1,90 @@
+name: Flutter Tests
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  widget-tests:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./smart_byte
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create .env from secrets
+        env:
+          EDAMAM_APP_ID: ${{ secrets.EDAMAM_APP_ID }}
+          EDAMAM_APP_KEY: ${{ secrets.EDAMAM_APP_KEY }}
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: |
+          echo "EDAMAM_APP_ID=$EDAMAM_APP_ID" > .env
+          echo "EDAMAM_APP_KEY=$EDAMAM_APP_KEY" >> .env
+          echo "TEST_EMAIL=$TEST_EMAIL" >> .env
+          echo "TEST_PASSWORD=$TEST_PASSWORD" >> .env
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run widget tests
+        run: flutter test
+
+  integration-tests:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create .env from secrets
+        working-directory: ./smart_byte
+        env:
+          EDAMAM_APP_ID: ${{ secrets.EDAMAM_APP_ID }}
+          EDAMAM_APP_KEY: ${{ secrets.EDAMAM_APP_KEY }}
+          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+        run: |
+          echo "EDAMAM_APP_ID=$EDAMAM_APP_ID" > .env
+          echo "EDAMAM_APP_KEY=$EDAMAM_APP_KEY" >> .env
+          echo "TEST_EMAIL=$TEST_EMAIL" >> .env
+          echo "TEST_PASSWORD=$TEST_PASSWORD" >> .env
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Create google-services.json
+        working-directory: ./smart_byte
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+      - name: Run integration tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          working-directory: ./smart_byte
+          api-level: 29
+          arch: x86_64
+          profile: pixel_5
+          script: |
+            flutter pub get
+            flutter test integration_test/app_test.dart
