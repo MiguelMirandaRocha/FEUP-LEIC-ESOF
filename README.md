@@ -80,6 +80,25 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
 
 ## Requirements
 
+### Validate requirements
+
+To validate the initial requirements, we conducted a small set of interviews with people aligned with our target users (people who cook at home and shop regularly, including students and working adults) using a short feedback form.
+
+Overall feedback was positive and confirmed that the problem is real (difficulty tracking what is at home, choosing meals, and avoiding items expiring). The most valued aspects were the **clear purpose (reduce food waste)**, **expiry-driven notifications**, and the **low-effort input via receipt scanning**.
+
+Key learnings reflected in our PBL (backlog):
+
+- **Prioritized PBIs**:
+  - Receipt/scan-based pantry input (reduce manual typing).
+  - Expiry awareness UX (color/urgency + reminders close to expiry).
+  - Recipe recommendations tied to expiring ingredients.
+- **Added/refined PBIs**:
+  - Reduce friction when adding expiry dates (faster defaults/suggestions and easier edits).
+  - Show missing ingredients clearly (bridge pantry → recipe → shopping).
+  - Shopping list / “staples” list to support recurring purchases.
+  - Ingredient substitution suggestions using near-expiry alternatives (when reasonable).
+
+
 ### Domain model
 
 In SmartByte, a **User** is registered with a unique email and password. Each user has a **Pantry**, which acts as an inventory containing a collection of **FoodItems**. Every food item represents a specific instance of a broader **IngredientType** (which defines general details like the name, image, quantity unit, and tag) while tracking specific details like the physical quantity and expiration date.
@@ -190,7 +209,7 @@ A user story is considered **Done** when:
 - The change does not break existing core flows (login, pantry, recipe search).
 
 ### Sprint 0
-
+![sprint0-board](docs/sprint0.png)
 #### Retrospective
 **Did well:**
 - Rapid delivery from zero to a functional prototype by focusing on a vertical slice.
