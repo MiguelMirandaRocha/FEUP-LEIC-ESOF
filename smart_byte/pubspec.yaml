@@ -47,6 +47,10 @@ dependencies:
   flutter_dotenv: ^6.0.0
 
 
+dependency_overrides:
+  simple_barcode_scanner:
+    path: packages/simple_barcode_scanner
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
