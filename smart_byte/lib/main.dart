@@ -11,6 +11,7 @@ import 'screens/pantry_tab.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'services/user_foods_service.dart';
 import 'screens/recipe_suggestions_screen.dart';
+import 'services/local_notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,14 @@ Future<void> main() async {
   } on FirebaseException catch (e) {
     if (e.code != 'duplicate-app') rethrow;
   }
+  LocalNotificationService().init();
+  await LocalNotificationService().askForPermissionAndShow();
+  LocalNotificationService().showNotification(
+                id: 1,
+                title: 'Hello Developer! 👋',
+                body: 'This is a test notification from Flutter.',
+                payload: 'custom_data_passed_here',
+              );
   runApp(const MyApp());
 }
 
