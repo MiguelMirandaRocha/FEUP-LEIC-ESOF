@@ -13,6 +13,8 @@ import 'services/user_foods_service.dart';
 import 'screens/recipe_suggestions_screen.dart';
 import 'services/local_notification_service.dart';
 
+import 'services/background_service.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
@@ -25,14 +27,8 @@ Future<void> main() async {
   } on FirebaseException catch (e) {
     if (e.code != 'duplicate-app') rethrow;
   }
-  LocalNotificationService().init();
-  await LocalNotificationService().askForPermissionAndShow();
-  LocalNotificationService().showNotification(
-                id: 1,
-                title: 'Hello Developer! 👋',
-                body: 'This is a test notification from Flutter.',
-                payload: 'custom_data_passed_here',
-              );
+  await LocalNotificationService().init();
+  
   runApp(const MyApp());
 }
 
@@ -83,6 +79,32 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _tabController = TabController(length: 5, vsync: this);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _setupNotifications();
+    });
+  }
+
+  Future<void> _setupNotifications() async {
+    // 1. Ask for permission
+    bool hasPermission = await LocalNotificationService().askForPermissionAndShow() ?? false;
+    
+    // 2. Initialize our Service Wrapper
+    await BackgroundService().init();
+
+    if (hasPermission) {
+      // 3. Add a periodic task to the queue!
+      BackgroundService().addTask(
+        taskName: 'periodic_notification',
+        isPeriodic: true,
+        payload: {'message': 'Don\'t forget to log your meals today!'},
+      );
+
+      // Example: You can also add a one-off task anywhere in your app:
+      // BackgroundService().addTask(
+      //   taskName: 'sync_database',
+      //   payload: {'userId': '12345'},
+      // );
+    }
   }
 
   @override
