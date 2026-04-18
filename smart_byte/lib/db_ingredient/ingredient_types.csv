@@ -1,187 +1,187 @@
-id,name_pt,name_en,tag_id,units,image
-1,Picanha (Vaca),Beef Rump (Picanha),1,g,
-2,Bife (Vaca),Beef Steak,1,g,
-3,Costeleta de Vaca,Beef Rib,1,g,
-4,Novilho,Young Beef,1,g,
-5,Hambúrguer (Vaca),Beef Burger,1,g,
-6,Carne Picada (Vaca),Ground Beef,1,g,
-7,Entrecosto (Porco),Pork Ribs,1,g,
-8,Lombo de Porco,Pork Loin,1,g,
-9,Costeleta de Porco,Pork Chop,1,g,
-10,Febras de Porco,Pork Slices,1,g,
-11,Carne Picada (Porco),Ground Pork,1,g,
-12,Peito de Frango,Chicken Breast,1,g,
-13,Coxa de Frango,Chicken Thigh,1,g,
-14,Asa de Frango,Chicken Wing,1,g,
-15,Frango Inteiro,Whole Chicken,1,un,
-16,Peito de Peru,Turkey Breast,1,g,
-17,Pato,Duck,1,g,
-18,Borrego,Lamb,1,g,
-19,Vitela,Veal,1,g,
-20,Fiambre,Ham,1,g,
-21,Presunto,Cured Ham,1,g,
-22,Chouriço,Chorizo,1,un,
-23,Linguiça,Portuguese Sausage,1,un,
-24,Salame,Salami,1,g,
-25,Bacon,Bacon,1,g,
-26,Mortadela,Mortadella,1,g,
-27,Bacalhau,Codfish,2,g,
-28,Salmão,Salmon,2,g,
-29,Atum Fresco,Fresh Tuna,2,g,
-30,Sardinha,Sardine,2,g,
-31,Carapau,Atlantic Horse Mackerel,2,g,
-32,Robalo,Sea Bass,2,g,
-33,Dourada,Sea Bream,2,g,
-34,Peixe-Espada,Black Scabbardfish,2,g,
-35,Truta,Trout,2,g,
-36,Polvo,Octopus,2,g,
-37,Lulas,Squid,2,g,
-38,Gambas,Prawns,2,g,
-39,Camarão,Shrimp,2,g,
-40,Amêijoas,Clams,2,g,
-41,Mexilhão,Mussels,2,g,
-42,Maçã,Apple,3,un,
-43,Banana,Banana,3,un,
-44,Laranja,Orange,3,un,
-45,Pera,Pear,3,un,
-46,Uva,Grapes,3,g,
-47,Morango,Strawberry,3,g,
-48,Melão,Melon,3,un,
-49,Melancia,Watermelon,3,un,
-50,Ananás,Pineapple,3,un,
-51,Manga,Mango,3,un,
-52,Kiwi,Kiwi,3,un,
-53,Pêssego,Peach,3,un,
-54,Ameixa,Plum,3,un,
-55,Cereja,Cherry,3,g,
-56,Framboesa,Raspberry,3,g,
-57,Mirtilo,Blueberry,3,g,
-58,Abacate,Avocado,3,un,
-59,Limão,Lemon,3,un,
-60,Lima,Lime,3,un,
-61,Figo,Fig,3,un,
-62,Tomate,Tomato,4,un,
-63,Tomate Cherry,Cherry Tomato,4,g,
-64,Alface,Lettuce,4,g,
-65,Cebola,Onion,4,un,
-66,Cenoura,Carrot,4,un,
-67,Batata,Potato,4,un,
-68,Batata Doce,Sweet Potato,4,un,
-69,Courgette,Zucchini,4,un,
-70,Beringela,Eggplant,4,un,
-71,Pimento Vermelho,Red Bell Pepper,4,un,
-72,Pimento Verde,Green Bell Pepper,4,un,
-73,Pimento Amarelo,Yellow Bell Pepper,4,un,
-74,Pepino,Cucumber,4,un,
-75,Brócolos,Broccoli,4,g,
-76,Couve-Flor,Cauliflower,4,un,
-77,Couve,Cabbage,4,g,
-78,Espinafres,Spinach,4,g,
-79,Alho,Garlic,4,un,
-80,Alho Francês,Leek,4,un,
-81,Cogumelos,Mushrooms,4,g,
-82,Ervilhas,Peas,4,g,
-83,Feijão Verde,Green Beans,4,g,
-84,Milho,Corn,4,un,
-85,Abóbora,Pumpkin,4,un,
-86,Beterraba,Beetroot,4,un,
-87,Espargo,Asparagus,4,g,
-88,Nabo,Turnip,4,un,
-89,Aipo,Celery,4,un,
-90,Bolachas,Cookies,5,g,
-91,Chocolate Negro,Dark Chocolate,5,g,
-92,Chocolate de Leite,Milk Chocolate,5,g,
-93,Chocolate Branco,White Chocolate,5,g,
-94,Gomas,Gummy Candy,5,g,
-95,Batatas Fritas (Snack),Crisps,5,g,
-96,Pipocas,Popcorn,5,g,
-97,Barras de Cereal,Cereal Bar,5,un,
-98,Amendoim,Peanuts,5,g,
-99,Amêndoa,Almonds,5,g,
-100,Noz,Walnuts,5,g,
-101,Castanha de Caju,Cashews,5,g,
-102,Mel,Honey,5,g,
-103,Compota,Jam,5,g,
-104,Água,Water,6,mL,
-105,Água com Gás,Sparkling Water,6,mL,
-106,Sumo de Laranja,Orange Juice,6,mL,
-107,Sumo de Maçã,Apple Juice,6,mL,
-108,Sumo de Manga,Mango Juice,6,mL,
-109,Refrigerante Cola,Cola,6,mL,
-110,Refrigerante Laranja,Orange Soda,6,mL,
-111,Café,Coffee,6,mL,
-112,Café Descafeinado,Decaf Coffee,6,mL,
-113,Chá Verde,Green Tea,6,mL,
-114,Chá Preto,Black Tea,6,mL,
-115,Infusão,Herbal Tea,6,mL,
-116,Cerveja,Beer,6,mL,
-117,Vinho Tinto,Red Wine,6,mL,
-118,Vinho Branco,White Wine,6,mL,
-119,Vinho Verde,Vinho Verde,6,mL,
-120,Bebida Energética,Energy Drink,6,mL,
-121,Azeite,Olive Oil,7,mL,
-122,Óleo Vegetal,Vegetable Oil,7,mL,
-123,Óleo de Girassol,Sunflower Oil,7,mL,
-124,Óleo de Coco,Coconut Oil,7,mL,
-125,Molho de Tomate,Tomato Sauce,7,mL,
-126,Ketchup,Ketchup,7,g,
-127,Maionese,Mayonnaise,7,g,
-128,Mostarda,Mustard,7,g,
-129,Molho de Soja,Soy Sauce,7,mL,
-130,Molho Inglês,Worcestershire Sauce,7,mL,
-131,Vinagre,Vinegar,7,mL,
-132,Molho Piri-Piri,Piri-Piri Sauce,7,mL,
-133,Pesto,Pesto,7,g,
-134,Sopa de Legumes,Vegetable Soup,7,mL,
-135,Sopa de Tomate,Tomato Soup,7,mL,
-136,Caldo de Carne,Beef Broth,7,mL,
-137,Leite Gordo,Whole Milk,8,L,
-138,Leite Meio-Gordo,Semi-Skimmed Milk,8,L,
-139,Leite Magro,Skimmed Milk,8,L,
-140,Leite sem Lactose,Lactose-Free Milk,8,L,
-141,Iogurte Natural,Plain Yogurt,8,un,
-142,Iogurte Grego,Greek Yogurt,8,un,
-143,Iogurte de Fruta,Fruit Yogurt,8,un,
-144,Queijo Flamengo,Edam Cheese,8,g,
-145,Queijo Mozzarella,Mozzarella,8,g,
-146,Queijo Parmesão,Parmesan,8,g,
-147,Queijo Brie,Brie,8,g,
-148,Queijo Cheddar,Cheddar,8,g,
-149,Queijo Fresco,Fresh Cheese,8,un,
-150,Requeijão,Ricotta,8,un,
-151,Manteiga,Butter,8,g,
-152,Natas,Cream,8,mL,
-153,Ovos,Eggs,9,un,
-154,Pão de Forma,Sandwich Bread,9,un,
-155,Pão de Mistura,Mixed Bread,9,un,
-156,Pão de Centeio,Rye Bread,9,un,
-157,Pão Integral,Wholemeal Bread,9,un,
-158,Baguete,Baguette,9,un,
-159,Croissant,Croissant,9,un,
-160,Pão de Leite,Milk Bread,9,un,
-161,Carcaça,Portuguese Roll,9,un,
-162,Broa,Cornbread,9,un,
-163,Arroz Branco,White Rice,9,g,
-164,Arroz Integral,Brown Rice,9,g,
-165,Arroz Basmati,Basmati Rice,9,g,
-166,Esparguete,Spaghetti,9,g,
-167,Penne,Penne,9,g,
-168,Fusilli,Fusilli,9,g,
-169,Massa Lasanha,Lasagna Sheets,9,g,
-170,Aveia,Oats,9,g,
-171,Quinoa,Quinoa,9,g,
-172,Cuscuz,Couscous,9,g,
-173,Lentilhas,Lentils,9,g,
-174,Grão de Bico,Chickpeas,9,g,
-175,Feijão Preto,Black Beans,9,g,
-176,Feijão Encarnado,Red Kidney Beans,9,g,
-177,Conserva de Atum,Canned Tuna,9,un,
-178,Conserva de Sardinha,Canned Sardines,9,un,
-179,Conserva de Feijão,Canned Beans,9,un,
-180,Conserva de Milho,Canned Corn,9,un,
-181,Farinha de Trigo,Wheat Flour,9,g,
-182,Farinha Integral,Wholemeal Flour,9,g,
-183,Açúcar,Sugar,9,g,
-184,Açúcar Mascavado,Brown Sugar,9,g,
-185,Sal,Salt,9,g,
-186,Cereais de Pequeno-Almoço,Breakfast Cereal,9,g,
+id,name_pt,name_en,tag_id,units,image,suggested_shelf_life_days
+1,Picanha (Vaca),Beef Rump (Picanha),1,g,,5
+2,Bife (Vaca),Beef Steak,1,g,,5
+3,Costeleta de Vaca,Beef Rib,1,g,,5
+4,Novilho,Young Beef,1,g,,5
+5,Hambúrguer (Vaca),Beef Burger,1,g,,5
+6,Carne Picada (Vaca),Ground Beef,1,g,,5
+7,Entrecosto (Porco),Pork Ribs,1,g,,5
+8,Lombo de Porco,Pork Loin,1,g,,5
+9,Costeleta de Porco,Pork Chop,1,g,,5
+10,Febras de Porco,Pork Slices,1,g,,5
+11,Carne Picada (Porco),Ground Pork,1,g,,5
+12,Peito de Frango,Chicken Breast,1,g,,5
+13,Coxa de Frango,Chicken Thigh,1,g,,5
+14,Asa de Frango,Chicken Wing,1,g,,5
+15,Frango Inteiro,Whole Chicken,1,un,,5
+16,Peito de Peru,Turkey Breast,1,g,,5
+17,Pato,Duck,1,g,,5
+18,Borrego,Lamb,1,g,,5
+19,Vitela,Veal,1,g,,5
+20,Fiambre,Ham,1,g,,14
+21,Presunto,Cured Ham,1,g,,14
+22,Chouriço,Chorizo,1,un,,14
+23,Linguiça,Portuguese Sausage,1,un,,14
+24,Salame,Salami,1,g,,14
+25,Bacon,Bacon,1,g,,14
+26,Mortadela,Mortadella,1,g,,14
+27,Bacalhau,Codfish,2,g,,5
+28,Salmão,Salmon,2,g,,5
+29,Atum Fresco,Fresh Tuna,2,g,,5
+30,Sardinha,Sardine,2,g,,5
+31,Carapau,Atlantic Horse Mackerel,2,g,,5
+32,Robalo,Sea Bass,2,g,,5
+33,Dourada,Sea Bream,2,g,,5
+34,Peixe-Espada,Black Scabbardfish,2,g,,5
+35,Truta,Trout,2,g,,5
+36,Polvo,Octopus,2,g,,5
+37,Lulas,Squid,2,g,,5
+38,Gambas,Prawns,2,g,,5
+39,Camarão,Shrimp,2,g,,5
+40,Amêijoas,Clams,2,g,,5
+41,Mexilhão,Mussels,2,g,,5
+42,Maçã,Apple,3,un,,7
+43,Banana,Banana,3,un,,7
+44,Laranja,Orange,3,un,,7
+45,Pera,Pear,3,un,,7
+46,Uva,Grapes,3,g,,7
+47,Morango,Strawberry,3,g,,7
+48,Melão,Melon,3,un,,7
+49,Melancia,Watermelon,3,un,,365
+50,Ananás,Pineapple,3,un,,7
+51,Manga,Mango,3,un,,7
+52,Kiwi,Kiwi,3,un,,7
+53,Pêssego,Peach,3,un,,7
+54,Ameixa,Plum,3,un,,7
+55,Cereja,Cherry,3,g,,7
+56,Framboesa,Raspberry,3,g,,7
+57,Mirtilo,Blueberry,3,g,,7
+58,Abacate,Avocado,3,un,,7
+59,Limão,Lemon,3,un,,7
+60,Lima,Lime,3,un,,7
+61,Figo,Fig,3,un,,7
+62,Tomate,Tomato,4,un,,7
+63,Tomate Cherry,Cherry Tomato,4,g,,7
+64,Alface,Lettuce,4,g,,7
+65,Cebola,Onion,4,un,,7
+66,Cenoura,Carrot,4,un,,7
+67,Batata,Potato,4,un,,7
+68,Batata Doce,Sweet Potato,4,un,,7
+69,Courgette,Zucchini,4,un,,7
+70,Beringela,Eggplant,4,un,,7
+71,Pimento Vermelho,Red Bell Pepper,4,un,,7
+72,Pimento Verde,Green Bell Pepper,4,un,,7
+73,Pimento Amarelo,Yellow Bell Pepper,4,un,,7
+74,Pepino,Cucumber,4,un,,7
+75,Brócolos,Broccoli,4,g,,7
+76,Couve-Flor,Cauliflower,4,un,,7
+77,Couve,Cabbage,4,g,,7
+78,Espinafres,Spinach,4,g,,7
+79,Alho,Garlic,4,un,,7
+80,Alho Francês,Leek,4,un,,7
+81,Cogumelos,Mushrooms,4,g,,7
+82,Ervilhas,Peas,4,g,,7
+83,Feijão Verde,Green Beans,4,g,,365
+84,Milho,Corn,4,un,,7
+85,Abóbora,Pumpkin,4,un,,7
+86,Beterraba,Beetroot,4,un,,7
+87,Espargo,Asparagus,4,g,,7
+88,Nabo,Turnip,4,un,,7
+89,Aipo,Celery,4,un,,7
+90,Bolachas,Cookies,5,g,,120
+91,Chocolate Negro,Dark Chocolate,5,g,,180
+92,Chocolate de Leite,Milk Chocolate,5,g,,180
+93,Chocolate Branco,White Chocolate,5,g,,180
+94,Gomas,Gummy Candy,5,g,,120
+95,Batatas Fritas (Snack),Crisps,5,g,,120
+96,Pipocas,Popcorn,5,g,,120
+97,Barras de Cereal,Cereal Bar,5,un,,180
+98,Amendoim,Peanuts,5,g,,120
+99,Amêndoa,Almonds,5,g,,120
+100,Noz,Walnuts,5,g,,120
+101,Castanha de Caju,Cashews,5,g,,120
+102,Mel,Honey,5,g,,120
+103,Compota,Jam,5,g,,120
+104,Água,Water,6,mL,,365
+105,Água com Gás,Sparkling Water,6,mL,,365
+106,Sumo de Laranja,Orange Juice,6,mL,,45
+107,Sumo de Maçã,Apple Juice,6,mL,,45
+108,Sumo de Manga,Mango Juice,6,mL,,45
+109,Refrigerante Cola,Cola,6,mL,,180
+110,Refrigerante Laranja,Orange Soda,6,mL,,180
+111,Café,Coffee,6,mL,,7
+112,Café Descafeinado,Decaf Coffee,6,mL,,7
+113,Chá Verde,Green Tea,6,mL,,30
+114,Chá Preto,Black Tea,6,mL,,30
+115,Infusão,Herbal Tea,6,mL,,30
+116,Cerveja,Beer,6,mL,,120
+117,Vinho Tinto,Red Wine,6,mL,,180
+118,Vinho Branco,White Wine,6,mL,,180
+119,Vinho Verde,Vinho Verde,6,mL,,180
+120,Bebida Energética,Energy Drink,6,mL,,180
+121,Azeite,Olive Oil,7,mL,,365
+122,Óleo Vegetal,Vegetable Oil,7,mL,,365
+123,Óleo de Girassol,Sunflower Oil,7,mL,,365
+124,Óleo de Coco,Coconut Oil,7,mL,,365
+125,Molho de Tomate,Tomato Sauce,7,mL,,14
+126,Ketchup,Ketchup,7,g,,180
+127,Maionese,Mayonnaise,7,g,,90
+128,Mostarda,Mustard,7,g,,365
+129,Molho de Soja,Soy Sauce,7,mL,,730
+130,Molho Inglês,Worcestershire Sauce,7,mL,,730
+131,Vinagre,Vinegar,7,mL,,730
+132,Molho Piri-Piri,Piri-Piri Sauce,7,mL,,365
+133,Pesto,Pesto,7,g,,14
+134,Sopa de Legumes,Vegetable Soup,7,mL,,7
+135,Sopa de Tomate,Tomato Soup,7,mL,,7
+136,Caldo de Carne,Beef Broth,7,mL,,7
+137,Leite Gordo,Whole Milk,8,L,,7
+138,Leite Meio-Gordo,Semi-Skimmed Milk,8,L,,7
+139,Leite Magro,Skimmed Milk,8,L,,7
+140,Leite sem Lactose,Lactose-Free Milk,8,L,,7
+141,Iogurte Natural,Plain Yogurt,8,un,,7
+142,Iogurte Grego,Greek Yogurt,8,un,,7
+143,Iogurte de Fruta,Fruit Yogurt,8,un,,7
+144,Queijo Flamengo,Edam Cheese,8,g,,21
+145,Queijo Mozzarella,Mozzarella,8,g,,21
+146,Queijo Parmesão,Parmesan,8,g,,21
+147,Queijo Brie,Brie,8,g,,21
+148,Queijo Cheddar,Cheddar,8,g,,21
+149,Queijo Fresco,Fresh Cheese,8,un,,21
+150,Requeijão,Ricotta,8,un,,7
+151,Manteiga,Butter,8,g,,60
+152,Natas,Cream,8,mL,,7
+153,Ovos,Eggs,9,un,,21
+154,Pão de Forma,Sandwich Bread,9,un,,5
+155,Pão de Mistura,Mixed Bread,9,un,,5
+156,Pão de Centeio,Rye Bread,9,un,,5
+157,Pão Integral,Wholemeal Bread,9,un,,5
+158,Baguete,Baguette,9,un,,5
+159,Croissant,Croissant,9,un,,5
+160,Pão de Leite,Milk Bread,9,un,,7
+161,Carcaça,Portuguese Roll,9,un,,5
+162,Broa,Cornbread,9,un,,5
+163,Arroz Branco,White Rice,9,g,,365
+164,Arroz Integral,Brown Rice,9,g,,365
+165,Arroz Basmati,Basmati Rice,9,g,,365
+166,Esparguete,Spaghetti,9,g,,365
+167,Penne,Penne,9,g,,365
+168,Fusilli,Fusilli,9,g,,365
+169,Massa Lasanha,Lasagna Sheets,9,g,,365
+170,Aveia,Oats,9,g,,180
+171,Quinoa,Quinoa,9,g,,365
+172,Cuscuz,Couscous,9,g,,365
+173,Lentilhas,Lentils,9,g,,365
+174,Grão de Bico,Chickpeas,9,g,,365
+175,Feijão Preto,Black Beans,9,g,,365
+176,Feijão Encarnado,Red Kidney Beans,9,g,,365
+177,Conserva de Atum,Canned Tuna,9,un,,365
+178,Conserva de Sardinha,Canned Sardines,9,un,,365
+179,Conserva de Feijão,Canned Beans,9,un,,365
+180,Conserva de Milho,Canned Corn,9,un,,365
+181,Farinha de Trigo,Wheat Flour,9,g,,365
+182,Farinha Integral,Wholemeal Flour,9,g,,5
+183,Açúcar,Sugar,9,g,,730
+184,Açúcar Mascavado,Brown Sugar,9,g,,730
+185,Sal,Salt,9,g,,730
+186,Cereais de Pequeno-Almoço,Breakfast Cereal,9,g,,180

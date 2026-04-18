@@ -35,8 +35,11 @@ class PantryTab extends StatefulWidget {
   State<PantryTab> createState() => _PantryTabState();
 }
 
-class _PantryTabState extends State<PantryTab> {
+class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixin {
   PantrySortMode _sortMode = PantrySortMode.expiry;
+
+  @override
+  bool get wantKeepAlive => true;
 
   List<QueryDocumentSnapshot<Map<String, dynamic>>> _sorted(
     List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
@@ -72,13 +75,14 @@ class _PantryTabState extends State<PantryTab> {
   }
 
   String _docName(Map<String, dynamic> d) =>
+      (d['name_pt'] as String?) ??
       (d['name'] as String?) ??
       (d['genericName'] as String?) ??
       (d['productName'] as String?) ??
       '';
 
   DateTime? _docTimestamp(Map<String, dynamic> d) {
-    final raw = d['createdAt'];
+    final raw = d['addedAt'] ?? d['createdAt'];
     if (raw is Timestamp) return raw.toDate();
     if (raw is String) return DateTime.tryParse(raw);
     return null;
@@ -86,13 +90,18 @@ class _PantryTabState extends State<PantryTab> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: widget._userFoodsService.watchFoods(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(child: Text('Erro: ${snapshot.error}'));
         }
-        if (snapshot.connectionState == ConnectionState.waiting) {
+
+        // Só bloqueia o ecrã no primeiro carregamento; com dados em cache mostra já a grelha.
+        final waitingFirstPaint =
+            snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData;
+        if (waitingFirstPaint) {
           return const Center(child: CircularProgressIndicator());
         }
 
@@ -527,10 +536,16 @@ class PantryItemVm {
   final List<String> tags;
 
   static PantryItemVm fromDoc(Map<String, dynamic> d) {
-    final name = (d['name'] as String?) ??
+    final nameEn = d['name_en'] as String?;
+    final name = (d['name_pt'] as String?) ??
+        (d['name'] as String?) ??
         (d['genericName'] as String?) ??
         (d['productName'] as String?) ??
         'Sem nome';
+    final displayName =
+        (nameEn != null && nameEn.trim().isNotEmpty && nameEn.trim() != name.trim())
+            ? '$name ($nameEn)'
+            : name;
     final brand = (d['brand'] as String?) ?? (d['brands'] as String?);
     final expiryRaw = d['expiryDate'] as String?;
     final expiry = _tryParseExpiry(expiryRaw);
@@ -538,13 +553,19 @@ class PantryItemVm {
         ? 'Validade: ${expiryRaw.trim()}'
         : 'Validade: não definida';
     final imageUrl = d['imageFrontUrl'] as String?;
-    final tags = (d['tags'] as List?)
-            ?.map((e) => e.toString())
-            .where((e) => e.trim().isNotEmpty)
-            .toList() ??
-        const <String>[];
+    final rawTags = d['tags'];
+    final List<String> tags;
+    if (rawTags is List && rawTags.isNotEmpty) {
+      tags = rawTags
+          .map((e) => e.toString())
+          .where((e) => e.trim().isNotEmpty)
+          .toList();
+    } else {
+      final tid = d['tag_id'];
+      tags = tid == null ? const <String>[] : <String>['Categoria $tid'];
+    }
     return PantryItemVm(
-      name: name,
+      name: displayName,
       brand: brand,
       expiryLabel: expiryLabel,
       expiry: expiry,

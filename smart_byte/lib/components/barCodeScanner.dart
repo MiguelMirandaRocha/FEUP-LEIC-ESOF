@@ -4,16 +4,22 @@ import 'package:openfoodfacts/openfoodfacts.dart';
 
 import '../utils/expiry_suggestion.dart';
 import '../widgets/expiry_picker_sheet.dart';
-import '../models/predefined_food.dart';
-import '../utils/predefined_matcher.dart';
+import '../models/ingredient_type.dart';
+import '../utils/ingredient_type_matcher.dart';
+import '../services/ingredient_types_service.dart';
 
 class BarCode extends StatefulWidget {
-  const BarCode({super.key, this.onAddToMyFoods});
+  const BarCode({
+    super.key,
+    required this.ingredientTypesService,
+    this.onAddToMyFoods,
+  });
 
-  /// Called when the user taps "Adicionar aos meus alimentos".
-  /// Passes the predefined catalog item + brand + expiry date.
+  final IngredientTypesService ingredientTypesService;
+
+  /// Só é chamado quando existe [ingredientType] correspondente ao produto OFF.
   final void Function(
-    PredefinedFood food,
+    IngredientType ingredientType,
     String? brand,
     String expiryDate,
     int quantity,
@@ -32,9 +38,8 @@ class _BarCodeState extends State<BarCode> {
   String? _errorMessage;
   bool _isLoading = false;
   bool _adding = false;
-  /// Data de validade escolhida pelo utilizador (quando a API não devolve).
   DateTime? _userPickedExpiry;
-  PredefinedFood? _matchedFood;
+  IngredientType? _matchedIngredient;
   int _quantity = 1;
 
   final TextEditingController _manualInputController = TextEditingController();
@@ -65,17 +70,19 @@ class _BarCodeState extends State<BarCode> {
       _product = null;
       _errorMessage = null;
       _userPickedExpiry = null;
-      _matchedFood = null;
+      _matchedIngredient = null;
       _quantity = 1;
     });
     _fetchProductInfo(barcode);
   }
 
-  String _formatExpiry(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  String _formatExpiry(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   Future<void> _pickExpiryDate() async {
     final now = DateTime.now();
-    final suggestedDays = suggestExpiryDays(_product);
+    final suggestedDays =
+        suggestExpiryDaysForIngredientType(_matchedIngredient) ?? 7;
     final DateTime? picked = await showModalBottomSheet<DateTime>(
       context: context,
       isScrollControlled: true,
@@ -105,9 +112,16 @@ class _BarCodeState extends State<BarCode> {
       final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(configuration);
 
       if (result.status == ProductResultV3.statusSuccess) {
+        final p = result.product;
+        IngredientType? ing;
+        if (p != null) {
+          final catalog = await widget.ingredientTypesService.loadBundledCatalog();
+          ing = matchIngredientTypeFromProduct(p, catalog);
+        }
+        if (!mounted) return;
         setState(() {
-          _product = result.product;
-          _matchedFood = result.product == null ? null : matchPredefinedFoodFromProduct(result.product!);
+          _product = p;
+          _matchedIngredient = ing;
           _isLoading = false;
         });
       } else {
@@ -140,6 +154,8 @@ class _BarCodeState extends State<BarCode> {
     super.dispose();
   }
 
+  bool get _canAddToPantry => _matchedIngredient != null;
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -155,7 +171,7 @@ class _BarCodeState extends State<BarCode> {
               label: const Text('Open Scanner'),
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                textStyle: const TextStyle(fontSize: 18)
+                textStyle: const TextStyle(fontSize: 18),
               ),
             ),
             const SizedBox(height: 30),
@@ -186,22 +202,39 @@ class _BarCodeState extends State<BarCode> {
               ],
             ),
             const SizedBox(height: 30),
-            Text('Scan Result: $_scanResult', style: const TextStyle(fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+            Text(
+              'Scan Result: $_scanResult',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 20),
             if (_isLoading) const Center(child: CircularProgressIndicator()),
             if (_errorMessage != null)
-              Text(_errorMessage!, style: const TextStyle(color: Colors.red), textAlign: TextAlign.center),
+              Text(
+                _errorMessage!,
+                style: const TextStyle(color: Colors.red),
+                textAlign: TextAlign.center,
+              ),
             if (_product != null) ...[
-              if (_matchedFood != null) ...[
+              if (_matchedIngredient != null) ...[
                 Text(
-                  'Item predefinido: ${_matchedFood!.name}',
+                  'Ingrediente: ${_matchedIngredient!.namePt} (${_matchedIngredient!.nameEn})',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 6),
+              ] else ...[
+                Text(
+                  'Não encontrámos um tipo de ingrediente na lista para este produto.\n'
+                  'Usa o separador Pesquisar para adicionar manualmente.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.orange.shade800, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
               ],
               if (_product!.productName != null && _product!.productName!.isNotEmpty)
-                Text('Name: ${_product!.productName}',
+                Text(
+                  'Name: ${_product!.productName}',
                   style: Theme.of(context).textTheme.titleLarge,
                   textAlign: TextAlign.center,
                 )
@@ -231,8 +264,12 @@ class _BarCodeState extends State<BarCode> {
                         : 'Data de validade: não disponível na API',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontStyle: _product!.expirationDate == null && _userPickedExpiry == null ? FontStyle.italic : FontStyle.normal,
-                  color: _product!.expirationDate == null && _userPickedExpiry == null ? Colors.grey : null,
+                  fontStyle: _product!.expirationDate == null && _userPickedExpiry == null
+                      ? FontStyle.italic
+                      : FontStyle.normal,
+                  color: _product!.expirationDate == null && _userPickedExpiry == null
+                      ? Colors.grey
+                      : null,
                 ),
               ),
               if (_product!.expirationDate == null || _product!.expirationDate!.isEmpty) ...[
@@ -241,23 +278,27 @@ class _BarCodeState extends State<BarCode> {
                   onPressed: _pickExpiryDate,
                   icon: const Icon(Icons.calendar_today, size: 18),
                   label: Text(_userPickedExpiry == null ? 'Definir data de validade' : 'Alterar data'),
-
                 ),
               ],
               const SizedBox(height: 15),
               if (_product!.imageFrontUrl != null)
                 Center(child: Image.network(_product!.imageFrontUrl!, height: 200))
               else
-                const Text('No image available', textAlign: TextAlign.center, style: TextStyle(fontStyle: FontStyle.italic)),
+                const Text(
+                  'No image available',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontStyle: FontStyle.italic),
+                ),
               const SizedBox(height: 20),
               if (widget.onAddToMyFoods != null)
                 ElevatedButton.icon(
-                  onPressed: _adding || _matchedFood == null
+                  onPressed: _adding || !_canAddToPantry
                       ? null
                       : () async {
                           setState(() => _adding = true);
                           try {
-                            final expiry = _product!.expirationDate != null && _product!.expirationDate!.isNotEmpty
+                            final expiry = _product!.expirationDate != null &&
+                                    _product!.expirationDate!.isNotEmpty
                                 ? _product!.expirationDate!
                                 : _userPickedExpiry != null
                                     ? _formatExpiry(_userPickedExpiry!)
@@ -265,13 +306,15 @@ class _BarCodeState extends State<BarCode> {
                             if (expiry.isEmpty) {
                               if (mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Define a data de validade para adicionar.')),
+                                  const SnackBar(
+                                    content: Text('Define a data de validade para adicionar.'),
+                                  ),
                                 );
                               }
                               return;
                             }
                             widget.onAddToMyFoods!(
-                              _matchedFood!,
+                              _matchedIngredient!,
                               _product!.brands,
                               expiry,
                               _quantity,
@@ -289,7 +332,11 @@ class _BarCodeState extends State<BarCode> {
                           }
                         },
                   icon: _adding
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Icon(Icons.add_circle_outline),
                   label: Text(_adding ? 'A adicionar...' : 'Adicionar aos meus alimentos'),
                   style: ElevatedButton.styleFrom(
@@ -312,7 +359,7 @@ class _BarCodeState extends State<BarCode> {
                   ),
                 ],
               ),
-            ]
+            ],
           ],
         ),
       ),
