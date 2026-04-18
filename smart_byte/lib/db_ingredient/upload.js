@@ -29,6 +29,7 @@
 //   The script will upload:
 //     • tags.csv             → Firestore collection "tags"
 //     • ingredient_types.csv → Firestore collection "ingredient_types"
+//       (columns: name_pt, name_en, tag_id, units, image, suggestedShelfLifeDays)
 //
 //   Each document ID matches the numeric "id" column in the CSV.
 //   Re-running is safe — it uses set() which overwrites existing documents.
@@ -65,12 +66,17 @@ async function uploadIngredientTypes() {
 
   console.log(`Uploading ${rows.length} ingredient types...`);
   for (const row of rows) {
+    const shelf =
+      row.suggested_shelf_life_days != null && String(row.suggested_shelf_life_days).trim() !== ''
+        ? parseInt(row.suggested_shelf_life_days, 10)
+        : NaN;
     await db.collection('ingredient_types').doc(row.id).set({
       name_pt: row.name_pt,
       name_en: row.name_en,
       tag_id: parseInt(row.tag_id),
       units: row.units,
       image: row.image || null,
+      suggestedShelfLifeDays: Number.isFinite(shelf) ? shelf : null,
     });
     console.log(`  [ingredient] ${row.id} - ${row.name_en}`);
   }
