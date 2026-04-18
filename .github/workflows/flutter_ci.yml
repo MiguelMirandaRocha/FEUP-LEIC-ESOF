@@ -1,5 +1,10 @@
 name: Flutter Tests
 
+# Explicit token scopes: orgs/repos with restrictive defaults can otherwise fail
+# checkout (or other steps) almost immediately (~1s) with permission errors.
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -21,6 +26,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Keep in sync with `environment.sdk` in smart_byte/pubspec.yaml (^3.11.0).
+          flutter-version: '3.41.6'
 
       - name: Create .env from secrets
         env:
@@ -52,6 +59,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.41.6'
 
       - name: Create .env from secrets
         working-directory: ./smart_byte
