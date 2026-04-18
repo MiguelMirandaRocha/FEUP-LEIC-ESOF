@@ -3,7 +3,7 @@ import 'package:openfoodfacts/openfoodfacts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../utils/generic_name.dart';
-import '../models/predefined_food.dart';
+import '../models/ingredient_type.dart';
 
 /// Service to add and list user foods in Firestore.
 /// Path: users/{userId}/foods/{docId}
@@ -24,8 +24,9 @@ class UserFoodsService {
   CollectionReference<Map<String, dynamic>> _foodsCol(String userId) =>
       _firestore.collection('users').doc(userId).collection('foods');
 
-  Future<void> addPredefinedFood({
-    required PredefinedFood food,
+  /// Pantry item tied to the shared `ingredient_types` catalog (Firestore / CSV).
+  Future<void> addIngredientTypeFood({
+    required IngredientType type,
     String? brand,
     required String expiryDate,
     int quantity = 1,
@@ -36,19 +37,25 @@ class UserFoodsService {
   }) async {
     final q = quantity < 1 ? 1 : quantity;
     final base = <String, dynamic>{
-      'catalogKey': food.key,
-      'name': food.name,
-      'tags': food.tags,
+      'ingredientTypeId': type.id,
+      'name_pt': type.namePt,
+      'name_en': type.nameEn,
+      'tag_id': type.tagId,
+      'units': type.units,
+      if (type.suggestedShelfLifeDays != null)
+        'suggestedShelfLifeDays': type.suggestedShelfLifeDays,
+      'name': type.namePt,
       'brand': (brand != null && brand.trim().isNotEmpty) ? brand.trim() : null,
       'expiryDate': expiryDate,
       'barcode': (barcode != null && barcode.trim().isNotEmpty) ? barcode.trim() : null,
-      'imageFrontUrl': (imageFrontUrl != null && imageFrontUrl.trim().isNotEmpty) ? imageFrontUrl.trim() : null,
+      'imageFrontUrl': (imageFrontUrl != null && imageFrontUrl.trim().isNotEmpty)
+          ? imageFrontUrl.trim()
+          : null,
       'source': source,
       'addedAt': FieldValue.serverTimestamp(),
       ...?((sourceProductData != null) ? {'sourceProductData': sourceProductData} : null),
     };
 
-    // Store each unit as a separate document (not "xN") as requested.
     final batch = _firestore.batch();
     final col = _foodsCol(_currentUserId);
     for (var i = 0; i < q; i++) {
@@ -73,9 +80,10 @@ class UserFoodsService {
     await _foodsCol(_currentUserId).add(doc);
   }
 
-  /// Stream of the user's foods, ordered by addedAt descending.
+  /// Stream of all foods in the user's pantry.
+  ///
+  /// No server-side [orderBy]: avoids composite-index delays, documents missing
+  /// `addedAt`, and long waits on cold start. Sort in the UI instead.
   Stream<QuerySnapshot<Map<String, dynamic>>> watchFoods() =>
-      _foodsCol(_currentUserId)
-          .orderBy('addedAt', descending: true)
-          .snapshots();
+      _foodsCol(_currentUserId).snapshots();
 }
