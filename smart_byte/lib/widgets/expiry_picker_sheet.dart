@@ -25,11 +25,38 @@ class ExpiryPickerSheet extends StatelessWidget {
     final picked = await showDatePicker(
       context: context,
       initialDate: suggestedDays != null ? now.add(Duration(days: suggestedDays!)) : now.add(const Duration(days: 7)),
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365 * 3)),
+      firstDate: DateTime(now.year - 10), // Permite seleccionar fechas pasadas
+      lastDate: now.add(const Duration(days: 365 * 10)),
       helpText: 'Data de validade',
     );
-    if (context.mounted && picked != null) Navigator.of(context).pop(picked);
+
+    if (picked != null && context.mounted) {
+      final nowOnlyDate = DateTime(now.year, now.month, now.day);
+      final pickedOnlyDate = DateTime(picked.year, picked.month, picked.day);
+
+      if (pickedOnlyDate.isBefore(nowOnlyDate)) {
+        // Show warning dialog for expired date
+        final bool? confirm = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Produto Expirado'),
+            content: const Text('A data selecionada já passou. Tens a certeza que queres continuar?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancelar'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Confirmar'),
+              ),
+            ],
+          ),
+        );
+        if (confirm != true) return;
+      }
+      if (context.mounted) Navigator.of(context).pop(picked);
+    }
   }
 
   static String daysToLabel(int days) {
