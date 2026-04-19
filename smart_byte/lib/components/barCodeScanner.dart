@@ -18,11 +18,12 @@ class BarCode extends StatefulWidget {
   final IngredientTypesService ingredientTypesService;
 
   /// Só é chamado quando existe [ingredientType] correspondente ao produto OFF.
-  final void Function(
+  final Future<void> Function(
     IngredientType ingredientType,
     String? brand,
     String expiryDate,
     int quantity,
+    double? amount,
     String? barcode,
     String? imageUrl,
     Map<String, dynamic>? sourceProductData,
@@ -41,6 +42,8 @@ class _BarCodeState extends State<BarCode> {
   DateTime? _userPickedExpiry;
   IngredientType? _matchedIngredient;
   int _quantity = 1;
+  final TextEditingController _amountController = TextEditingController();
+  final TextEditingController _brandController = TextEditingController();
 
   final TextEditingController _manualInputController = TextEditingController();
 
@@ -72,6 +75,8 @@ class _BarCodeState extends State<BarCode> {
       _userPickedExpiry = null;
       _matchedIngredient = null;
       _quantity = 1;
+      _amountController.clear();
+      _brandController.clear();
     });
     _fetchProductInfo(barcode);
   }
@@ -124,6 +129,10 @@ class _BarCodeState extends State<BarCode> {
           _matchedIngredient = ing;
           _isLoading = false;
         });
+        if (p != null) {
+          _brandController.text = (p.brands ?? '').trim();
+        }
+        _prefillAmountFromProduct();
       } else {
         setState(() {
           _errorMessage = 'Product not found';
@@ -151,10 +160,58 @@ class _BarCodeState extends State<BarCode> {
   @override
   void dispose() {
     _manualInputController.dispose();
+    _amountController.dispose();
+    _brandController.dispose();
     super.dispose();
   }
 
   bool get _canAddToPantry => _matchedIngredient != null;
+
+  double? _parseAmount() {
+    final raw = _amountController.text.trim();
+    if (raw.isEmpty) return null;
+    final normalized = raw.replaceAll(',', '.');
+    final v = double.tryParse(normalized);
+    if (v == null || v <= 0) return null;
+    return v;
+  }
+
+  void _prefillAmountFromProduct() {
+    final p = _product;
+    final ing = _matchedIngredient;
+    if (p == null || ing == null) return;
+    if (_amountController.text.trim().isNotEmpty) return;
+
+    final raw = (p.quantity ?? '').toString().trim();
+    if (raw.isEmpty) return;
+
+    final m = RegExp(r'^\s*([\d.,]+)\s*([a-zA-Z]+)\s*$').firstMatch(raw);
+    if (m == null) return;
+
+    final value = double.tryParse(m.group(1)!.replaceAll(',', '.'));
+    if (value == null || value <= 0) return;
+
+    final offUnit = m.group(2)!.toLowerCase();
+    final targetUnit = ing.units.trim().toLowerCase();
+
+    double converted = value;
+    final normalizedOff = offUnit == 'lt' ? 'l' : offUnit;
+    if (normalizedOff == targetUnit) {
+      // ok
+    } else if (normalizedOff == 'kg' && targetUnit == 'g') {
+      converted = value * 1000;
+    } else if (normalizedOff == 'g' && targetUnit == 'kg') {
+      converted = value / 1000;
+    } else if (normalizedOff == 'l' && targetUnit == 'ml') {
+      converted = value * 1000;
+    } else if (normalizedOff == 'ml' && targetUnit == 'l') {
+      converted = value / 1000;
+    } else {
+      return;
+    }
+
+    _amountController.text = converted.toString().replaceFirst(RegExp(r'\.0+$'), '');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -216,14 +273,7 @@ class _BarCodeState extends State<BarCode> {
                 textAlign: TextAlign.center,
               ),
             if (_product != null) ...[
-              if (_matchedIngredient != null) ...[
-                Text(
-                  'Ingrediente: ${_matchedIngredient!.namePt} (${_matchedIngredient!.nameEn})',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 6),
-              ] else ...[
+              if (_matchedIngredient == null) ...[
                 Text(
                   'Não encontrámos um tipo de ingrediente na lista para este produto.\n'
                   'Usa o separador Pesquisar para adicionar manualmente.',
@@ -231,134 +281,195 @@ class _BarCodeState extends State<BarCode> {
                   style: TextStyle(color: Colors.orange.shade800, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
-              ],
-              if (_product!.productName != null && _product!.productName!.isNotEmpty)
-                Text(
-                  'Name: ${_product!.productName}',
-                  style: Theme.of(context).textTheme.titleLarge,
-                  textAlign: TextAlign.center,
-                )
-              else
-                const TextField(
-                  decoration: InputDecoration(
-                    labelText: 'Product name not found. Enter name:',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              if (_product!.brands != null && _product!.brands!.isNotEmpty)
-                Text('Brand: ${_product!.brands}', textAlign: TextAlign.center)
-              else
-                const TextField(
-                  decoration: InputDecoration(
-                    labelText: 'Brand not found. Enter brand:',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              const SizedBox(height: 8),
-              Text(
-                _product!.expirationDate != null && _product!.expirationDate!.isNotEmpty
-                    ? 'Data de validade (API): ${_product!.expirationDate}'
-                    : _userPickedExpiry != null
-                        ? 'Data de validade: ${_formatExpiry(_userPickedExpiry!)}'
-                        : 'Data de validade: não disponível na API',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontStyle: _product!.expirationDate == null && _userPickedExpiry == null
-                      ? FontStyle.italic
-                      : FontStyle.normal,
-                  color: _product!.expirationDate == null && _userPickedExpiry == null
-                      ? Colors.grey
-                      : null,
-                ),
-              ),
-              if (_product!.expirationDate == null || _product!.expirationDate!.isEmpty) ...[
-                const SizedBox(height: 6),
-                OutlinedButton.icon(
-                  onPressed: _pickExpiryDate,
-                  icon: const Icon(Icons.calendar_today, size: 18),
-                  label: Text(_userPickedExpiry == null ? 'Definir data de validade' : 'Alterar data'),
-                ),
-              ],
-              const SizedBox(height: 15),
-              if (_product!.imageFrontUrl != null)
-                Center(child: Image.network(_product!.imageFrontUrl!, height: 200))
-              else
-                const Text(
-                  'No image available',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontStyle: FontStyle.italic),
-                ),
-              const SizedBox(height: 20),
-              if (widget.onAddToMyFoods != null)
-                ElevatedButton.icon(
-                  onPressed: _adding || !_canAddToPantry
-                      ? null
-                      : () async {
-                          setState(() => _adding = true);
-                          try {
-                            final expiry = _product!.expirationDate != null &&
-                                    _product!.expirationDate!.isNotEmpty
-                                ? _product!.expirationDate!
-                                : _userPickedExpiry != null
-                                    ? _formatExpiry(_userPickedExpiry!)
-                                    : '';
-                            if (expiry.isEmpty) {
-                              if (mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Define a data de validade para adicionar.'),
+              ] else ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _matchedIngredient!.namePt,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
-                                );
-                              }
-                              return;
-                            }
-                            widget.onAddToMyFoods!(
-                              _matchedIngredient!,
-                              _product!.brands,
-                              expiry,
-                              _quantity,
-                              _scanResult,
-                              _product!.imageFrontUrl,
-                              _product!.toJson(),
-                            );
-                            if (mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Alimento adicionado aos teus.')),
-                              );
-                            }
-                          } finally {
-                            if (mounted) setState(() => _adding = false);
-                          }
-                        },
-                  icon: _adding
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.add_circle_outline),
-                  label: Text(_adding ? 'A adicionar...' : 'Adicionar aos meus alimentos'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    textStyle: const TextStyle(fontSize: 16),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _matchedIngredient!.nameEn,
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Unidade: ${_matchedIngredient!.units}',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () => setState(() {
+                                _product = null;
+                                _matchedIngredient = null;
+                                _userPickedExpiry = null;
+                                _quantity = 1;
+                                _amountController.clear();
+                                _brandController.clear();
+                                _errorMessage = null;
+                              }),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            const Text(
+                              'Unidades',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: _quantity > 1
+                                  ? () => setState(() => _quantity--)
+                                  : null,
+                              icon: const Icon(Icons.remove_circle_outline),
+                            ),
+                            Text(
+                              '$_quantity',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => setState(() => _quantity++),
+                              icon: const Icon(Icons.add_circle_outline),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _amountController,
+                          keyboardType:
+                              const TextInputType.numberWithOptions(decimal: true),
+                          decoration: InputDecoration(
+                            labelText: 'Quantidade (opcional)',
+                            hintText: 'Ex: 250',
+                            border: const OutlineInputBorder(),
+                            suffixText: _matchedIngredient!.units,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: _brandController,
+                          decoration: const InputDecoration(
+                            labelText: 'Marca (opcional)',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          _product!.expirationDate != null &&
+                                  _product!.expirationDate!.isNotEmpty
+                              ? 'Validade (API): ${_product!.expirationDate}'
+                              : _userPickedExpiry != null
+                                  ? 'Validade: ${_formatExpiry(_userPickedExpiry!)}'
+                                  : 'Validade: (obrigatório)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontStyle: (_product!.expirationDate == null ||
+                                        _product!.expirationDate!.isEmpty) &&
+                                    _userPickedExpiry == null
+                                ? FontStyle.italic
+                                : FontStyle.normal,
+                            color: (_product!.expirationDate == null ||
+                                        _product!.expirationDate!.isEmpty) &&
+                                    _userPickedExpiry == null
+                                ? Colors.red
+                                : null,
+                          ),
+                        ),
+                        if (_product!.expirationDate == null ||
+                            _product!.expirationDate!.isEmpty) ...[
+                          const SizedBox(height: 6),
+                          OutlinedButton.icon(
+                            onPressed: _pickExpiryDate,
+                            icon: const Icon(Icons.calendar_today, size: 18),
+                            label: Text(
+                              _userPickedExpiry == null
+                                  ? 'Definir validade'
+                                  : 'Alterar validade',
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: (_adding ||
+                                  widget.onAddToMyFoods == null ||
+                                  !_canAddToPantry ||
+                                  ((_product!.expirationDate == null ||
+                                              _product!.expirationDate!.isEmpty) &&
+                                          _userPickedExpiry == null))
+                              ? null
+                              : () async {
+                                  setState(() => _adding = true);
+                                  try {
+                                    final expiry =
+                                        _product!.expirationDate != null &&
+                                                _product!.expirationDate!.isNotEmpty
+                                            ? _product!.expirationDate!
+                                            : _formatExpiry(_userPickedExpiry!);
+                                    await widget.onAddToMyFoods!(
+                                      _matchedIngredient!,
+                                      _brandController.text,
+                                      expiry,
+                                      _quantity,
+                                      _parseAmount(),
+                                      _scanResult,
+                                      _product!.imageFrontUrl,
+                                      _product!.toJson(),
+                                    );
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Alimento adicionado aos teus.'),
+                                        ),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('Erro ao adicionar: $e')),
+                                      );
+                                    }
+                                  } finally {
+                                    if (mounted) setState(() => _adding = false);
+                                  }
+                                },
+                          icon: _adding
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.add_circle_outline),
+                          label: Text(
+                            _adding ? 'A adicionar...' : 'Adicionar aos meus alimentos',
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: _quantity > 1 ? () => setState(() => _quantity--) : null,
-                    icon: const Icon(Icons.remove_circle_outline),
-                  ),
-                  Text('Quantidade: $_quantity', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  IconButton(
-                    onPressed: () => setState(() => _quantity++),
-                    icon: const Icon(Icons.add_circle_outline),
-                  ),
-                ],
-              ),
+              ],
             ],
           ],
         ),
