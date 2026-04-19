@@ -209,6 +209,30 @@ A user story is considered **Done** when:
 - The feature works on a real Android/iOS device (not only an emulator).
 - The change does not break existing core flows (login, pantry, recipe search).
 
+## Development Environment
+
+### Prerequisites
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (stable channel)
+- A simulator/emulator or physical device
+
+### Setup
+
+1. Clone the repository:
+   ```bash
+   git clone git@github.com:LEIC-ES-2025-26-2LEIC13/T3.git
+   cd T3/smart_byte
+   ```
+
+2. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+
+3. Run the app:
+   ```bash
+   flutter run
+   ```
+
 ### Sprint 0
 ![sprint0-board](docs/sprint0.png)
 #### Retrospective
