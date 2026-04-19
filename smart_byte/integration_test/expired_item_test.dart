@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:smart_byte/main.dart' as app;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -9,12 +10,28 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('Scenario: User adds an expired item', (tester) async {
+    await dotenv.load(fileName: ".env");
     await app.main();
     await tester.pumpAndSettle(const Duration(seconds: 5));
 
-    // Ensure we are logged in or bypass login if needed. 
-    // For this test, we assume we are either already logged in (by a previous run) or we can just proceed if HomeScreen is shown.
-    // In a real environment, you'd need consistent auth state.
+    // 0. Simulating Login Flow (If AuthScreen is active)
+    final emailFieldFinder = find.byType(TextFormField);
+    if (emailFieldFinder.evaluate().isNotEmpty) {
+      final emailField = emailFieldFinder.at(0);
+      final passField = emailFieldFinder.at(1);
+      final loginButtonFinder = find.descendant(
+        of: find.byType(ElevatedButton),
+        matching: find.text('Login'),
+      );
+
+      final testEmail = dotenv.env['TEST_EMAIL'] ?? 'fallback@example.com';
+      final testPassword = dotenv.env['TEST_PASSWORD'] ?? 'fallback_pass';
+      await tester.enterText(emailField, testEmail);
+      await tester.enterText(passField, testPassword);
+      await tester.tap(loginButtonFinder.first);
+      
+      await tester.pumpAndSettle(const Duration(seconds: 8));
+    }
 
     // 1. Go to "Pesquisar" tab
     final searchTab = find.byIcon(Icons.search);
