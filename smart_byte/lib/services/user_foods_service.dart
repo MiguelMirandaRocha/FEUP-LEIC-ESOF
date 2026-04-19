@@ -36,6 +36,20 @@ class UserFoodsService {
     required String source, // 'manual' | 'scan'
   }) async {
     final q = quantity < 1 ? 1 : quantity;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    DateTime? expiry;
+    final parts = expiryDate.split('/');
+    if (parts.length == 3) {
+      final d = int.tryParse(parts[0]);
+      final m = int.tryParse(parts[1]);
+      final y = int.tryParse(parts[2]);
+      if (d != null && m != null && y != null) {
+        expiry = DateTime(y, m, d);
+      }
+    }
+    final bool isExpired = expiry != null && expiry.isBefore(today);
+
     final base = <String, dynamic>{
       'ingredientTypeId': type.id,
       'name_pt': type.namePt,
@@ -53,6 +67,7 @@ class UserFoodsService {
           : null,
       'source': source,
       'addedAt': FieldValue.serverTimestamp(),
+      'tags': isExpired ? ['Expired'] : [],
       ...?((sourceProductData != null) ? {'sourceProductData': sourceProductData} : null),
     };
 
