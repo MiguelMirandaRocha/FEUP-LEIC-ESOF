@@ -30,6 +30,7 @@ class UserFoodsService {
     String? brand,
     required String expiryDate,
     int quantity = 1,
+    double? amount,
     String? barcode,
     String? imageFrontUrl,
     Map<String, dynamic>? sourceProductData,
@@ -42,8 +43,10 @@ class UserFoodsService {
       'name_en': type.nameEn,
       'tag_id': type.tagId,
       'units': type.units,
-      if (type.suggestedShelfLifeDays != null)
-        'suggestedShelfLifeDays': type.suggestedShelfLifeDays,
+      ...?(amount != null ? {'amount': amount} : null),
+      ...?((type.suggestedShelfLifeDays != null)
+          ? {'suggestedShelfLifeDays': type.suggestedShelfLifeDays}
+          : null),
       'name': type.namePt,
       'brand': (brand != null && brand.trim().isNotEmpty) ? brand.trim() : null,
       'expiryDate': expiryDate,

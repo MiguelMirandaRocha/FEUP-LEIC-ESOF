@@ -89,6 +89,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     String? brand,
     String expiryDate,
     int quantity,
+    double? amount,
   ) async {
     try {
       await _userFoodsService.addIngredientTypeFood(
@@ -96,6 +97,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         brand: brand,
         expiryDate: expiryDate,
         quantity: quantity,
+        amount: amount,
         source: 'manual',
       );
       if (mounted) {
@@ -123,6 +125,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     String? brand,
     String expiryDate,
     int quantity,
+    double? amount,
     String? barcode,
     String? imageUrl,
     Map<String, dynamic>? sourceProductData,
@@ -133,6 +136,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         brand: brand,
         expiryDate: expiryDate,
         quantity: quantity,
+        amount: amount,
         barcode: barcode,
         imageFrontUrl: imageUrl,
         sourceProductData: sourceProductData,

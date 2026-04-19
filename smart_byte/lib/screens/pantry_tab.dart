@@ -467,6 +467,21 @@ class _PantryItemSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(subtitle, style: theme.textTheme.bodyMedium),
+                      if (vm.amountLabel != null) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.scale_outlined, size: 16),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                vm.amountLabel!,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       Row(
                         children: [
@@ -491,20 +506,6 @@ class _PantryItemSheet extends StatelessWidget {
                 ),
               ],
             ),
-            if (vm.tags.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: vm.tags
-                    .take(10)
-                    .map((t) => Chip(
-                          visualDensity: VisualDensity.compact,
-                          label: Text(t, overflow: TextOverflow.ellipsis),
-                        ))
-                    .toList(),
-              ),
-            ],
             const SizedBox(height: 16),
             FilledButton.tonalIcon(
               onPressed: () => Navigator.pop(context),
@@ -526,6 +527,8 @@ class PantryItemVm {
     required this.expiry,
     required this.imageUrl,
     required this.tags,
+    required this.amount,
+    required this.units,
   });
 
   final String name;
@@ -534,6 +537,16 @@ class PantryItemVm {
   final DateTime? expiry;
   final String? imageUrl;
   final List<String> tags;
+  final double? amount;
+  final String? units;
+
+  String? get amountLabel {
+    final a = amount;
+    final u = units?.trim();
+    if (a == null) return null;
+    if (u == null || u.isEmpty) return null;
+    return 'Quantidade: ${_formatAmount(a)} $u';
+  }
 
   static PantryItemVm fromDoc(Map<String, dynamic> d) {
     final nameEn = d['name_en'] as String?;
@@ -553,6 +566,9 @@ class PantryItemVm {
         ? 'Validade: ${expiryRaw.trim()}'
         : 'Validade: não definida';
     final imageUrl = d['imageFrontUrl'] as String?;
+    final amountRaw = d['amount'];
+    final amount = (amountRaw is num) ? amountRaw.toDouble() : null;
+    final units = d['units'] as String?;
     final rawTags = d['tags'];
     final List<String> tags;
     if (rawTags is List && rawTags.isNotEmpty) {
@@ -561,8 +577,7 @@ class PantryItemVm {
           .where((e) => e.trim().isNotEmpty)
           .toList();
     } else {
-      final tid = d['tag_id'];
-      tags = tid == null ? const <String>[] : <String>['Categoria $tid'];
+      tags = const <String>[];
     }
     return PantryItemVm(
       name: displayName,
@@ -571,8 +586,17 @@ class PantryItemVm {
       expiry: expiry,
       imageUrl: imageUrl,
       tags: tags,
+      amount: amount,
+      units: units,
     );
   }
+}
+
+String _formatAmount(double v) {
+  if (v.isNaN || v.isInfinite) return v.toString();
+  final i = v.roundToDouble();
+  if ((v - i).abs() < 1e-9) return i.toStringAsFixed(0);
+  return v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
 }
 
 DateTime? _tryParseExpiry(String? raw) {

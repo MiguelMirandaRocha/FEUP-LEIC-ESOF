@@ -16,11 +16,12 @@ class AddProductBySearch extends StatefulWidget {
   final IngredientTypesService ingredientTypesService;
 
   /// Called when the user confirms add. Expiry date is required.
-  final void Function(
+  final Future<void> Function(
     IngredientType type,
     String? brand,
     String expiryDate,
     int quantity,
+    double? amount,
   )? onAddIngredientType;
 
   @override
@@ -31,6 +32,7 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
   IngredientType? _selectedType;
   DateTime? _userPickedExpiry;
   final TextEditingController _brandController = TextEditingController();
+  final TextEditingController _amountController = TextEditingController();
   int _quantity = 1;
   bool _adding = false;
 
@@ -40,6 +42,7 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
   @override
   void dispose() {
     _brandController.dispose();
+    _amountController.dispose();
     super.dispose();
   }
 
@@ -68,8 +71,18 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
       _selectedType = null;
       _userPickedExpiry = null;
       _brandController.clear();
+      _amountController.clear();
       _quantity = 1;
     });
+  }
+
+  double? _parseAmount() {
+    final raw = _amountController.text.trim();
+    if (raw.isEmpty) return null;
+    final normalized = raw.replaceAll(',', '.');
+    final v = double.tryParse(normalized);
+    if (v == null || v <= 0) return null;
+    return v;
   }
 
   Iterable<IngredientType> _filterOptions(String query, List<IngredientType> all) {
@@ -204,7 +217,7 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      'Unidade: ${_selectedType!.units} · tag ${_selectedType!.tagId}',
+                                      'Unidade: ${_selectedType!.units}',
                                       style: Theme.of(context).textTheme.bodySmall,
                                     ),
                                   ],
@@ -220,7 +233,7 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
                           Row(
                             children: [
                               const Text(
-                                'Quantidade',
+                                'Unidades',
                                 style: TextStyle(fontWeight: FontWeight.w600),
                               ),
                               const Spacer(),
@@ -242,6 +255,19 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
                                 icon: const Icon(Icons.add_circle_outline),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 8),
+                          TextField(
+                            controller: _amountController,
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Quantidade (opcional)',
+                              hintText: 'Ex: 250',
+                              border: const OutlineInputBorder(),
+                              suffixText: _selectedType!.units,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           TextField(
@@ -283,11 +309,12 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
                                 : () async {
                                     setState(() => _adding = true);
                                     try {
-                                      widget.onAddIngredientType!(
+                                      await widget.onAddIngredientType!(
                                         _selectedType!,
                                         _brandController.text,
                                         _formatExpiry(_userPickedExpiry!),
                                         _quantity,
+                                        _parseAmount(),
                                       );
                                       if (mounted) {
                                         ScaffoldMessenger.of(context).showSnackBar(
@@ -298,6 +325,12 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
                                       }
                                       _clearSelection();
                                       _autoController?.clear();
+                                    } catch (e) {
+                                      if (mounted) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('Erro ao adicionar: $e')),
+                                        );
+                                      }
                                     } finally {
                                       if (mounted) setState(() => _adding = false);
                                     }
