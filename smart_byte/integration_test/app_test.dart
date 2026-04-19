@@ -49,26 +49,25 @@ void main() {
 
       // 3. Tab Navigation Flow
       
-      // Go to Search (Pesquisar)
-      await tester.tap(find.byIcon(Icons.search));
+      // Go to Search (Pesquisar) - Index 1
+      await tester.tap(find.byType(Tab).at(1));
       await tester.pumpAndSettle();
-      expect(find.text('Procurar alimento predefinido'), findsWidgets);
+      expect(find.text('Procurar ingrediente (PT ou EN)'), findsWidgets);
 
-      // Go to Calendar
-      await tester.tap(find.byIcon(Icons.calendar_month));
+      // Go to Calendar - Index 2
+      await tester.tap(find.byType(Tab).at(2));
       await tester.pumpAndSettle();
-      // Usually there is a calendar widget, we just assert the tab icon is pumped.
 
-      // Go to Receitas
-      await tester.tap(find.byIcon(Icons.restaurant_menu));
+      // Go to Receitas - Index 3
+      await tester.tap(find.byType(Tab).at(3));
       await tester.pumpAndSettle();
       expect(find.text('Featured Recipes'), findsWidgets);
 
       // Let API load
       await tester.pumpAndSettle(const Duration(seconds: 4));
 
-      // Go to Pantry
-      await tester.tap(find.byIcon(Icons.kitchen));
+      // Go to Pantry - Index 4
+      await tester.tap(find.byType(Tab).at(4));
       await tester.pumpAndSettle();
       // Pantry tab expected to be rendered.
     });
