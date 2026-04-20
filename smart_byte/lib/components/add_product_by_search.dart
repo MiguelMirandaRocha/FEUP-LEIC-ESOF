@@ -1,7 +1,12 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../models/ingredient_tag.dart';
 import '../models/ingredient_type.dart';
 import '../services/ingredient_types_service.dart';
+import '../services/user_custom_ingredient_types_service.dart';
 import '../utils/expiry_suggestion.dart';
 import '../widgets/expiry_picker_sheet.dart';
 
@@ -10,10 +15,12 @@ class AddProductBySearch extends StatefulWidget {
   const AddProductBySearch({
     super.key,
     required this.ingredientTypesService,
+    this.customIngredientTypesService,
     this.onAddIngredientType,
   });
 
   final IngredientTypesService ingredientTypesService;
+  final UserCustomIngredientTypesService? customIngredientTypesService;
 
   /// Called when the user confirms add. Expiry date is required.
   final Future<void> Function(
@@ -94,33 +101,68 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
     );
   }
 
+  Future<void> _openCreateCustomDialog() async {
+    final svc = widget.customIngredientTypesService;
+    if (svc == null) return;
+
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Inicia sessão para criar ingredientes personalizados.')),
+      );
+      return;
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => _CreateCustomIngredientDialog(
+        ingredientTypesService: widget.ingredientTypesService,
+        customIngredientTypesService: svc,
+        userId: uid,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<List<IngredientType>>(
-      stream: widget.ingredientTypesService.watchIngredientTypes(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('Erro ao carregar ingredientes: ${snapshot.error}'),
-          );
-        }
-        if (!snapshot.hasData) {
-          return const Padding(
-            padding: EdgeInsets.all(48),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, authSnap) {
+        final uid = authSnap.data?.uid;
+        return StreamBuilder<List<IngredientType>>(
+          stream: widget.ingredientTypesService.watchIngredientTypes(userId: uid),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Erro ao carregar ingredientes: ${snapshot.error}'),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Padding(
+                padding: EdgeInsets.all(48),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
 
-        final catalog = snapshot.data!;
+            final catalog = snapshot.data!;
 
-        return SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Autocomplete<IngredientType>(
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.customIngredientTypesService != null) ...[
+                      OutlinedButton.icon(
+                        onPressed: _openCreateCustomDialog,
+                        icon: const Icon(Icons.add_circle_outline),
+                        label: const Text('Criar ingrediente personalizado'),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    Autocomplete<IngredientType>(
                   optionsBuilder: (text) =>
                       _filterOptions(text.text, catalog),
                   displayStringForOption: (o) =>
@@ -179,7 +221,10 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
                               final opt = options.elementAt(index);
                               return ListTile(
                                 title: Text(opt.namePt),
-                                subtitle: Text('${opt.nameEn} · ${opt.units}'),
+                                subtitle: Text(
+                                  '${opt.nameEn} · ${opt.units}'
+                                  '${opt.isCustom ? ' · personalizado' : ''}',
+                                ),
                                 onTap: () => onSelected(opt),
                               );
                             },
@@ -316,21 +361,19 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
                                         _quantity,
                                         _parseAmount(),
                                       );
-                                      if (mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(
-                                            content: Text('Alimento adicionado aos teus.'),
-                                          ),
-                                        );
-                                      }
+                                      if (!context.mounted) return;
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Alimento adicionado aos teus.'),
+                                        ),
+                                      );
                                       _clearSelection();
                                       _autoController?.clear();
                                     } catch (e) {
-                                      if (mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text('Erro ao adicionar: $e')),
-                                        );
-                                      }
+                                      if (!context.mounted) return;
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('Erro ao adicionar: $e')),
+                                      );
                                     } finally {
                                       if (mounted) setState(() => _adding = false);
                                     }
@@ -353,7 +396,315 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
             ),
           ),
         );
+          },
+        );
       },
+    );
+  }
+}
+
+class _CreateCustomIngredientDialog extends StatefulWidget {
+  const _CreateCustomIngredientDialog({
+    required this.ingredientTypesService,
+    required this.customIngredientTypesService,
+    required this.userId,
+  });
+
+  final IngredientTypesService ingredientTypesService;
+  final UserCustomIngredientTypesService customIngredientTypesService;
+  final String userId;
+
+  @override
+  State<_CreateCustomIngredientDialog> createState() =>
+      _CreateCustomIngredientDialogState();
+}
+
+class _CreateCustomIngredientDialogState extends State<_CreateCustomIngredientDialog> {
+  static const Duration _pickerNetworkTimeout = Duration(seconds: 12);
+
+  final _formKey = GlobalKey<FormState>();
+  final _namePt = TextEditingController();
+  final _nameEn = TextEditingController();
+  final _shelf = TextEditingController();
+  final _image = TextEditingController();
+  bool _saving = false;
+
+  List<IngredientTag>? _tags;
+  List<String>? _unitsList;
+  int? _selectedTagId;
+  String? _selectedUnit;
+  String? _pickerLoadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPickers();
+  }
+
+  Future<void> _loadPickers() async {
+    try {
+      List<IngredientTag> tags;
+      try {
+        tags = await widget.ingredientTypesService
+            .fetchIngredientTags()
+            .timeout(_pickerNetworkTimeout);
+      } on TimeoutException {
+        tags = await widget.ingredientTypesService.loadBundledTags();
+      }
+
+      List<String> units;
+      try {
+        units = await widget.ingredientTypesService
+            .fetchDistinctUnits()
+            .timeout(_pickerNetworkTimeout);
+      } on TimeoutException {
+        units = List<String>.from(IngredientTypesService.fallbackPickerUnits);
+      }
+
+      if (tags.isEmpty) {
+        tags = await widget.ingredientTypesService.loadBundledTags();
+      }
+      if (tags.isEmpty) {
+        tags = List<IngredientTag>.from(IngredientTag.fallbackCatalog);
+      }
+      if (units.isEmpty) {
+        units = List<String>.from(IngredientTypesService.fallbackPickerUnits);
+      }
+
+      if (!mounted) return;
+
+      IngredientTag? defaultTag;
+      for (final t in tags) {
+        if (t.id == 9) {
+          defaultTag = t;
+          break;
+        }
+      }
+      final pickedTag = defaultTag ?? tags.last;
+
+      setState(() {
+        _tags = tags;
+        _unitsList = units;
+        _selectedTagId = pickedTag.id;
+        _selectedUnit =
+            units.contains('g') ? 'g' : (units.isNotEmpty ? units.first : 'g');
+        _pickerLoadError = null;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _pickerLoadError = '$e';
+        _tags = List<IngredientTag>.from(IngredientTag.fallbackCatalog);
+        _unitsList = List<String>.from(IngredientTypesService.fallbackPickerUnits);
+        _selectedTagId = 9;
+        _selectedUnit = 'g';
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _namePt.dispose();
+    _nameEn.dispose();
+    _shelf.dispose();
+    _image.dispose();
+    super.dispose();
+  }
+
+  int? _parseOptionalPositiveInt(String raw) {
+    final t = raw.trim();
+    if (t.isEmpty) return null;
+    final v = int.tryParse(t);
+    if (v == null || v < 1) return null;
+    return v;
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_selectedTagId == null || _selectedUnit == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Escolhe categoria e unidade.')),
+      );
+      return;
+    }
+
+    final tag = _selectedTagId!;
+    final shelf = _parseOptionalPositiveInt(_shelf.text);
+
+    setState(() => _saving = true);
+    try {
+      final catalog = await widget.ingredientTypesService
+          .loadCatalogForCustomIngredientUniqueness(widget.userId);
+      await widget.customIngredientTypesService.addCustomIngredientType(
+        fullCatalog: catalog,
+        namePt: _namePt.text,
+        nameEn: _nameEn.text,
+        tagId: tag,
+        units: _selectedUnit!,
+        suggestedShelfLifeDays: shelf,
+        imageUrl: _image.text.trim().isEmpty ? null : _image.text.trim(),
+      );
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Ingrediente personalizado criado.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$e')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tags = _tags;
+    final units = _unitsList;
+    final pickersReady =
+        tags != null && tags.isNotEmpty && units != null && units.isNotEmpty;
+
+    return AlertDialog(
+      title: const Text('Novo ingrediente personalizado'),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_pickerLoadError != null) ...[
+                Text(
+                  'Aviso: não foi possível carregar categorias do servidor; a usar valores locais. ($_pickerLoadError)',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (!pickersReady)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else ...[
+              TextFormField(
+                controller: _namePt,
+                decoration: const InputDecoration(
+                  labelText: 'Nome (PT)',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Obrigatório' : null,
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: _nameEn,
+                decoration: const InputDecoration(
+                  labelText: 'Nome (EN)',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Obrigatório' : null,
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Categoria',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: tags
+                    .map(
+                      (t) => ChoiceChip(
+                        label: Text(t.name),
+                        selected: _selectedTagId == t.id,
+                        onSelected: (selected) {
+                          if (selected) setState(() => _selectedTagId = t.id);
+                        },
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 14),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Unidade de medida',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: units
+                    .map(
+                      (u) => ChoiceChip(
+                        label: Text(u),
+                        selected: _selectedUnit == u,
+                        onSelected: (selected) {
+                          if (selected) setState(() => _selectedUnit = u);
+                        },
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: _shelf,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Vida útil sugerida (dias, opcional)',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) {
+                  final t = v?.trim() ?? '';
+                  if (t.isEmpty) return null;
+                  if (_parseOptionalPositiveInt(t) == null) {
+                    return 'Número inteiro ≥ 1';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 10),
+              TextFormField(
+                controller: _image,
+                decoration: const InputDecoration(
+                  labelText: 'URL da imagem (opcional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: (_saving || !pickersReady) ? null : _submit,
+          child: _saving
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Guardar'),
+        ),
+      ],
     );
   }
 }

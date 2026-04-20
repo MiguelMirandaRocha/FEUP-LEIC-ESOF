@@ -10,6 +10,7 @@ import 'screens/calendar_screen.dart';
 import 'screens/pantry_tab.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'services/ingredient_types_service.dart';
+import 'services/user_custom_ingredient_types_service.dart';
 import 'services/user_foods_service.dart';
 import 'screens/recipe_suggestions_screen.dart';
 
@@ -70,6 +71,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   final UserFoodsService _userFoodsService = UserFoodsService();
   final IngredientTypesService _ingredientTypesService = IngredientTypesService();
+  final UserCustomIngredientTypesService _userCustomIngredientTypesService =
+      UserCustomIngredientTypesService();
   late TabController _tabController;
 
   @override
@@ -199,8 +202,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               ),
             ),
             SingleChildScrollView(
-              child: AddProductBySearch(
+              child:             AddProductBySearch(
                 ingredientTypesService: _ingredientTypesService,
+                customIngredientTypesService: _userCustomIngredientTypesService,
                 onAddIngredientType: _addIngredientTypeManual,
               ),
             ),

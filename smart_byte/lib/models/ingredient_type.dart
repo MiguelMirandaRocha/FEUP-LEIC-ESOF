@@ -11,6 +11,7 @@ class IngredientType {
     required this.units,
     this.image,
     this.suggestedShelfLifeDays,
+    this.isCustom = false,
   });
 
   final String id;
@@ -20,6 +21,8 @@ class IngredientType {
   final String units;
   final String? image;
   final int? suggestedShelfLifeDays;
+  /// True when loaded from `users/{uid}/custom_ingredient_types` (`source: custom`).
+  final bool isCustom;
 
   String get displayLabel => namePt;
 
@@ -35,6 +38,7 @@ class IngredientType {
         tagId: 0,
         units: '',
         suggestedShelfLifeDays: null,
+        isCustom: false,
       );
     }
     return IngredientType(
@@ -45,6 +49,7 @@ class IngredientType {
       units: d['units'] as String? ?? '',
       image: d['image'] as String?,
       suggestedShelfLifeDays: (d['suggestedShelfLifeDays'] as num?)?.toInt(),
+      isCustom: (d['source'] as String?) == 'custom',
     );
   }
 
