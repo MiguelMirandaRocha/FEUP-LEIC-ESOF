@@ -1,6 +1,7 @@
 import 'package:workmanager/workmanager.dart';
 import 'package:smart_byte/services/local_notification_service.dart';
-
+import 'package:smart_byte/utils/expiring_food_notification_service.dart';
+import 'package:firebase_core/firebase_core.dart';
 // --- 1. The Background Dispatcher (The Queue Processor) ---
 // This MUST be a top-level function, outside of any class.
 @pragma('vm:entry-point')
@@ -11,7 +12,7 @@ void callbackDispatcher() {
     try {
       // Initialize tools needed for background work
       await LocalNotificationService().init();
-
+      await Firebase.initializeApp();
       // Route the task name to the actual function logic
       switch (taskName) {
         case 'periodic_notification':
@@ -22,6 +23,13 @@ void callbackDispatcher() {
           break;
         case 'one_off_reminder':
           await _handleOneOffReminder(inputData);
+          break;
+        case kExpiringFoodTaskName:
+
+          print("⚠️--------------------------------------------------");
+          await notifyExpiringFoods();
+
+          print("⚠️--------------------------------------------------");
           break;
         default:
           print("⚠️ Unknown task added to queue: $taskName");
@@ -107,5 +115,36 @@ class BackgroundService {
   void clearQueue() {
     Workmanager().cancelAll();
     print("🗑️ Background Queue cleared.");
+  }
+
+  /// Schedules a **daily** check that notifies the user about the 3
+  /// soonest-to-expire food items in their pantry.
+  ///
+  /// The task is registered as a periodic Workmanager task with a 24-hour
+  /// frequency. It is safe to call this multiple times – Workmanager will
+  /// replace any existing registration with the same unique ID.
+  void scheduleExpiringFoodDailyCheck() {
+    Workmanager().registerPeriodicTask(
+      'periodic_$kExpiringFoodTaskName', // Unique OS-level ID
+      kExpiringFoodTaskName,             // Must match the switch case
+      frequency: const Duration(minutes:15),
+      constraints: Constraints(
+        requiresBatteryNotLow: true,
+        requiresStorageNotLow: false,
+      ),
+    );
+    print('📥 Scheduled daily expiring-food check.');
+  }
+
+   void scheduleExpiringFoodInstantCheck() {
+    Workmanager().registerOneOffTask(
+      'instant_$kExpiringFoodTaskName', // Unique OS-level ID
+      kExpiringFoodTaskName,             // Must match the switch case
+      constraints: Constraints(
+        requiresBatteryNotLow: true,
+        requiresStorageNotLow: false,
+      ),
+    );
+    print('📥 Scheduled daily expiring-food check.');
   }
 }
