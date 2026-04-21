@@ -352,6 +352,31 @@ class _AddProductBySearchState extends State<AddProductBySearch> {
                                     _adding)
                                 ? null
                                 : () async {
+                                    final now = DateTime.now();
+                                    final nowOnlyDate = DateTime(now.year, now.month, now.day);
+                                    final pickedOnlyDate = DateTime(_userPickedExpiry!.year, _userPickedExpiry!.month, _userPickedExpiry!.day);
+
+                                    if (pickedOnlyDate.isBefore(nowOnlyDate)) {
+                                      final bool? confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text('Item Expirado'),
+                                          content: const Text('Este item já passou da data de validade. Tens a certeza que queres adicioná-lo?'),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(context, false),
+                                              child: const Text('Cancelar'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(context, true),
+                                              child: const Text('Confirmar'),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirm != true) return;
+                                    }
+
                                     setState(() => _adding = true);
                                     try {
                                       await widget.onAddIngredientType!(
