@@ -142,9 +142,7 @@ class PantryItemCard extends StatelessWidget {
           Container(
             height: 6,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [ color],
-              ),
+              color: color,
             ),
           ),
           Expanded(

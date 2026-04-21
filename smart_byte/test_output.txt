@@ -1,0 +1,57 @@
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 93.0.0 (99.0.0 available)
+  _flutterfire_internals 1.3.68 (1.3.69 available)
+  analyzer 10.0.1 (12.1.0 available)
+  cloud_firestore 6.2.0 (6.3.0 available)
+  cloud_firestore_platform_interface 7.1.0 (7.2.0 available)
+  cloud_firestore_web 5.2.0 (5.3.0 available)
+  csv 6.0.0 (8.0.0 available)
+  dart_style 3.1.7 (3.1.8 available)
+  firebase_auth 6.3.0 (6.4.0 available)
+  firebase_auth_platform_interface 8.1.8 (8.1.9 available)
+  firebase_auth_web 6.1.4 (6.1.5 available)
+  firebase_core 4.6.0 (4.7.0 available)
+  firebase_core_web 3.5.1 (3.6.0 available)
+  matcher 0.12.18 (0.12.19 available)
+  meta 1.17.0 (1.18.2 available)
+! simple_barcode_scanner 0.4.0 from path packages/simple_barcode_scanner (overridden)
+  test_api 0.7.9 (0.7.11 available)
+  url_launcher_android 6.3.28 (6.3.29 available)
+  vector_math 2.2.0 (2.3.0 available)
+  vm_service 15.0.2 (15.1.0 available)
+Got dependencies!
+19 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart
+00:00 +0: PantryScreen Widget Tests displays pantry items
+00:01 +1: PantryScreen Widget Tests filters items by search query
+00:01 +2: PantryScreen Widget Tests toggles sort order
+00:01 +3: PantryItemCard Tests displays correct expiration text
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "3 days left": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/isaac/Documentos/LEIC/2%C2%BAAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart:93:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/isaac/Documentos/LEIC/2%C2%BAAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart line 93
+The test description was:
+  displays correct expiration text
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +3 -1: PantryItemCard Tests displays correct expiration text [E]
+  Test failed. See exception logs above.
+  The test description was: displays correct expiration text
+  
+00:01 +3 -1: PantryItemCard Tests displays "Expired" for past dates
+00:01 +4 -1: Some tests failed.
