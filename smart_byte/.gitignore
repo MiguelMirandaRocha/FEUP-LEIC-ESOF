@@ -58,4 +58,5 @@ CLAUDE.md
 
 .vscode/
 
-mylogs
+../mylogs/
+mylogs/

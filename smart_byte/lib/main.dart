@@ -13,8 +13,15 @@ import 'services/ingredient_types_service.dart';
 import 'services/user_custom_ingredient_types_service.dart';
 import 'services/user_foods_service.dart';
 import 'screens/recipe_suggestions_screen.dart';
+import 'services/local_notification_service.dart';
+
+import 'services/background_service.dart';
+
+import 'utils/expiring_food_notification_service.dart';
 
 Future<void> main() async {
+
+  print("-----------------------------------------------------------------------------");
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
   try {
@@ -26,6 +33,11 @@ Future<void> main() async {
   } on FirebaseException catch (e) {
     if (e.code != 'duplicate-app') rethrow;
   }
+  print("-----------------------------------------------------------------------------");
+  
+  await LocalNotificationService().init();
+  print("-----------------------------------------------------------------------------");
+  
   runApp(const MyApp());
 }
 
@@ -77,8 +89,39 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   @override
   void initState() {
-    super.initState();
+   super.initState();
     _tabController = TabController(length: 5, vsync: this);
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _setupNotifications();
+    });
+  }
+
+  Future<void> _setupNotifications() async {
+    // 1. Ask for permission
+    bool hasPermission = await LocalNotificationService().askForPermissionAndShow() ?? false;
+    
+    // 2. Initialize our Service Wrapper
+    await BackgroundService().init();
+
+    //await notifyExpiringFoods();
+
+    if (hasPermission) {
+      // 3. Add a periodic task to the queue!
+
+      print("-----------------------------------------------------------------------------");
+      print("permission");
+      print("-----------------------------------------------------------------------------");
+      BackgroundService().scheduleExpiringFoodInstantCheck();
+      
+      BackgroundService().scheduleExpiringFoodDailyCheck();
+
+      // Example: You can also add a one-off task anywhere in your app:
+      // BackgroundService().addTask(
+      //   taskName: 'sync_database',
+      //   payload: {'userId': '12345'},
+      // );
+    }
   }
 
   @override
