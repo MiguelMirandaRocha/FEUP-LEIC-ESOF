@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../components/barCodeScanner.dart';
+import '../services/ingredient_types_service.dart';
 
 class HomeBody extends StatelessWidget {
   const HomeBody({super.key});
@@ -10,7 +11,7 @@ class HomeBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const BarCode(),
+          BarCode(ingredientTypesService: IngredientTypesService()),
           const Divider(thickness: 2, height: 2),
           const _TodaysMealsSection(),
           const SizedBox(height: 24),

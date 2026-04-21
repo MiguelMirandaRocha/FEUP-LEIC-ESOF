@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Catálogo global (upload via Admin SDK / upload.js) — leitura para qualquer cliente autenticado.
+    match /ingredient_types/{id} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    match /tags/{id} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Explícito: evita ambiguidade em consolas/projetos com regras antigas sem wildcard.
+    match /users/{userId}/custom_ingredient_types/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId}/foods/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

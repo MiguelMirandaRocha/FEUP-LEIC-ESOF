@@ -3,26 +3,110 @@ import 'package:flutter/material.dart';
 
 import '../services/user_foods_service.dart';
 
-class PantryTab extends StatelessWidget {
+enum PantrySortMode { expiry, alphabetical, dateAdded }
+
+extension PantrySortModeExt on PantrySortMode {
+  PantrySortMode get next => switch (this) {
+        PantrySortMode.expiry => PantrySortMode.alphabetical,
+        PantrySortMode.alphabetical => PantrySortMode.dateAdded,
+        PantrySortMode.dateAdded => PantrySortMode.expiry,
+      };
+
+  String get label => switch (this) {
+        PantrySortMode.expiry => 'Expiry Date',
+        PantrySortMode.alphabetical => 'A–Z',
+        PantrySortMode.dateAdded => 'Recent',
+      };
+
+  IconData get icon => switch (this) {
+        PantrySortMode.expiry => Icons.calendar_today_outlined,
+        PantrySortMode.alphabetical => Icons.sort_by_alpha,
+        PantrySortMode.dateAdded => Icons.access_time,
+      };
+}
+
+class PantryTab extends StatefulWidget {
   PantryTab({super.key, UserFoodsService? userFoodsService})
       : _userFoodsService = userFoodsService ?? UserFoodsService();
 
   final UserFoodsService _userFoodsService;
 
   @override
+  State<PantryTab> createState() => _PantryTabState();
+}
+
+class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixin {
+  PantrySortMode _sortMode = PantrySortMode.expiry;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _sorted(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    final copy = List.of(docs);
+    switch (_sortMode) {
+      case PantrySortMode.expiry:
+        copy.sort((a, b) {
+          final ea = _tryParseExpiry(a.data()['expiryDate'] as String?);
+          final eb = _tryParseExpiry(b.data()['expiryDate'] as String?);
+          if (ea == null && eb == null) return 0;
+          if (ea == null) return 1;
+          if (eb == null) return -1;
+          return ea.compareTo(eb);
+        });
+      case PantrySortMode.alphabetical:
+        copy.sort((a, b) {
+          final na = _docName(a.data()).toLowerCase();
+          final nb = _docName(b.data()).toLowerCase();
+          return na.compareTo(nb);
+        });
+      case PantrySortMode.dateAdded:
+        copy.sort((a, b) {
+          final ta = _docTimestamp(a.data());
+          final tb = _docTimestamp(b.data());
+          if (ta == null && tb == null) return 0;
+          if (ta == null) return 1;
+          if (tb == null) return -1;
+          return tb.compareTo(ta); // newest first
+        });
+    }
+    return copy;
+  }
+
+  String _docName(Map<String, dynamic> d) =>
+      (d['name_pt'] as String?) ??
+      (d['name'] as String?) ??
+      (d['genericName'] as String?) ??
+      (d['productName'] as String?) ??
+      '';
+
+  DateTime? _docTimestamp(Map<String, dynamic> d) {
+    final raw = d['addedAt'] ?? d['createdAt'];
+    if (raw is Timestamp) return raw.toDate();
+    if (raw is String) return DateTime.tryParse(raw);
+    return null;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: _userFoodsService.watchFoods(),
+      stream: widget._userFoodsService.watchFoods(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(child: Text('Erro: ${snapshot.error}'));
         }
-        if (snapshot.connectionState == ConnectionState.waiting) {
+
+        // Só bloqueia o ecrã no primeiro carregamento; com dados em cache mostra já a grelha.
+        final waitingFirstPaint =
+            snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData;
+        if (waitingFirstPaint) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final docs = snapshot.data?.docs ?? const [];
-        if (docs.isEmpty) {
+        final raw = snapshot.data?.docs ?? const [];
+        if (raw.isEmpty) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(24),
@@ -34,6 +118,8 @@ class PantryTab extends StatelessWidget {
             ),
           );
         }
+
+        final docs = _sorted(raw);
 
         return CustomScrollView(
           slivers: [
@@ -56,6 +142,12 @@ class PantryTab extends StatelessWidget {
                           .textTheme
                           .bodySmall
                           ?.copyWith(color: Colors.grey[600]),
+                    ),
+                    const SizedBox(width: 8),
+                    _SortChip(
+                      mode: _sortMode,
+                      onTap: () =>
+                          setState(() => _sortMode = _sortMode.next),
                     ),
                   ],
                 ),
@@ -82,6 +174,25 @@ class PantryTab extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _SortChip extends StatelessWidget {
+  const _SortChip({required this.mode, required this.onTap});
+
+  final PantrySortMode mode;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ActionChip(
+      avatar: Icon(mode.icon, size: 16),
+      label: Text(mode.label),
+      onPressed: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      visualDensity: VisualDensity.compact,
+      labelStyle: Theme.of(context).textTheme.labelSmall,
     );
   }
 }
@@ -251,10 +362,6 @@ class _PantryCard extends StatelessWidget {
   }
 
   Color _expiryBarColor(int? daysLeft) {
-    // Rules requested:
-    // - green: still far from expiring
-    // - yellow: expires within a week
-    // - red: expires in 2 days (or less)
     if (daysLeft == null) return Colors.grey.shade400;
     if (daysLeft < 0) return Colors.red.shade400;
     if (daysLeft <= 2) return Colors.red.shade400;
@@ -360,6 +467,21 @@ class _PantryItemSheet extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(subtitle, style: theme.textTheme.bodyMedium),
+                      if (vm.amountLabel != null) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            const Icon(Icons.scale_outlined, size: 16),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                vm.amountLabel!,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       Row(
                         children: [
@@ -384,20 +506,6 @@ class _PantryItemSheet extends StatelessWidget {
                 ),
               ],
             ),
-            if (vm.tags.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: vm.tags
-                    .take(10)
-                    .map((t) => Chip(
-                          visualDensity: VisualDensity.compact,
-                          label: Text(t, overflow: TextOverflow.ellipsis),
-                        ))
-                    .toList(),
-              ),
-            ],
             const SizedBox(height: 16),
             FilledButton.tonalIcon(
               onPressed: () => Navigator.pop(context),
@@ -419,6 +527,8 @@ class PantryItemVm {
     required this.expiry,
     required this.imageUrl,
     required this.tags,
+    required this.amount,
+    required this.units,
   });
 
   final String name;
@@ -427,12 +537,28 @@ class PantryItemVm {
   final DateTime? expiry;
   final String? imageUrl;
   final List<String> tags;
+  final double? amount;
+  final String? units;
+
+  String? get amountLabel {
+    final a = amount;
+    final u = units?.trim();
+    if (a == null) return null;
+    if (u == null || u.isEmpty) return null;
+    return 'Quantidade: ${_formatAmount(a)} $u';
+  }
 
   static PantryItemVm fromDoc(Map<String, dynamic> d) {
-    final name = (d['name'] as String?) ??
+    final nameEn = d['name_en'] as String?;
+    final name = (d['name_pt'] as String?) ??
+        (d['name'] as String?) ??
         (d['genericName'] as String?) ??
         (d['productName'] as String?) ??
         'Sem nome';
+    final displayName =
+        (nameEn != null && nameEn.trim().isNotEmpty && nameEn.trim() != name.trim())
+            ? '$name ($nameEn)'
+            : name;
     final brand = (d['brand'] as String?) ?? (d['brands'] as String?);
     final expiryRaw = d['expiryDate'] as String?;
     final expiry = _tryParseExpiry(expiryRaw);
@@ -440,20 +566,37 @@ class PantryItemVm {
         ? 'Validade: ${expiryRaw.trim()}'
         : 'Validade: não definida';
     final imageUrl = d['imageFrontUrl'] as String?;
-    final tags = (d['tags'] as List?)
-            ?.map((e) => e.toString())
-            .where((e) => e.trim().isNotEmpty)
-            .toList() ??
-        const <String>[];
+    final amountRaw = d['amount'];
+    final amount = (amountRaw is num) ? amountRaw.toDouble() : null;
+    final units = d['units'] as String?;
+    final rawTags = d['tags'];
+    final List<String> tags;
+    if (rawTags is List && rawTags.isNotEmpty) {
+      tags = rawTags
+          .map((e) => e.toString())
+          .where((e) => e.trim().isNotEmpty)
+          .toList();
+    } else {
+      tags = const <String>[];
+    }
     return PantryItemVm(
-      name: name,
+      name: displayName,
       brand: brand,
       expiryLabel: expiryLabel,
       expiry: expiry,
       imageUrl: imageUrl,
       tags: tags,
+      amount: amount,
+      units: units,
     );
   }
+}
+
+String _formatAmount(double v) {
+  if (v.isNaN || v.isInfinite) return v.toString();
+  final i = v.roundToDouble();
+  if ((v - i).abs() < 1e-9) return i.toStringAsFixed(0);
+  return v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
 }
 
 DateTime? _tryParseExpiry(String? raw) {
@@ -461,7 +604,6 @@ DateTime? _tryParseExpiry(String? raw) {
   final s = raw.trim();
   if (s.isEmpty) return null;
 
-  // Most of the app uses dd/MM/yyyy
   final parts = s.split('/');
   if (parts.length == 3) {
     final d = int.tryParse(parts[0]);
@@ -472,6 +614,5 @@ DateTime? _tryParseExpiry(String? raw) {
     }
   }
 
-  // Fallback to DateTime.parse for ISO-like formats.
   return DateTime.tryParse(s);
 }

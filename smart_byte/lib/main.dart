@@ -5,10 +5,12 @@ import 'components/add_product_by_search.dart';
 import 'components/auth-page.dart';
 import 'components/barCodeScanner.dart';
 import 'firebase_options.dart';
-import 'models/predefined_food.dart';
+import 'models/ingredient_type.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/pantry_tab.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'services/ingredient_types_service.dart';
+import 'services/user_custom_ingredient_types_service.dart';
 import 'services/user_foods_service.dart';
 import 'screens/recipe_suggestions_screen.dart';
 import 'services/local_notification_service.dart';
@@ -80,6 +82,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   final UserFoodsService _userFoodsService = UserFoodsService();
+  final IngredientTypesService _ingredientTypesService = IngredientTypesService();
+  final UserCustomIngredientTypesService _userCustomIngredientTypesService =
+      UserCustomIngredientTypesService();
   late TabController _tabController;
 
   @override
@@ -125,13 +130,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
-  Future<void> _addPredefinedFoodManual(PredefinedFood food, String? brand, String expiryDate, int quantity) async {
+  Future<void> _addIngredientTypeManual(
+    IngredientType type,
+    String? brand,
+    String expiryDate,
+    int quantity,
+    double? amount,
+  ) async {
     try {
-      await _userFoodsService.addPredefinedFood(
-        food: food,
+      await _userFoodsService.addIngredientTypeFood(
+        type: type,
         brand: brand,
         expiryDate: expiryDate,
         quantity: quantity,
+        amount: amount,
         source: 'manual',
       );
       if (mounted) {
@@ -154,21 +166,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     }
   }
 
-  Future<void> _addPredefinedFoodFromScan(
-    PredefinedFood food,
+  Future<void> _addFoodFromScan(
+    IngredientType ingredientType,
     String? brand,
     String expiryDate,
     int quantity,
+    double? amount,
     String? barcode,
     String? imageUrl,
     Map<String, dynamic>? sourceProductData,
   ) async {
     try {
-      await _userFoodsService.addPredefinedFood(
-        food: food,
+      await _userFoodsService.addIngredientTypeFood(
+        type: ingredientType,
         brand: brand,
         expiryDate: expiryDate,
         quantity: quantity,
+        amount: amount,
         barcode: barcode,
         imageFrontUrl: imageUrl,
         sourceProductData: sourceProductData,
@@ -224,15 +238,22 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: BarCode(onAddToMyFoods: _addPredefinedFoodFromScan),
+                child: BarCode(
+                  ingredientTypesService: _ingredientTypesService,
+                  onAddToMyFoods: _addFoodFromScan,
+                ),
               ),
             ),
             SingleChildScrollView(
-              child: AddProductBySearch(onAddPredefinedFood: _addPredefinedFoodManual),
+              child:             AddProductBySearch(
+                ingredientTypesService: _ingredientTypesService,
+                customIngredientTypesService: _userCustomIngredientTypesService,
+                onAddIngredientType: _addIngredientTypeManual,
+              ),
             ),
             const CalendarBody(),
             const RecipeSuggestionsScreen(),
-            PantryTab(),
+            PantryTab(userFoodsService: _userFoodsService),
           ],
         ),
       ),
