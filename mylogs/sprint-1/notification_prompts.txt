@@ -1,1 +1,129 @@
+first prompt:
 Create a file called notification_sender.dart in lib/components . This file should contain code for sending a notification with the 3 closest to expiration food items . To get this items there must be in the class a member variable _userFoodsService that is a instance of UserFoodsService defined in lib/services/user_foods_service.dart ( this variable shold be passed in the constructor). 
+
+n prompt:
+ I want to create a funcion similar to the one below but with parameters for the notification expantion. code:
+ Future<void> showNotification({
+    required int id,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    // Android specific details
+    const AndroidNotificationDetails androidNotificationDetails = AndroidNotificationDetails(
+      'main_channel_id', // Channel ID
+      'Main Channel',    // Channel Name
+      channelDescription: 'This channel is used for basic notifications.',
+      importance: Importance.max,
+      priority: Priority.high,
+    );
+
+    // iOS specific details
+    const DarwinNotificationDetails darwinNotificationDetails = DarwinNotificationDetails();
+
+    // Combine platform specific details
+    const NotificationDetails notificationDetails = NotificationDetails(
+      android: androidNotificationDetails,
+      iOS: darwinNotificationDetails,
+    );
+
+    // Show the notification
+    await _flutterLocalNotificationsPlugin.show(
+      id,
+      title,
+      body,
+      notificationDetails,
+      payload: payload,
+    );
+  }
+
+n+1 prompt:
+I want to improve the function below by showing the 7 (instead of 3) closest to expiration food items in the notification, but I want them grouped by name and expiration day (for example: if I have 3 food items expiring in 2 days, I want them grouped together, like " 3x Apple: expires in 2 days"). code:
+
+Future<bool> notifyExpiringFoods() async {
+  try {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      print('⚠️ notifyExpiringFoods: no signed-in user, skipping.');
+      return true; // nothing to do – treat as success so we are not retried
+    }
+
+    final today = DateTime.now();
+
+    // ── 1. Fetch all foods for the current user ──────────────────────────────
+    final snapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('foods')
+        .get();
+
+    if (snapshot.docs.isEmpty) {
+      print('ℹ️ notifyExpiringFoods: pantry is empty.');
+      return true;
+    }
+
+    // ── 2. Parse expiry dates and keep only future / today items ─────────────
+    final List<_FoodExpiry> items = [];
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      print(data);
+      final rawExpiry = data['expiryDate'] as String?;
+      final name = (data['name'] ?? data['genericName'] ?? 'Unknown food') as String;
+
+      if (rawExpiry == null || rawExpiry.isEmpty) continue;
+
+      final expiry = _parseExpiryDate(rawExpiry);
+      if (expiry == null) continue;
+
+      // Number of full days until expiry (negative means already expired)
+      final daysLeft = expiry.difference(DateTime(today.year, today.month, today.day)).inDays;
+
+      items.add(_FoodExpiry(name: name, daysLeft: daysLeft));
+    }
+
+    if (items.isEmpty) {
+      print('ℹ️ notifyExpiringFoods: no items with a valid expiry date.');
+      return true;
+    }
+
+    // ── 3. Sort ascending (soonest first) and take the top 3 ─────────────────
+    items.sort((a, b) => a.daysLeft.compareTo(b.daysLeft));
+    final top3 = items.take(3).toList();
+
+    // ── 4. Build notification body ────────────────────────────────────────────
+    final bodyLines = top3.map((item) {
+      if (item.daysLeft < 0) {
+        return '• ${item.name}: expired ${item.daysLeft.abs()} day(s) ago';
+      } else if (item.daysLeft == 0) {
+        return '• ${item.name}: expires today!';
+      } else if (item.daysLeft == 1) {
+        return '• ${item.name}: expires tomorrow!';
+      } else {
+        return '• ${item.name}: expires in ${item.daysLeft} days';
+      }
+    }).join('\n');
+
+    // ── 5. Fire the notification ──────────────────────────────────────────────
+     
+    await LocalNotificationService().showExpandedNotification(
+      id: 1001,
+      title: '🍎 Items expiring soon!',
+      shortBody: bodyLines,
+      expandedBody: bodyLines,
+      summaryText: 'Items expiring soon!',
+      payload: 'expiring_food',
+    );
+
+    
+
+    print('✅ notifyExpiringFoods: notification sent for ${top3.length} item(s).');
+    return true;
+  } catch (e, st) {
+    print('❌ notifyExpiringFoods error: $e\n$st');
+    return false;
+  }
+}
+
+
+ 
