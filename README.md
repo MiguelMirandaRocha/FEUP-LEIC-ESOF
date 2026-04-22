@@ -234,6 +234,7 @@ A user story is considered **Done** when:
    ```
 
 ### Sprint 0
+![happiness-sprint0](docs/happinessSprint1.jpeg)
 ![sprint0-board](docs/sprint0.png)
 #### Retrospective
 **Did well:**
@@ -249,6 +250,18 @@ A user story is considered **Done** when:
 - Final data model decisions (what belongs in Firestore vs Storage vs purely derived UI data).
 
 ### Sprint 1
+![happiness-sprint1](docs/happinessSprint1.jpeg)
+![sprint1-board](docs/backlogSprint1.jpeg)
+
+**Did well**
+- The ingredient core features were implemented and properly tested: Base Ingredient List, Adding ingredient based of list, adding custom user ingredients. 
+- The iOS crash bug was identified and patched despite being a third-party library issue.
+- The team reached a unanimous, informed decision on the Edamam MCP — even if the process took too long, we avoided introducing a dependency that would not have served us.
+
+**Puzzles:**
+- Edamam MCP Research — High Cost, No Output
+- Disorganized Product Backlog (PBL)
+
 
 ### Sprint 2
 
