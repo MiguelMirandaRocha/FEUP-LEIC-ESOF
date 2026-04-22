@@ -83,9 +83,9 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
 
 ### Validate requirements
 
-To validate the initial requirements, we conducted a small set of interviews with people aligned with our target users (people who cook at home and shop regularly, including students and working adults) using a short feedback form.
+To validate the initial requirements, we surveyed 17 people aligned with our target users (people who cook at home and manage household groceries, including students and working adults). The raw data is in the [Survey](smart_byte/documentation/SmartByte-UserSurvey.csv) and the full breakdown is in the [Survey Analysis](smart_byte/documentation/survey-analysis.md).
 
-Overall feedback was positive and confirmed that the problem is real (difficulty tracking what is at home, choosing meals, and avoiding items expiring). The most valued aspects were the **clear purpose (reduce food waste)**, **expiry-driven notifications**, and the **low-effort input via receipt scanning**.
+Overall feedback was positive: **82% of answers stated they would use the app** (rated 4 or 5 out of 5). The problem is real — most people acknowledge occasional food waste and see clear value in a low-friction solution. Top motivations were reducing food waste (71%), saving money (65%), and getting meal inspiration (65%). The highest-rated features were expiry-based recipe recommendations and the digital pantry with expiry tracking; both were also most frequently cited in open responses as must-work features for daily use. Barcode scanning was valued as a key friction-reducer. The meal planning calendar was the lowest-rated feature.
 
 Key learnings reflected in our PBL (backlog):
 
