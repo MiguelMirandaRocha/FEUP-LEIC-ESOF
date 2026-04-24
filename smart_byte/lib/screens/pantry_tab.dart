@@ -26,6 +26,28 @@ extension PantrySortModeExt on PantrySortMode {
       };
 }
 
+enum PantryExpiryFilter {
+  all,
+  within24h,
+  within48h,
+  within7d,
+  within14d,
+  expired,
+  noExpiry,
+}
+
+extension PantryExpiryFilterExt on PantryExpiryFilter {
+  String get label => switch (this) {
+        PantryExpiryFilter.all => 'All',
+        PantryExpiryFilter.within24h => '24h',
+        PantryExpiryFilter.within48h => '48h',
+        PantryExpiryFilter.within7d => '7 days',
+        PantryExpiryFilter.within14d => '14 days',
+        PantryExpiryFilter.expired => 'Expired',
+        PantryExpiryFilter.noExpiry => 'No expiry',
+      };
+}
+
 class PantryTab extends StatefulWidget {
   PantryTab({
     super.key,
@@ -44,11 +66,22 @@ class PantryTab extends StatefulWidget {
 class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixin {
   PantrySortMode _sortMode = PantrySortMode.expiry;
   Map<int, String> _tagNameById = const {};
+  List<int> _tagIdsSorted = const [];
+
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  int? _selectedTagId; // null => all categories
+  PantryExpiryFilter _expiryFilter = PantryExpiryFilter.all;
 
   @override
   void initState() {
     super.initState();
     _loadTagCatalog();
+    _searchController.addListener(() {
+      final next = _searchController.text;
+      if (next == _searchQuery) return;
+      setState(() => _searchQuery = next);
+    });
   }
 
   Future<void> _loadTagCatalog() async {
@@ -57,12 +90,22 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
       if (!mounted) return;
       setState(() {
         _tagNameById = {for (final t in tags) t.id: t.name};
+        _tagIdsSorted = tags.map((t) => t.id).toList()..sort();
       });
     } catch (_) {
       // Silent fallback: category will render as "Other" when unknown.
       if (!mounted) return;
-      setState(() => _tagNameById = const {});
+      setState(() {
+        _tagNameById = const {};
+        _tagIdsSorted = const [];
+      });
     }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -101,6 +144,87 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     return copy;
   }
 
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _applyFilters(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    final query = _searchQuery.trim().toLowerCase();
+    final selectedTag = _selectedTagId;
+    final filter = _expiryFilter;
+
+    final now = DateTime.now();
+    final todayOnly = DateTime(now.year, now.month, now.day);
+
+    bool matchesName(Map<String, dynamic> d) {
+      if (query.isEmpty) return true;
+      return _docName(d).toLowerCase().contains(query);
+    }
+
+    bool matchesCategory(Map<String, dynamic> d) {
+      if (selectedTag == null) return true;
+      final raw = d['tag_id'];
+      final tagId =
+          (raw is num) ? raw.toInt() : int.tryParse(raw?.toString() ?? '');
+      return tagId == selectedTag;
+    }
+
+    int? daysLeft(Map<String, dynamic> d) {
+      final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+      if (expiry == null) return null;
+      final expiryOnly = DateTime(expiry.year, expiry.month, expiry.day);
+      return expiryOnly.difference(todayOnly).inDays;
+    }
+
+    bool matchesExpiry(Map<String, dynamic> d) {
+      final dl = daysLeft(d);
+      switch (filter) {
+        case PantryExpiryFilter.all:
+          return true;
+        case PantryExpiryFilter.noExpiry:
+          return dl == null;
+        case PantryExpiryFilter.expired:
+          return dl != null && dl < 0;
+        case PantryExpiryFilter.within24h:
+          return dl != null && dl >= 0 && dl <= 1;
+        case PantryExpiryFilter.within48h:
+          return dl != null && dl >= 0 && dl <= 2;
+        case PantryExpiryFilter.within7d:
+          return dl != null && dl >= 0 && dl <= 7;
+        case PantryExpiryFilter.within14d:
+          return dl != null && dl >= 0 && dl <= 14;
+      }
+    }
+
+    final out = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (final doc in docs) {
+      final d = doc.data();
+      if (!matchesName(d)) continue;
+      if (!matchesCategory(d)) continue;
+      if (!matchesExpiry(d)) continue;
+      out.add(doc);
+    }
+    return out;
+  }
+
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _sortedWithNoExpiryLast(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    if (_sortMode != PantrySortMode.expiry) return _sorted(docs);
+    final copy = List.of(docs);
+    copy.sort((a, b) {
+      final da = a.data();
+      final db = b.data();
+      final ea = _tryParseExpiry(da['expiryDate'] as String?);
+      final eb = _tryParseExpiry(db['expiryDate'] as String?);
+      if (ea == null && eb == null) return 0;
+      if (ea == null) return 1; // no expiry last
+      if (eb == null) return -1;
+      final aOnly = DateTime(ea.year, ea.month, ea.day);
+      final bOnly = DateTime(eb.year, eb.month, eb.day);
+      return aOnly.compareTo(bOnly);
+    });
+    return copy;
+  }
+
   String _docName(Map<String, dynamic> d) =>
       (d['name_pt'] as String?) ??
       (d['name'] as String?) ??
@@ -132,8 +256,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           return const Center(child: CircularProgressIndicator());
         }
 
-        final raw = snapshot.data?.docs ?? const [];
-        if (raw.isEmpty) {
+        final rawAll = snapshot.data?.docs ?? const [];
+        if (rawAll.isEmpty) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(24),
@@ -146,7 +270,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           );
         }
 
-        final docs = _sorted(raw);
+        final filtered = _applyFilters(rawAll);
+        final docs = _sortedWithNoExpiryLast(filtered);
 
         return CustomScrollView(
           slivers: [
@@ -181,6 +306,46 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               ),
             ),
             SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Search ingredient...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        isDense: true,
+                        suffixIcon: _searchQuery.trim().isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Clear',
+                                onPressed: () => _searchController.clear(),
+                                icon: const Icon(Icons.close),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _CategoryFilterRow(
+                      tagIds: _tagIdsSorted,
+                      tagNameById: _tagNameById,
+                      selectedTagId: _selectedTagId,
+                      onSelected: (id) => setState(() => _selectedTagId = id),
+                    ),
+                    const SizedBox(height: 10),
+                    _ExpiryFilterRow(
+                      value: _expiryFilter,
+                      onSelected: (v) => setState(() => _expiryFilter = v),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               sliver: SliverGrid.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -204,6 +369,111 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           ],
         );
       },
+    );
+  }
+}
+
+class _CategoryFilterRow extends StatelessWidget {
+  const _CategoryFilterRow({
+    required this.tagIds,
+    required this.tagNameById,
+    required this.selectedTagId,
+    required this.onSelected,
+  });
+
+  final List<int> tagIds;
+  final Map<int, String> tagNameById;
+  final int? selectedTagId;
+  final ValueChanged<int?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Category',
+          style: Theme.of(context)
+              .textTheme
+              .labelMedium
+              ?.copyWith(color: Colors.grey[700], fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              ChoiceChip(
+                label: const Text('All'),
+                selected: selectedTagId == null,
+                onSelected: (_) => onSelected(null),
+              ),
+              const SizedBox(width: 8),
+              for (final id in tagIds)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(tagNameById[id] ?? 'Tag $id'),
+                    selected: selectedTagId == id,
+                    onSelected: (selected) {
+                      if (selected) onSelected(id);
+                    },
+                    side: BorderSide(color: scheme.outlineVariant),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ExpiryFilterRow extends StatelessWidget {
+  const _ExpiryFilterRow({
+    required this.value,
+    required this.onSelected,
+  });
+
+  final PantryExpiryFilter value;
+  final ValueChanged<PantryExpiryFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final filters = PantryExpiryFilter.values;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Expires in',
+          style: Theme.of(context)
+              .textTheme
+              .labelMedium
+              ?.copyWith(color: Colors.grey[700], fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final f in filters)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(f.label),
+                    selected: value == f,
+                    onSelected: (selected) {
+                      if (selected) onSelected(f);
+                    },
+                    side: BorderSide(color: scheme.outlineVariant),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
