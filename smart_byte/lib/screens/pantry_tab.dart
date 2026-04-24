@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../models/ingredient_type.dart';
 import '../services/ingredient_types_service.dart';
 import '../services/user_foods_service.dart';
 
@@ -67,16 +68,21 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
   PantrySortMode _sortMode = PantrySortMode.expiry;
   Map<int, String> _tagNameById = const {};
   List<int> _tagIdsSorted = const [];
+  Map<String, IngredientType> _ingredientTypeById = const {};
 
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   int? _selectedTagId; // null => all categories
   PantryExpiryFilter _expiryFilter = PantryExpiryFilter.all;
 
+  bool _normalizing = false;
+  DateTime? _lastNormalizeAttempt;
+
   @override
   void initState() {
     super.initState();
     _loadTagCatalog();
+    _loadIngredientTypesIndex();
     _searchController.addListener(() {
       final next = _searchController.text;
       if (next == _searchQuery) return;
@@ -99,6 +105,27 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
         _tagNameById = const {};
         _tagIdsSorted = const [];
       });
+    }
+  }
+
+  Future<void> _loadIngredientTypesIndex() async {
+    try {
+      final list = await widget._ingredientTypesService.fetchIngredientTypes();
+      if (!mounted) return;
+      setState(() {
+        _ingredientTypeById = {for (final t in list) t.id: t};
+      });
+    } catch (_) {
+      try {
+        final list = await widget._ingredientTypesService.loadBundledCatalog();
+        if (!mounted) return;
+        setState(() {
+          _ingredientTypeById = {for (final t in list) t.id: t};
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _ingredientTypeById = const {});
+      }
     }
   }
 
@@ -239,6 +266,125 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     return null;
   }
 
+  String _formatDdMmYyyy(DateTime d) {
+    final dd = d.day.toString().padLeft(2, '0');
+    final mm = d.month.toString().padLeft(2, '0');
+    return '$dd/$mm/${d.year}';
+  }
+
+  IngredientType? _matchIngredientTypeFromText(String text) {
+    final t = text.trim().toLowerCase();
+    if (t.isEmpty) return null;
+
+    IngredientType? best;
+    var bestScore = 0;
+    for (final it in _ingredientTypeById.values) {
+      var score = 0;
+      for (final candidate in [it.namePt, it.nameEn]) {
+        final n = candidate.toLowerCase().trim();
+        if (n.length < 3) continue;
+        if (t.contains(n)) score += n.length;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = it;
+      }
+    }
+    const minScore = 4;
+    if (best != null && bestScore >= minScore) return best;
+    return null;
+  }
+
+  Future<void> _normalizeLegacyDocs(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    if (_normalizing) return;
+    if (_ingredientTypeById.isEmpty) return;
+
+    final last = _lastNormalizeAttempt;
+    final now = DateTime.now();
+    if (last != null && now.difference(last) < const Duration(seconds: 20)) {
+      return;
+    }
+    _lastNormalizeAttempt = now;
+
+    final toUpdate =
+        <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (final doc in docs) {
+      final d = doc.data();
+      if (d['normalizedAt'] != null) continue;
+
+      final rawTag = d['tag_id'];
+      final tagId = (rawTag is num)
+          ? rawTag.toInt()
+          : int.tryParse(rawTag?.toString() ?? '');
+
+      final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+      final needsTag = tagId == null || tagId <= 0;
+      final needsExpiry = expiry == null;
+
+      if (!needsTag && !needsExpiry) continue;
+      toUpdate.add(doc);
+      if (toUpdate.length >= 20) break; // throttle per attempt
+    }
+
+    if (toUpdate.isEmpty) return;
+
+    _normalizing = true;
+    try {
+      final batch = FirebaseFirestore.instance.batch();
+
+      for (final doc in toUpdate) {
+        final d = doc.data();
+        final updates = <String, dynamic>{};
+
+        final rawTag = d['tag_id'];
+        final tagId = (rawTag is num)
+            ? rawTag.toInt()
+            : int.tryParse(rawTag?.toString() ?? '');
+        final hasValidTag = tagId != null && tagId > 0;
+
+        final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+        final hasValidExpiry = expiry != null;
+
+        IngredientType? type;
+        final ingredientTypeId = d['ingredientTypeId']?.toString().trim();
+        if (ingredientTypeId != null && ingredientTypeId.isNotEmpty) {
+          type = _ingredientTypeById[ingredientTypeId];
+        }
+        type ??= _matchIngredientTypeFromText(_docName(d));
+
+        if (!hasValidTag) {
+          final resolved = type?.tagId;
+          updates['tag_id'] = (resolved != null && resolved > 0) ? resolved : 9;
+        }
+
+        if (!hasValidExpiry) {
+          final addedAt = _docTimestamp(d);
+          final shelf = type?.suggestedShelfLifeDays;
+          if (addedAt != null && shelf != null && shelf > 0) {
+            final onlyAdded = DateTime(addedAt.year, addedAt.month, addedAt.day);
+            final computed = onlyAdded.add(Duration(days: shelf));
+            updates['expiryDate'] = _formatDdMmYyyy(computed);
+            updates['expiryAuto'] = true;
+          }
+        }
+
+        if (updates.isNotEmpty) {
+          updates['normalizedAt'] = FieldValue.serverTimestamp();
+          updates['normalizedBy'] = 'client';
+          batch.update(doc.reference, updates);
+        }
+      }
+
+      await batch.commit();
+    } catch (_) {
+      // Fail silently: normalization is best-effort and should never block Pantry.
+    } finally {
+      _normalizing = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -269,6 +415,11 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
             ),
           );
         }
+
+        // Best-effort normalization of legacy docs (missing tag_id/expiryDate).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _normalizeLegacyDocs(rawAll);
+        });
 
         final filtered = _applyFilters(rawAll);
         final docs = _sortedWithNoExpiryLast(filtered);
