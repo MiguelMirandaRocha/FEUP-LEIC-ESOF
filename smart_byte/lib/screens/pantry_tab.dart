@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../services/ingredient_types_service.dart';
 import '../services/user_foods_service.dart';
 
 enum PantrySortMode { expiry, alphabetical, dateAdded }
@@ -26,10 +27,15 @@ extension PantrySortModeExt on PantrySortMode {
 }
 
 class PantryTab extends StatefulWidget {
-  PantryTab({super.key, UserFoodsService? userFoodsService})
-      : _userFoodsService = userFoodsService ?? UserFoodsService();
+  PantryTab({
+    super.key,
+    UserFoodsService? userFoodsService,
+    IngredientTypesService? ingredientTypesService,
+  })  : _userFoodsService = userFoodsService ?? UserFoodsService(),
+        _ingredientTypesService = ingredientTypesService ?? IngredientTypesService();
 
   final UserFoodsService _userFoodsService;
+  final IngredientTypesService _ingredientTypesService;
 
   @override
   State<PantryTab> createState() => _PantryTabState();
@@ -37,6 +43,27 @@ class PantryTab extends StatefulWidget {
 
 class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixin {
   PantrySortMode _sortMode = PantrySortMode.expiry;
+  Map<int, String> _tagNameById = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTagCatalog();
+  }
+
+  Future<void> _loadTagCatalog() async {
+    try {
+      final tags = await widget._ingredientTypesService.fetchIngredientTags();
+      if (!mounted) return;
+      setState(() {
+        _tagNameById = {for (final t in tags) t.id: t.name};
+      });
+    } catch (_) {
+      // Silent fallback: category will render as "Other" when unknown.
+      if (!mounted) return;
+      setState(() => _tagNameById = const {});
+    }
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -166,7 +193,10 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                 itemBuilder: (context, index) {
                   final doc = docs[index];
                   final d = doc.data();
-                  final vm = PantryItemVm.fromDoc(d);
+                  final vm = PantryItemVm.fromDoc(
+                    d,
+                    tagNameById: _tagNameById,
+                  );
                   return _PantryCard(vm: vm);
                 },
               ),
@@ -293,6 +323,26 @@ class _PantryCard extends StatelessWidget {
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 4),
+                  if (vm.categoryLabel != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: Colors.black.withOpacity(0.06)),
+                      ),
+                      child: Text(
+                        vm.categoryLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: Colors.grey[800],
+                            ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   if (vm.brand != null && vm.brand!.trim().isNotEmpty)
                     Text(
                       vm.brand!,
@@ -466,6 +516,14 @@ class _PantryItemSheet extends StatelessWidget {
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 2),
+                      if (vm.categoryLabel != null) ...[
+                        Text(
+                          vm.categoryLabel!,
+                          style: theme.textTheme.labelMedium
+                              ?.copyWith(color: Colors.grey[700]),
+                        ),
+                        const SizedBox(height: 2),
+                      ],
                       Text(subtitle, style: theme.textTheme.bodyMedium),
                       if (vm.amountLabel != null) ...[
                         const SizedBox(height: 6),
@@ -529,6 +587,8 @@ class PantryItemVm {
     required this.tags,
     required this.amount,
     required this.units,
+    required this.tagId,
+    required this.categoryLabel,
   });
 
   final String name;
@@ -539,6 +599,8 @@ class PantryItemVm {
   final List<String> tags;
   final double? amount;
   final String? units;
+  final int? tagId;
+  final String? categoryLabel;
 
   String? get amountLabel {
     final a = amount;
@@ -548,7 +610,10 @@ class PantryItemVm {
     return 'Quantidade: ${_formatAmount(a)} $u';
   }
 
-  static PantryItemVm fromDoc(Map<String, dynamic> d) {
+  static PantryItemVm fromDoc(
+    Map<String, dynamic> d, {
+    required Map<int, String> tagNameById,
+  }) {
     final nameEn = d['name_en'] as String?;
     final name = (d['name_pt'] as String?) ??
         (d['name'] as String?) ??
@@ -579,6 +644,13 @@ class PantryItemVm {
     } else {
       tags = const <String>[];
     }
+
+    final rawTagId = d['tag_id'];
+    final tagId = (rawTagId is num) ? rawTagId.toInt() : int.tryParse('$rawTagId');
+    final resolvedCategory = (tagId != null && tagId > 0)
+        ? (tagNameById[tagId] ?? (tagId == 9 ? 'Other' : null))
+        : null;
+
     return PantryItemVm(
       name: displayName,
       brand: brand,
@@ -588,6 +660,8 @@ class PantryItemVm {
       tags: tags,
       amount: amount,
       units: units,
+      tagId: tagId,
+      categoryLabel: resolvedCategory,
     );
   }
 }
