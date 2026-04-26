@@ -216,10 +216,14 @@ class _PantryCard extends StatelessWidget {
     final (chipLabel, chipColor) = _expiryChip(context, daysLeft);
     final barColor = _expiryBarColor(daysLeft);
     final barValue = _expiryBarValue(daysLeft);
+    final radius = BorderRadius.circular(18);
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: 1,
+      elevation: 2,
+      shadowColor: Colors.black.withOpacity(0.10),
+      surfaceTintColor: scheme.surface,
+      shape: RoundedRectangleBorder(borderRadius: radius),
       child: InkWell(
         onTap: () {
           showModalBottomSheet<void>(
@@ -228,6 +232,7 @@ class _PantryCard extends StatelessWidget {
             builder: (context) => _PantryItemSheet(vm: vm, daysLeft: daysLeft),
           );
         },
+        borderRadius: radius,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -249,6 +254,20 @@ class _PantryCard extends StatelessWidget {
                       color: scheme.surfaceContainerHighest,
                       child: const Icon(Icons.fastfood, size: 40),
                     ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withOpacity(0.00),
+                            Colors.black.withOpacity(0.22),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   Positioned(
                     left: 8,
                     top: 8,
@@ -279,7 +298,7 @@ class _PantryCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -290,7 +309,7 @@ class _PantryCard extends StatelessWidget {
                     style: Theme.of(context)
                         .textTheme
                         .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                        ?.copyWith(fontWeight: FontWeight.w800, height: 1.15),
                   ),
                   const SizedBox(height: 4),
                   if (vm.brand != null && vm.brand!.trim().isNotEmpty)
@@ -334,7 +353,11 @@ class _PantryCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  _ExpiryProgressBar(value: barValue, color: barColor),
+                  _ExpiryProgressBar(
+                    value: barValue,
+                    color: barColor,
+                    showEmptyState: daysLeft == null,
+                  ),
                 ],
               ),
             ),
@@ -379,22 +402,59 @@ class _PantryCard extends StatelessWidget {
 }
 
 class _ExpiryProgressBar extends StatelessWidget {
-  const _ExpiryProgressBar({required this.value, required this.color});
+  const _ExpiryProgressBar({
+    required this.value,
+    required this.color,
+    required this.showEmptyState,
+  });
 
   final double value;
   final Color color;
+  final bool showEmptyState;
 
   @override
   Widget build(BuildContext context) {
     final clamped = value.clamp(0.0, 1.0);
+    final scheme = Theme.of(context).colorScheme;
+    final bg = showEmptyState
+        ? scheme.surfaceContainerHighest.withOpacity(0.65)
+        : Colors.black.withOpacity(0.08);
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
-      child: SizedBox(
-        height: 8,
-        child: LinearProgressIndicator(
-          value: clamped,
-          backgroundColor: Colors.black.withOpacity(0.08),
-          valueColor: AlwaysStoppedAnimation<Color>(color),
+      child: Container(
+        height: 10,
+        decoration: BoxDecoration(
+          color: bg,
+          border: Border.all(color: Colors.black.withOpacity(0.06)),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.0, end: clamped),
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+              builder: (context, t, child) => Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(widthFactor: t, child: child),
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      color.withOpacity(0.85),
+                      color,
+                    ],
+                  ),
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ],
         ),
       ),
     );
