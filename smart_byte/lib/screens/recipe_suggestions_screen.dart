@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../models/recipe.dart';
-import '../services/edamam_service.dart';
+import '../services/recipes_service.dart';
 
 class RecipeSuggestionsScreen extends StatefulWidget {
   const RecipeSuggestionsScreen({super.key});
@@ -11,70 +10,31 @@ class RecipeSuggestionsScreen extends StatefulWidget {
 }
 
 class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
-  final EdamamService _edamamService = EdamamService();
+  final RecipesService _recipesService = RecipesService();
   final TextEditingController _searchController = TextEditingController();
   
   bool _isSearching = false;
-  List<Recipe> _searchResults = [];
-  bool _isLoadingSearch = false;
-
-  late Future<List<Recipe>> _featuredRecipes;
-  late Future<List<Recipe>> _appetizerRecipes;
-  late Future<List<Recipe>> _quickEasyRecipes;
+  String _query = '';
 
   @override
   void initState() {
     super.initState();
-    _loadCategories();
   }
 
-  void _loadCategories() {
-    _featuredRecipes = _edamamService.getFeatured();
-    _appetizerRecipes = _edamamService.getAppetizers();
-    _quickEasyRecipes = _edamamService.getQuickAndEasy();
-  }
-
-  Future<void> _performSearch(String query) async {
-    if (query.trim().isEmpty) {
+  void _performSearch(String query) {
+    final q = query.trim();
+    if (q.isEmpty) {
       setState(() {
         _isSearching = false;
-        _searchResults.clear();
+        _query = '';
       });
       return;
     }
 
     setState(() {
       _isSearching = true;
-      _isLoadingSearch = true;
+      _query = q;
     });
-
-    try {
-      final results = await _edamamService.searchRecipes(query);
-      setState(() {
-        _searchResults = results;
-        _isLoadingSearch = false;
-      });
-    } catch (e) {
-      setState(() {
-        _isLoadingSearch = false;
-      });
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error searching recipes: $e')),
-        );
-      }
-    }
-  }
-
-  Future<void> _launchUrl(String urlString) async {
-    final Uri url = Uri.parse(urlString);
-    if (!await launchUrl(url)) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open recipe link')),
-        );
-      }
-    }
   }
 
   @override
@@ -95,6 +55,10 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
                 controller: _searchController,
                 leading: const Icon(Icons.search),
                 hintText: 'Search for recipes...',
+                onChanged: (value) {
+                  // Update live suggestions as the user types.
+                  _performSearch(value);
+                },
                 onSubmitted: _performSearch,
                 trailing: [
                   if (_isSearching)
@@ -104,7 +68,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
                         _searchController.clear();
                         setState(() {
                           _isSearching = false;
-                          _searchResults.clear();
+                          _query = '';
                         });
                       },
                     ),
@@ -112,120 +76,88 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
               ),
             ),
           ),
-          if (_isSearching)
-            _buildSearchResults()
-          else
-            _buildCategories(),
+          _buildCatalog(),
         ],
       ),
     );
   }
 
-  Widget _buildSearchResults() {
-    if (_isLoadingSearch) {
+  Widget _buildCatalog() {
+    if (!_recipesService.isSignedIn) {
       return const SliverFillRemaining(
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: Text('Inicia sessão para ver receitas.')),
       );
     }
 
-    if (_searchResults.isEmpty) {
-      return const SliverFillRemaining(
-        child: Center(child: Text('No recipes found.')),
-      );
-    }
+    return StreamBuilder<List<Recipe>>(
+      stream: _recipesService.watchRecipes(),
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return SliverFillRemaining(
+            child: Center(child: Text('Erro: ${snapshot.error}')),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const SliverFillRemaining(
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-    return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      sliver: SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 16,
-          childAspectRatio: 0.65,
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final recipe = _searchResults[index];
-            return _RecipeCard(
-              recipe: recipe,
-              onTap: () => _launchUrl(recipe.url),
-            );
-          },
-          childCount: _searchResults.length,
-        ),
-      ),
-    );
-  }
+        final all = snapshot.data ?? const <Recipe>[];
+        final q = _query.toLowerCase();
+        final filtered = q.isEmpty
+            ? all
+            : all
+                .where((r) =>
+                    r.title.toLowerCase().contains(q) ||
+                    r.description.toLowerCase().contains(q))
+                .toList(growable: false);
 
-  Widget _buildCategories() {
-    return SliverList(
-      delegate: SliverChildListDelegate([
-        _buildCategorySection('Featured Recipes', _featuredRecipes),
-        _buildCategorySection('Appetizers', _appetizerRecipes),
-        _buildCategorySection('Quick & Easy (Under 20 Mins)', _quickEasyRecipes),
-        const SizedBox(height: 24),
-      ]),
-    );
-  }
-
-  Widget _buildCategorySection(String title, Future<List<Recipe>> futureRecipes) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
+        if (filtered.isEmpty) {
+          return SliverFillRemaining(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  q.isEmpty
+                      ? 'Ainda não há receitas no Firestore.\n'
+                          'Faz upload com lib/db_recipes/upload_recipes.js\n'
+                          'e confirma regras deployadas.'
+                      : 'Sem resultados para a tua pesquisa.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.grey),
                 ),
-          ),
-        ),
-        SizedBox(
-          height: 260,
-          child: FutureBuilder<List<Recipe>>(
-            future: futureRecipes,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              } else if (snapshot.hasError) {
-                return Center(child: Text('Error loading $title'));
-              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return const Center(child: Text('No recipes available'));
-              }
+              ),
+            ),
+          );
+        }
 
-              final recipes = snapshot.data!;
-              return ListView.builder(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                itemCount: recipes.length,
-                itemBuilder: (context, index) {
-                  final recipe = recipes[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: SizedBox(
-                      width: 160,
-                      child: _RecipeCard(
-                        recipe: recipe,
-                        onTap: () => _launchUrl(recipe.url),
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              childAspectRatio: 0.78,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final recipe = filtered[index];
+                return _RecipeCard(recipe: recipe);
+              },
+              childCount: filtered.length,
+            ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 }
 
 class _RecipeCard extends StatelessWidget {
   final Recipe recipe;
-  final VoidCallback onTap;
-
-  const _RecipeCard({required this.recipe, required this.onTap});
+  const _RecipeCard({required this.recipe});
 
   @override
   Widget build(BuildContext context) {
@@ -233,73 +165,64 @@ class _RecipeCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 2,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: recipe.image.isNotEmpty
-                  ? Image.network(
-                      recipe.image,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.fastfood, size: 50),
-                    )
-                  : Container(
-                      color: Colors.grey,
-                      child: const Icon(Icons.fastfood, size: 50, color: Colors.white),
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    recipe.label,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: (recipe.image != null && recipe.image!.isNotEmpty)
+                ? Image.network(
+                    recipe.image!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) =>
+                        const Icon(Icons.fastfood, size: 50),
+                  )
+                : Container(
+                    color: Colors.grey,
+                    child: const Icon(Icons.fastfood, size: 50, color: Colors.white),
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(Icons.local_fire_department, size: 14, color: Colors.orange),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          '${recipe.calories.round()} kcal',
-                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (recipe.totalTime > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4.0),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.access_time, size: 14, color: Colors.blue),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              '${recipe.totalTime.round()} min',
-                              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  recipe.title,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  recipe.difficulty,
+                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.access_time, size: 14, color: Colors.blue),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        recipe.estimatedTime,
+                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                ],
-              ),
+                    Text(
+                      '${recipe.portions} porções',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
