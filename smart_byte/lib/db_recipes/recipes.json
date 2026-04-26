@@ -1,0 +1,317 @@
+[
+  {
+    "id": "omelete_de_queijo",
+    "title": "Omelete de queijo",
+    "description": "Omelete simples e rápida para aproveitar ovos e queijo.",
+    "difficulty": "facil",
+    "estimatedTime": "10 min",
+    "portions": 1,
+    "ingredientTypeIds": ["153", "149", "185", "121"],
+    "steps": [
+      "Bate os ovos numa taça e tempera com sal.",
+      "Aquece uma frigideira com um fio de azeite.",
+      "Deita os ovos e, quando começarem a firmar, junta o queijo fresco em pedaços.",
+      "Dobra a omelete e cozinha mais 1–2 minutos. Serve de imediato."
+    ],
+    "image": null
+  },
+  {
+    "id": "omelete_de_espinafres",
+    "title": "Omelete de espinafres",
+    "description": "Omelete leve com espinafres e cebola.",
+    "difficulty": "facil",
+    "estimatedTime": "12 min",
+    "portions": 1,
+    "ingredientTypeIds": ["153", "78", "65", "121", "185"],
+    "steps": [
+      "Salteia a cebola em azeite até ficar macia.",
+      "Junta os espinafres e deixa murchar 1–2 minutos. Tempera com sal.",
+      "Bate os ovos e deita na frigideira.",
+      "Cozinha em lume médio até firmar e dobra para servir."
+    ],
+    "image": null
+  },
+  {
+    "id": "tosta_mista",
+    "title": "Tosta mista",
+    "description": "Clássica tosta com fiambre e queijo.",
+    "difficulty": "facil",
+    "estimatedTime": "8 min",
+    "portions": 1,
+    "ingredientTypeIds": ["154", "20", "144", "151"],
+    "steps": [
+      "Barra levemente o pão com manteiga (opcional).",
+      "Coloca fiambre e queijo entre duas fatias.",
+      "Tosta numa sanduicheira/frigideira até dourar e o queijo derreter."
+    ],
+    "image": null
+  },
+  {
+    "id": "salada_de_tomate_e_cebola",
+    "title": "Salada de tomate e cebola",
+    "description": "Acompanhamento simples com azeite e limão.",
+    "difficulty": "facil",
+    "estimatedTime": "10 min",
+    "portions": 2,
+    "ingredientTypeIds": ["62", "65", "121", "59", "185"],
+    "steps": [
+      "Corta o tomate e a cebola em rodelas/fatias.",
+      "Tempera com sal, azeite e sumo de limão.",
+      "Mistura e deixa repousar 2 minutos antes de servir."
+    ],
+    "image": null
+  },
+  {
+    "id": "esparguete_com_atum",
+    "title": "Esparguete com atum",
+    "description": "Massa rápida com atum em conserva e molho de tomate.",
+    "difficulty": "facil",
+    "estimatedTime": "20 min",
+    "portions": 2,
+    "ingredientTypeIds": ["166", "177", "125", "65", "79", "121", "185"],
+    "steps": [
+      "Coze o esparguete em água temperada com sal.",
+      "Numa frigideira, refoga a cebola e o alho em azeite.",
+      "Junta o molho de tomate e o atum escorrido, e deixa apurar 5 minutos.",
+      "Envolve a massa no molho e serve."
+    ],
+    "image": null
+  },
+  {
+    "id": "penne_com_pesto",
+    "title": "Penne com pesto",
+    "description": "Massa com pesto e parmesão (opcional).",
+    "difficulty": "facil",
+    "estimatedTime": "18 min",
+    "portions": 2,
+    "ingredientTypeIds": ["167", "133", "146", "121", "185"],
+    "steps": [
+      "Coze o penne em água com sal.",
+      "Escorre e envolve com pesto.",
+      "Finaliza com parmesão ralado e um fio de azeite."
+    ],
+    "image": null
+  },
+  {
+    "id": "massa_com_legumes",
+    "title": "Massa com legumes",
+    "description": "Massa salteada com courgette, cenoura e pimento.",
+    "difficulty": "medio",
+    "estimatedTime": "25 min",
+    "portions": 2,
+    "ingredientTypeIds": ["168", "69", "66", "71", "65", "79", "121", "185"],
+    "steps": [
+      "Coze a massa (fusilli) em água com sal e reserva.",
+      "Salteia cebola e alho em azeite.",
+      "Junta cenoura, pimento e courgette e cozinha até ficar tenro.",
+      "Envolve a massa, ajusta o sal e serve."
+    ],
+    "image": null
+  },
+  {
+    "id": "arroz_de_frango_simples",
+    "title": "Arroz de frango simples",
+    "description": "Arroz com frango e cenoura para uma refeição completa.",
+    "difficulty": "medio",
+    "estimatedTime": "35 min",
+    "portions": 3,
+    "ingredientTypeIds": ["163", "12", "66", "65", "79", "121", "185"],
+    "steps": [
+      "Refoga cebola e alho em azeite.",
+      "Junta o frango em cubos e deixa alourar.",
+      "Adiciona a cenoura em cubos e o arroz; envolve 1 minuto.",
+      "Cobre com água, tempera com sal e cozinha até o arroz estar no ponto."
+    ],
+    "image": null
+  },
+  {
+    "id": "frango_grelhado_com_saladinha",
+    "title": "Frango grelhado com saladinha",
+    "description": "Peito de frango grelhado com alface e tomate.",
+    "difficulty": "facil",
+    "estimatedTime": "25 min",
+    "portions": 2,
+    "ingredientTypeIds": ["12", "64", "62", "121", "59", "185"],
+    "steps": [
+      "Temperar o frango com sal, limão e um fio de azeite.",
+      "Grelhar o frango 5–7 minutos de cada lado (dependendo da espessura).",
+      "Fazer a salada com alface e tomate e temperar com azeite e limão.",
+      "Servir o frango com a salada."
+    ],
+    "image": null
+  },
+  {
+    "id": "salmao_no_forno_com_batata",
+    "title": "Salmão no forno com batata",
+    "description": "Salmão assado com batata e limão.",
+    "difficulty": "medio",
+    "estimatedTime": "35 min",
+    "portions": 2,
+    "ingredientTypeIds": ["28", "67", "59", "121", "185"],
+    "steps": [
+      "Pré-aquece o forno a 200°C.",
+      "Corta as batatas em cubos e leva ao forno com azeite e sal por 15 minutos.",
+      "Junta o salmão, tempera com sal e sumo de limão.",
+      "Assa mais 12–15 minutos e serve."
+    ],
+    "image": null
+  },
+  {
+    "id": "bacalhau_com_batata_e_cebola",
+    "title": "Bacalhau com batata e cebola",
+    "description": "Bacalhau simples com batata e cebola no forno.",
+    "difficulty": "medio",
+    "estimatedTime": "45 min",
+    "portions": 3,
+    "ingredientTypeIds": ["27", "67", "65", "121", "185"],
+    "steps": [
+      "Pré-aquece o forno a 200°C.",
+      "Corta batata e cebola em rodelas e dispõe num tabuleiro; tempera com azeite e sal.",
+      "Coloca o bacalhau por cima.",
+      "Leva ao forno 30–35 minutos até dourar e cozinhar."
+    ],
+    "image": null
+  },
+  {
+    "id": "sopa_de_legumes_rapida",
+    "title": "Sopa de legumes rápida",
+    "description": "Sopa prática para aproveitar legumes perto de expirar.",
+    "difficulty": "facil",
+    "estimatedTime": "30 min",
+    "portions": 4,
+    "ingredientTypeIds": ["65", "66", "67", "69", "79", "185", "121"],
+    "steps": [
+      "Descasca e corta os legumes em pedaços.",
+      "Refoga cebola e alho em azeite.",
+      "Junta batata, cenoura e courgette; cobre com água e tempera com sal.",
+      "Cozinha até ficar macio e tritura. Ajusta o tempero."
+    ],
+    "image": null
+  },
+  {
+    "id": "salada_de_grao",
+    "title": "Salada de grão",
+    "description": "Salada fresca com grão de bico, tomate e cebola.",
+    "difficulty": "facil",
+    "estimatedTime": "15 min",
+    "portions": 2,
+    "ingredientTypeIds": ["174", "62", "65", "121", "59", "185"],
+    "steps": [
+      "Escorre e passa o grão por água.",
+      "Pica tomate e cebola.",
+      "Mistura tudo e tempera com azeite, limão e sal."
+    ],
+    "image": null
+  },
+  {
+    "id": "caril_de_grao_e_espinafres",
+    "title": "Caril de grão e espinafres",
+    "description": "Caril simples e saciante com grão e espinafres.",
+    "difficulty": "medio",
+    "estimatedTime": "30 min",
+    "portions": 3,
+    "ingredientTypeIds": ["174", "78", "65", "79", "121", "185"],
+    "steps": [
+      "Refoga cebola e alho em azeite.",
+      "Junta o grão escorrido e envolve.",
+      "Adiciona os espinafres e deixa murchar.",
+      "Ajusta o sal e serve (podes juntar água se quiseres mais molho)."
+    ],
+    "image": null
+  },
+  {
+    "id": "panquecas_simples",
+    "title": "Panquecas simples",
+    "description": "Panquecas base com ovos e farinha.",
+    "difficulty": "facil",
+    "estimatedTime": "20 min",
+    "portions": 2,
+    "ingredientTypeIds": ["153", "181", "137", "151", "183"],
+    "steps": [
+      "Mistura farinha e açúcar numa taça.",
+      "Junta ovos e leite e mexe até ficar homogéneo.",
+      "Aquece uma frigideira e unge com um pouco de manteiga.",
+      "Cozinha pequenas porções de massa 1–2 minutos por lado."
+    ],
+    "image": null
+  },
+  {
+    "id": "iogurte_com_fruta_e_mel",
+    "title": "Iogurte com fruta e mel",
+    "description": "Lanche rápido com iogurte natural, fruta e mel.",
+    "difficulty": "facil",
+    "estimatedTime": "5 min",
+    "portions": 1,
+    "ingredientTypeIds": ["141", "42", "43", "102"],
+    "steps": [
+      "Coloca o iogurte numa taça.",
+      "Junta a fruta cortada.",
+      "Finaliza com um fio de mel."
+    ],
+    "image": null
+  },
+  {
+    "id": "torradas_com_compota",
+    "title": "Torradas com compota",
+    "description": "Pequeno-almoço simples com pão e compota.",
+    "difficulty": "facil",
+    "estimatedTime": "5 min",
+    "portions": 1,
+    "ingredientTypeIds": ["154", "103", "151"],
+    "steps": [
+      "Tosta o pão.",
+      "Barra com um pouco de manteiga (opcional).",
+      "Junta compota e serve."
+    ],
+    "image": null
+  },
+  {
+    "id": "arroz_com_feijao",
+    "title": "Arroz com feijão",
+    "description": "Arroz com feijão encarnado, ótimo para aproveitar restos.",
+    "difficulty": "facil",
+    "estimatedTime": "25 min",
+    "portions": 3,
+    "ingredientTypeIds": ["163", "176", "65", "79", "121", "185"],
+    "steps": [
+      "Refoga cebola e alho em azeite.",
+      "Junta o arroz e envolve 1 minuto.",
+      "Adiciona água e sal e cozinha até o arroz estar quase pronto.",
+      "Junta o feijão e termina a cozedura por mais 5 minutos."
+    ],
+    "image": null
+  },
+  {
+    "id": "salada_de_atum",
+    "title": "Salada de atum",
+    "description": "Salada leve com atum, alface e tomate.",
+    "difficulty": "facil",
+    "estimatedTime": "12 min",
+    "portions": 2,
+    "ingredientTypeIds": ["177", "64", "62", "65", "121", "59", "185"],
+    "steps": [
+      "Lava e corta alface, tomate e cebola.",
+      "Escorre o atum e junta à salada.",
+      "Tempera com azeite, limão e sal e serve."
+    ],
+    "image": null
+  },
+  {
+    "id": "massa_lasanha_express",
+    "title": "Lasanha express",
+    "description": "Lasanha simples com carne picada e molho de tomate.",
+    "difficulty": "dificil",
+    "estimatedTime": "60 min",
+    "portions": 4,
+    "ingredientTypeIds": ["169", "6", "125", "65", "79", "145", "121", "185"],
+    "steps": [
+      "Pré-aquece o forno a 200°C.",
+      "Refoga cebola e alho em azeite, junta carne picada e deixa cozinhar.",
+      "Adiciona molho de tomate e deixa apurar 10 minutos. Tempera com sal.",
+      "Num tabuleiro, alterna camadas de lasanha, molho e mozzarella.",
+      "Leva ao forno 25–30 minutos até borbulhar e dourar."
+    ],
+    "image": null
+  }
+]
+
