@@ -1,32 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:smart_byte/models/pantry_item.dart';
+import 'package:smart_byte/models/ingredient.dart';
 import 'package:smart_byte/pantry_screen.dart';
+import 'package:smart_byte/widgets/ingredient_card.dart';
 
 void main() {
   final testItems = [
-    PantryItem(
+    Ingredient(
       name: 'Apple',
       addedDate: DateTime.now().subtract(const Duration(days: 2)),
       expirationDate: DateTime.now().add(const Duration(days: 5)),
     ),
-    PantryItem(
+    Ingredient(
       name: 'Banana',
       addedDate: DateTime.now().subtract(const Duration(days: 5)),
       expirationDate: DateTime.now().add(const Duration(days: 2)),
     ),
-    PantryItem(
+    Ingredient(
       name: 'Carrot',
       addedDate: DateTime.now().subtract(const Duration(days: 1)),
       expirationDate: DateTime.now().add(const Duration(days: 10)),
     ),
   ];
 
+  setUp(() {
+    // Ensuring a large enough viewport for GridView tests
+    final TestWidgetsFlutterBinding binding = TestWidgetsFlutterBinding.ensureInitialized();
+    binding.platformDispatcher.implicitView!.physicalSize = const Size(800, 1200);
+    binding.platformDispatcher.implicitView!.devicePixelRatio = 1.0;
+  });
+
   group('PantryScreen Widget Tests', () {
     testWidgets('displays pantry items', (WidgetTester tester) async {
       await tester.pumpWidget(MaterialApp(
         home: PantryScreen(items: testItems),
       ));
+      await tester.pumpAndSettle();
 
       expect(find.text('Apple'), findsOneWidget);
       expect(find.text('Banana'), findsOneWidget);
@@ -37,9 +46,10 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         home: PantryScreen(items: testItems),
       ));
+      await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'app');
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(find.text('Apple'), findsOneWidget);
       expect(find.text('Banana'), findsNothing);
@@ -50,51 +60,54 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         home: PantryScreen(items: testItems),
       ));
+      await tester.pumpAndSettle();
 
       // Default sort is by expiration date: Banana (2 days), Apple (5 days), Carrot (10 days)
-      var cards = find.byType(PantryItemCard);
-      expect((tester.widget(cards.at(0)) as PantryItemCard).item.name, 'Banana');
-      expect((tester.widget(cards.at(1)) as PantryItemCard).item.name, 'Apple');
-      expect((tester.widget(cards.at(2)) as PantryItemCard).item.name, 'Carrot');
+      var cards = find.byType(IngredientCard);
+      expect(cards, findsNWidgets(3));
+      
+      expect((tester.widget(cards.at(0)) as IngredientCard).ingredient.name, 'Banana');
+      expect((tester.widget(cards.at(1)) as IngredientCard).ingredient.name, 'Apple');
+      expect((tester.widget(cards.at(2)) as IngredientCard).ingredient.name, 'Carrot');
 
-      // Tap sort button (Icons.calendar_today by default)
-      await tester.tap(find.byIcon(Icons.calendar_today));
-      await tester.pump();
+      // Tap sort button
+      await tester.tap(find.byTooltip('Order by expiration'));
+      await tester.pumpAndSettle();
 
       // Now sorted alphabetically: Apple, Banana, Carrot
-      cards = find.byType(PantryItemCard);
-      expect((tester.widget(cards.at(0)) as PantryItemCard).item.name, 'Apple');
-      expect((tester.widget(cards.at(1)) as PantryItemCard).item.name, 'Banana');
-      expect((tester.widget(cards.at(2)) as PantryItemCard).item.name, 'Carrot');
+      cards = find.byType(IngredientCard);
+      expect(cards, findsNWidgets(3));
+      expect((tester.widget(cards.at(0)) as IngredientCard).ingredient.name, 'Apple');
+      expect((tester.widget(cards.at(1)) as IngredientCard).ingredient.name, 'Banana');
+      expect((tester.widget(cards.at(2)) as IngredientCard).ingredient.name, 'Carrot');
       
-      // Verification of icon change
       expect(find.byIcon(Icons.sort_by_alpha), findsOneWidget);
     });
   });
 
-  group('PantryItemCard Tests', () {
-    testWidgets('displays correct expiration text', (WidgetTester tester) async {
-      final item = PantryItem(
+  group('IngredientCard Tests', () {
+    testWidgets('displays correct expiration date', (WidgetTester tester) async {
+      final expiry = DateTime.now().add(const Duration(days: 3));
+      final item = Ingredient(
         name: 'Milk',
         addedDate: DateTime.now().subtract(const Duration(days: 1)),
-        expirationDate: DateTime.now().add(const Duration(days: 3, hours: 2)),
+        expirationDate: expiry,
       );
 
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-          body: PantryItemCard(
-            item: item,
-            progress: 0.25,
-            color: Colors.green,
+          body: IngredientCard(
+            ingredient: item,
           ),
         ),
       ));
 
-      expect(find.text('3 days left'), findsOneWidget);
+      final dateStr = '${expiry.day.toString().padLeft(2, '0')}/${expiry.month.toString().padLeft(2, '0')}/${expiry.year}';
+      expect(find.text('Validade: $dateStr'), findsOneWidget);
     });
 
-    testWidgets('displays "Expired" for past dates', (WidgetTester tester) async {
-      final item = PantryItem(
+    testWidgets('displays "Expirado" for past dates', (WidgetTester tester) async {
+      final item = Ingredient(
         name: 'Old Bread',
         addedDate: DateTime.now().subtract(const Duration(days: 10)),
         expirationDate: DateTime.now().subtract(const Duration(days: 1)),
@@ -102,15 +115,13 @@ void main() {
 
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
-          body: PantryItemCard(
-            item: item,
-            progress: 1.0,
-            color: Colors.red,
+          body: IngredientCard(
+            ingredient: item,
           ),
         ),
       ));
 
-      expect(find.text('Expired'), findsOneWidget);
+      expect(find.text('Expirado'), findsOneWidget);
     });
   });
 }
