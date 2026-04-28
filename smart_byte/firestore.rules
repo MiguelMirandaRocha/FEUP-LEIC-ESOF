@@ -11,6 +11,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Global recipes catalog — read for signed-in users, write blocked on client.
+    match /recipes/{recipeId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
     // Explícito: evita ambiguidade em consolas/projetos com regras antigas sem wildcard.
     match /users/{userId}/custom_ingredient_types/{docId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;

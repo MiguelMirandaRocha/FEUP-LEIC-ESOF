@@ -60,6 +60,7 @@ lib/db_recipes/node_modules/
 # Node artifacts created locally (should not be committed)
 node_modules/
 package-lock.json
+package.json
 
 #Claude
 CLAUDE.md
