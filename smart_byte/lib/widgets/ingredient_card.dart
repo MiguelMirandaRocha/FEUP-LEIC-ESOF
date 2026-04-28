@@ -36,16 +36,14 @@ class IngredientCard extends StatelessWidget {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      elevation: 2,
-      shadowColor: Colors.black.withOpacity(0.10),
-      surfaceTintColor: scheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Expanded(
               child: Stack(
                 fit: StackFit.expand,
@@ -132,7 +130,8 @@ class IngredientCard extends StatelessWidget {
           ],
         ),
       ),
-    ));
+      ),
+    );
   }
 
   Widget _buildImage(ColorScheme scheme) {
