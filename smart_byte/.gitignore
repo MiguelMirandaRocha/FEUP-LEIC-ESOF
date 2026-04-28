@@ -53,6 +53,14 @@ ios/Runner/GoogleService-Info.plist
 lib/db_ingredient/serviceAccountKey.json
 lib/db_ingredient/node_modules/
 
+# Firestore seed script (lib/db_recipes/*) — Admin SDK; nunca commitar a chave
+lib/db_recipes/serviceAccountKey.json
+lib/db_recipes/node_modules/
+
+# Node artifacts created locally (should not be committed)
+node_modules/
+package-lock.json
+
 #Claude
 CLAUDE.md
 
