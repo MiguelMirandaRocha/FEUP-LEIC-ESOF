@@ -14,7 +14,7 @@ void main() {
       await app.main();
 
       // Wait for app to render and Firebase to initialize.
-      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tester.pumpAndSettle(const Duration(seconds: 2));
 
       // If we're on AuthScreen, attempt login (same overall pattern as app_test.dart,
       // but safe when fields are not present).
@@ -34,7 +34,7 @@ void main() {
         await tester.enterText(emailField, testEmail);
         await tester.enterText(passField, testPassword);
         await tester.tap(loginButtonFinder.first);
-        await tester.pumpAndSettle(const Duration(seconds: 8));
+        await tester.pumpAndSettle(const Duration(seconds: 3));
       }
 
       debugPrint('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
@@ -42,7 +42,7 @@ void main() {
 
       // Go to Search (Pesquisar) - Index 1.
       await tester.tap(find.byType(Tab).at(1));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
       expect(find.text('Procurar ingrediente (PT ou EN)'), findsWidgets);
 
       // Open custom ingredient dialog.
@@ -50,7 +50,7 @@ void main() {
           find.widgetWithText(OutlinedButton, 'Criar ingrediente personalizado');
       expect(openDialogButton, findsOneWidget);
       await tester.tap(openDialogButton);
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       // Wait for dialog to appear (pickers may still be loading initially).
       expect(find.text('Novo ingrediente personalizado'), findsOneWidget);
@@ -69,7 +69,7 @@ void main() {
 
       await tester.enterText(namePtField, namePt);
       await tester.enterText(nameEnField, nameEn);
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       // If pickers are still loading, wait a bit more (up to ~15s) for "Guardar" to enable.
       final saveButton = find.widgetWithText(FilledButton, 'Guardar');

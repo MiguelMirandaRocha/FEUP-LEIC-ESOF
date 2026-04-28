@@ -14,7 +14,7 @@ void main() {
       await app.main();
 
       // Wait for app to render and Firebase to initialize.
-      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tester.pumpAndSettle(const Duration(seconds: 2));
 
       // If we're on AuthScreen, attempt login (same pattern as app_test.dart).
       final authFields = find.byType(TextFormField);
@@ -32,7 +32,7 @@ void main() {
         await tester.enterText(emailField, testEmail);
         await tester.enterText(passField, testPassword);
         await tester.tap(loginButtonFinder.first);
-        await tester.pumpAndSettle(const Duration(seconds: 8));
+        await tester.pumpAndSettle(const Duration(seconds: 3));
       }
 
       // We should now be on HomeScreen with tabs.
@@ -41,7 +41,7 @@ void main() {
 
       // Navigate to Search tab (Index 1).
       await tester.tap(find.byType(Tab).at(1));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       final searchField = find.byType(TextField).first;
       expect(
@@ -51,7 +51,7 @@ void main() {
 
       // Type a query that matches a known contiguous slice of the bundled CSV.
       await tester.enterText(searchField, 'porco');
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       // Options are rendered as ListTile with title=Text(opt.namePt).
       final tiles = find.byType(ListTile);
