@@ -6,7 +6,14 @@ class LocalNotificationService {
   factory LocalNotificationService() => _instance;
   LocalNotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  /// Constructor that injects a custom plugin instance – for testing only.
+  factory LocalNotificationService.withPlugin(FlutterLocalNotificationsPlugin plugin) {
+    final svc = LocalNotificationService._internal();
+    svc._flutterLocalNotificationsPlugin = plugin;
+    return svc;
+  }
+
+  FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
   Future<void> init() async {
     // 1. Define the Android icon (Ensure this icon exists in android/app/src/main/res/drawable)
