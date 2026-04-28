@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../models/ingredient.dart';
 import '../services/user_foods_service.dart';
+import '../widgets/ingredient_card.dart';
 
 enum PantrySortMode { expiry, alphabetical, dateAdded }
 
@@ -48,44 +50,24 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     switch (_sortMode) {
       case PantrySortMode.expiry:
         copy.sort((a, b) {
-          final ea = _tryParseExpiry(a.data()['expiryDate'] as String?);
-          final eb = _tryParseExpiry(b.data()['expiryDate'] as String?);
-          if (ea == null && eb == null) return 0;
-          if (ea == null) return 1;
-          if (eb == null) return -1;
+          final ea = Ingredient.fromMap(a.data()).expirationDate;
+          final eb = Ingredient.fromMap(b.data()).expirationDate;
           return ea.compareTo(eb);
         });
       case PantrySortMode.alphabetical:
         copy.sort((a, b) {
-          final na = _docName(a.data()).toLowerCase();
-          final nb = _docName(b.data()).toLowerCase();
+          final na = Ingredient.fromMap(a.data()).name.toLowerCase();
+          final nb = Ingredient.fromMap(b.data()).name.toLowerCase();
           return na.compareTo(nb);
         });
       case PantrySortMode.dateAdded:
         copy.sort((a, b) {
-          final ta = _docTimestamp(a.data());
-          final tb = _docTimestamp(b.data());
-          if (ta == null && tb == null) return 0;
-          if (ta == null) return 1;
-          if (tb == null) return -1;
+          final ta = Ingredient.fromMap(a.data()).addedDate;
+          final tb = Ingredient.fromMap(b.data()).addedDate;
           return tb.compareTo(ta); // newest first
         });
     }
     return copy;
-  }
-
-  String _docName(Map<String, dynamic> d) =>
-      (d['name_pt'] as String?) ??
-      (d['name'] as String?) ??
-      (d['genericName'] as String?) ??
-      (d['productName'] as String?) ??
-      '';
-
-  DateTime? _docTimestamp(Map<String, dynamic> d) {
-    final raw = d['addedAt'] ?? d['createdAt'];
-    if (raw is Timestamp) return raw.toDate();
-    if (raw is String) return DateTime.tryParse(raw);
-    return null;
   }
 
   @override
@@ -98,7 +80,6 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           return Center(child: Text('Erro: ${snapshot.error}'));
         }
 
-        // Só bloqueia o ecrã no primeiro carregamento; com dados em cache mostra já a grelha.
         final waitingFirstPaint =
             snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData;
         if (waitingFirstPaint) {
@@ -165,9 +146,17 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                 itemCount: docs.length,
                 itemBuilder: (context, index) {
                   final doc = docs[index];
-                  final d = doc.data();
-                  final vm = PantryItemVm.fromDoc(d);
-                  return _PantryCard(vm: vm);
+                  final ingredient = Ingredient.fromMap(doc.data());
+                  return IngredientCard(
+                    ingredient: ingredient,
+                    onTap: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        showDragHandle: true,
+                        builder: (context) => _IngredientSheet(ingredient: ingredient),
+                      );
+                    },
+                  );
                 },
               ),
             ),
@@ -197,292 +186,21 @@ class _SortChip extends StatelessWidget {
   }
 }
 
-class _PantryCard extends StatelessWidget {
-  const _PantryCard({required this.vm});
+class _IngredientSheet extends StatelessWidget {
+  final Ingredient ingredient;
 
-  final PantryItemVm vm;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final expiry = vm.expiry;
-    final now = DateTime.now();
-    final daysLeft = expiry == null
-        ? null
-        : DateTime(expiry.year, expiry.month, expiry.day)
-            .difference(DateTime(now.year, now.month, now.day))
-            .inDays;
-
-    final (chipLabel, chipColor) = _expiryChip(context, daysLeft);
-    final barColor = _expiryBarColor(daysLeft);
-    final barValue = _expiryBarValue(daysLeft);
-    final radius = BorderRadius.circular(18);
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      elevation: 2,
-      shadowColor: Colors.black.withOpacity(0.10),
-      surfaceTintColor: scheme.surface,
-      shape: RoundedRectangleBorder(borderRadius: radius),
-      child: InkWell(
-        onTap: () {
-          showModalBottomSheet<void>(
-            context: context,
-            showDragHandle: true,
-            builder: (context) => _PantryItemSheet(vm: vm, daysLeft: daysLeft),
-          );
-        },
-        borderRadius: radius,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  if (vm.imageUrl != null && vm.imageUrl!.isNotEmpty)
-                    Image.network(
-                      vm.imageUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        color: scheme.surfaceContainerHighest,
-                        child: const Icon(Icons.fastfood, size: 40),
-                      ),
-                    )
-                  else
-                    Container(
-                      color: scheme.surfaceContainerHighest,
-                      child: const Icon(Icons.fastfood, size: 40),
-                    ),
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withOpacity(0.00),
-                            Colors.black.withOpacity(0.22),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 8,
-                    top: 8,
-                    child: chipLabel == null
-                        ? const SizedBox.shrink()
-                        : Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: chipColor,
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: Colors.black.withOpacity(0.08),
-                              ),
-                            ),
-                            child: Text(
-                              chipLabel,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    vm.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800, height: 1.15),
-                  ),
-                  const SizedBox(height: 4),
-                  if (vm.brand != null && vm.brand!.trim().isNotEmpty)
-                    Text(
-                      vm.brand!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: Colors.grey[700]),
-                    )
-                  else
-                    Text(
-                      'Sem marca',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(
-                            color: Colors.grey[600],
-                            fontStyle: FontStyle.italic,
-                          ),
-                    ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(Icons.calendar_today,
-                          size: 14, color: Colors.grey[700]),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          vm.expiryLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: Colors.grey[700]),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _ExpiryProgressBar(
-                    value: barValue,
-                    color: barColor,
-                    showEmptyState: daysLeft == null,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  (String?, Color) _expiryChip(BuildContext context, int? daysLeft) {
-    final scheme = Theme.of(context).colorScheme;
-    if (daysLeft == null) {
-      return (null, scheme.surfaceContainerHighest);
-    }
-    if (daysLeft < 0) {
-      return ('Expirado', Colors.red.shade200);
-    }
-    if (daysLeft == 0) {
-      return ('Hoje', Colors.orange.shade200);
-    }
-    if (daysLeft <= 3) {
-      return ('$daysLeft dias', Colors.orange.shade200);
-    }
-    return ('$daysLeft dias', Colors.green.shade200);
-  }
-
-  Color _expiryBarColor(int? daysLeft) {
-    if (daysLeft == null) return Colors.grey.shade400;
-    if (daysLeft < 0) return Colors.red.shade400;
-    if (daysLeft <= 2) return Colors.red.shade400;
-    if (daysLeft <= 7) return Colors.amber.shade500;
-    return Colors.green.shade500;
-  }
-
-  double _expiryBarValue(int? daysLeft) {
-    if (daysLeft == null) return 0.0;
-    if (daysLeft <= 0) return 0.0;
-    const maxDays = 30;
-    if (daysLeft >= maxDays) return 1.0;
-    return daysLeft / maxDays;
-  }
-}
-
-class _ExpiryProgressBar extends StatelessWidget {
-  const _ExpiryProgressBar({
-    required this.value,
-    required this.color,
-    required this.showEmptyState,
-  });
-
-  final double value;
-  final Color color;
-  final bool showEmptyState;
-
-  @override
-  Widget build(BuildContext context) {
-    final clamped = value.clamp(0.0, 1.0);
-    final scheme = Theme.of(context).colorScheme;
-    final bg = showEmptyState
-        ? scheme.surfaceContainerHighest.withOpacity(0.65)
-        : Colors.black.withOpacity(0.08);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        height: 10,
-        decoration: BoxDecoration(
-          color: bg,
-          border: Border.all(color: Colors.black.withOpacity(0.06)),
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0.0, end: clamped),
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              builder: (context, t, child) => Align(
-                alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(widthFactor: t, child: child),
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [
-                      color.withOpacity(0.85),
-                      color,
-                    ],
-                  ),
-                ),
-                child: const SizedBox.expand(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PantryItemSheet extends StatelessWidget {
-  const _PantryItemSheet({required this.vm, required this.daysLeft});
-
-  final PantryItemVm vm;
-  final int? daysLeft;
+  const _IngredientSheet({required this.ingredient});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final title = vm.name;
-    final subtitle = (vm.brand != null && vm.brand!.trim().isNotEmpty)
-        ? vm.brand!.trim()
-        : 'Sem marca';
+    final daysLeft = ingredient.daysLeft;
 
-    final expiryText = vm.expiryLabel;
-    final daysText = daysLeft == null
-        ? null
-        : (daysLeft! < 0)
-            ? 'Expirado há ${-daysLeft!} dia(s)'
-            : daysLeft == 0
-                ? 'Expira hoje'
-                : 'Faltam $daysLeft dia(s)';
+    final daysText = (daysLeft < 0)
+        ? 'Expirado há ${-daysLeft} dia(s)'
+        : daysLeft == 0
+            ? 'Expira hoje'
+            : 'Faltam $daysLeft dia(s)';
 
     return SafeArea(
       child: Padding(
@@ -499,9 +217,10 @@ class _PantryItemSheet extends StatelessWidget {
                   child: SizedBox(
                     width: 72,
                     height: 72,
-                    child: (vm.imageUrl != null && vm.imageUrl!.isNotEmpty)
+                    child: (ingredient.imageUrl != null &&
+                            ingredient.imageUrl!.isNotEmpty)
                         ? Image.network(
-                            vm.imageUrl!,
+                            ingredient.imageUrl!,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 Container(
@@ -521,13 +240,16 @@ class _PantryItemSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
+                        ingredient.name,
                         style: theme.textTheme.titleLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 2),
-                      Text(subtitle, style: theme.textTheme.bodyMedium),
-                      if (vm.amountLabel != null) ...[
+                      Text(
+                        ingredient.brand ?? 'Sem marca',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      if (ingredient.quantity != null) ...[
                         const SizedBox(height: 6),
                         Row(
                           children: [
@@ -535,7 +257,7 @@ class _PantryItemSheet extends StatelessWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                vm.amountLabel!,
+                                ingredient.quantity!,
                                 style: theme.textTheme.bodyMedium,
                               ),
                             ),
@@ -548,19 +270,19 @@ class _PantryItemSheet extends StatelessWidget {
                           const Icon(Icons.calendar_today, size: 16),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(expiryText,
-                                style: theme.textTheme.bodyMedium),
+                            child: Text(
+                              'Validade: ${ingredient.expirationDate.day.toString().padLeft(2, '0')}/${ingredient.expirationDate.month.toString().padLeft(2, '0')}/${ingredient.expirationDate.year}',
+                              style: theme.textTheme.bodyMedium,
+                            ),
                           ),
                         ],
                       ),
-                      if (daysText != null) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          daysText,
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: Colors.grey[700]),
-                        ),
-                      ],
+                      const SizedBox(height: 6),
+                      Text(
+                        daysText,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: Colors.grey[700]),
+                      ),
                     ],
                   ),
                 ),
@@ -577,102 +299,4 @@ class _PantryItemSheet extends StatelessWidget {
       ),
     );
   }
-}
-
-class PantryItemVm {
-  PantryItemVm({
-    required this.name,
-    required this.brand,
-    required this.expiryLabel,
-    required this.expiry,
-    required this.imageUrl,
-    required this.tags,
-    required this.amount,
-    required this.units,
-  });
-
-  final String name;
-  final String? brand;
-  final String expiryLabel;
-  final DateTime? expiry;
-  final String? imageUrl;
-  final List<String> tags;
-  final double? amount;
-  final String? units;
-
-  String? get amountLabel {
-    final a = amount;
-    final u = units?.trim();
-    if (a == null) return null;
-    if (u == null || u.isEmpty) return null;
-    return 'Quantidade: ${_formatAmount(a)} $u';
-  }
-
-  static PantryItemVm fromDoc(Map<String, dynamic> d) {
-    final nameEn = d['name_en'] as String?;
-    final name = (d['name_pt'] as String?) ??
-        (d['name'] as String?) ??
-        (d['genericName'] as String?) ??
-        (d['productName'] as String?) ??
-        'Sem nome';
-    final displayName =
-        (nameEn != null && nameEn.trim().isNotEmpty && nameEn.trim() != name.trim())
-            ? '$name ($nameEn)'
-            : name;
-    final brand = (d['brand'] as String?) ?? (d['brands'] as String?);
-    final expiryRaw = d['expiryDate'] as String?;
-    final expiry = _tryParseExpiry(expiryRaw);
-    final expiryLabel = (expiryRaw != null && expiryRaw.trim().isNotEmpty)
-        ? 'Validade: ${expiryRaw.trim()}'
-        : 'Validade: não definida';
-    final imageUrl = d['imageFrontUrl'] as String?;
-    final amountRaw = d['amount'];
-    final amount = (amountRaw is num) ? amountRaw.toDouble() : null;
-    final units = d['units'] as String?;
-    final rawTags = d['tags'];
-    final List<String> tags;
-    if (rawTags is List && rawTags.isNotEmpty) {
-      tags = rawTags
-          .map((e) => e.toString())
-          .where((e) => e.trim().isNotEmpty)
-          .toList();
-    } else {
-      tags = const <String>[];
-    }
-    return PantryItemVm(
-      name: displayName,
-      brand: brand,
-      expiryLabel: expiryLabel,
-      expiry: expiry,
-      imageUrl: imageUrl,
-      tags: tags,
-      amount: amount,
-      units: units,
-    );
-  }
-}
-
-String _formatAmount(double v) {
-  if (v.isNaN || v.isInfinite) return v.toString();
-  final i = v.roundToDouble();
-  if ((v - i).abs() < 1e-9) return i.toStringAsFixed(0);
-  return v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
-}
-
-DateTime? _tryParseExpiry(String? raw) {
-  if (raw == null) return null;
-  final s = raw.trim();
-  if (s.isEmpty) return null;
-
-  final parts = s.split('/');
-  if (parts.length == 3) {
-    final d = int.tryParse(parts[0]);
-    final m = int.tryParse(parts[1]);
-    final y = int.tryParse(parts[2]);
-    if (d != null && m != null && y != null) {
-      return DateTime(y, m, d);
-    }
-  }
-
-  return DateTime.tryParse(s);
 }
