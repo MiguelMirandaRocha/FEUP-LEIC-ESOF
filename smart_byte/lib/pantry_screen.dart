@@ -1,9 +1,10 @@
 // lib/screens/pantry_screen.dart
 import 'package:flutter/material.dart';
-import '../models/pantry_item.dart';
+import 'models/ingredient.dart';
+import 'widgets/ingredient_card.dart';
 
 class PantryScreen extends StatefulWidget {
-  final List<PantryItem> items;
+  final List<Ingredient> items;
 
   const PantryScreen({super.key, required this.items});
 
@@ -15,7 +16,7 @@ class _PantryScreenState extends State<PantryScreen> {
   String _searchQuery = '';
   bool _orderByExpiration = true;
 
-  List<PantryItem> get _filteredItems {
+  List<Ingredient> get _filteredItems {
     final filtered = widget.items
         .where((item) =>
             item.name.toLowerCase().contains(_searchQuery.toLowerCase()))
@@ -29,22 +30,6 @@ class _PantryScreenState extends State<PantryScreen> {
     }
 
     return filtered;
-  }
-  //a barra vai representar 30 dias pq se fosse percentagem da validade iam haver barras maiores para item menos perto de expirar
-  double _calculateProgress(PantryItem item) {
-    final daysLeft = item.expirationDate.difference(DateTime.now()).inDays;
-    if (daysLeft >= 30) return 0.0;
-    if (daysLeft <= 1) return 1.0;
-    return (30 - daysLeft) / 29;
-  }
-
-  Color _getProgressColor(double progress) {
-    if(progress>=1){return Colors.deepPurple;}
-    if (progress <= 0.5) {
-      return Color.lerp(Colors.green, Colors.yellow, progress * 2)!;
-    } else {
-      return Color.lerp(Colors.yellow, Colors.red, (progress - 0.5) * 2)!;
-    }
   }
 
   @override
@@ -98,93 +83,17 @@ class _PantryScreenState extends State<PantryScreen> {
     return GridView.builder(
       itemCount: _filteredItems.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
+        crossAxisCount: 2, // Changed from 4 to be consistent with PantryTab
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        childAspectRatio: 0.7,
+        childAspectRatio: 0.78,
       ),
       itemBuilder: (context, index) {
         final item = _filteredItems[index];
-        final progress = _calculateProgress(item);
-        return PantryItemCard(
-          item: item,
-          progress: progress,
-          color: _getProgressColor(progress),
+        return IngredientCard(
+          ingredient: item,
         );
       },
-    );
-  }
-}
-
-class PantryItemCard extends StatelessWidget {
-  final PantryItem item;
-  final double progress;
-  final Color color;
-
-  const PantryItemCard({
-    super.key,
-    required this.item,
-    required this.progress,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final daysLeft = item.expirationDate.difference(DateTime.now()).inDays;
-    return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Top colored strip indicating urgency
-          Container(
-            height: 6,
-            decoration: BoxDecoration(
-              color: color,
-            ),
-          ),
-          Expanded(
-            child: item.imagePath != null
-                ? Image.asset(item.imagePath!, fit: BoxFit.cover)
-                : Container(
-                    color: Colors.grey[200],
-                    child: const Icon(Icons.fastfood, size: 48, color: Colors.grey),
-                  ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-                const SizedBox(height: 4),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 8,
-                    color: color,
-                    backgroundColor: Colors.grey[300],
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  daysLeft >= 0 ? '$daysLeft days left' : 'Expired',
-                  style: const TextStyle(fontSize: 11, color: Colors.black54),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
