@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import '../models/ingredient_type.dart';
+import '../services/ingredient_types_service.dart';
 import '../models/ingredient.dart';
 import '../services/user_foods_service.dart';
 import '../widgets/ingredient_card.dart';
@@ -27,11 +29,38 @@ extension PantrySortModeExt on PantrySortMode {
       };
 }
 
+enum PantryExpiryFilter {
+  all,
+  within24h,
+  within48h,
+  within7d,
+  within14d,
+  expired,
+  noExpiry,
+}
+
+extension PantryExpiryFilterExt on PantryExpiryFilter {
+  String get label => switch (this) {
+        PantryExpiryFilter.all => 'All',
+        PantryExpiryFilter.within24h => '24h',
+        PantryExpiryFilter.within48h => '48h',
+        PantryExpiryFilter.within7d => '7 days',
+        PantryExpiryFilter.within14d => '14 days',
+        PantryExpiryFilter.expired => 'Expired',
+        PantryExpiryFilter.noExpiry => 'No expiry',
+      };
+}
+
 class PantryTab extends StatefulWidget {
-  PantryTab({super.key, UserFoodsService? userFoodsService})
-      : _userFoodsService = userFoodsService ?? UserFoodsService();
+  PantryTab({
+    super.key,
+    UserFoodsService? userFoodsService,
+    IngredientTypesService? ingredientTypesService,
+  })  : _userFoodsService = userFoodsService ?? UserFoodsService(),
+        _ingredientTypesService = ingredientTypesService ?? IngredientTypesService();
 
   final UserFoodsService _userFoodsService;
+  final IngredientTypesService _ingredientTypesService;
 
   @override
   State<PantryTab> createState() => _PantryTabState();
@@ -39,6 +68,74 @@ class PantryTab extends StatefulWidget {
 
 class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixin {
   PantrySortMode _sortMode = PantrySortMode.expiry;
+  Map<int, String> _tagNameById = const {};
+  List<int> _tagIdsSorted = const [];
+  Map<String, IngredientType> _ingredientTypeById = const {};
+
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  int? _selectedTagId; // null => all categories
+  PantryExpiryFilter _expiryFilter = PantryExpiryFilter.all;
+
+  bool _normalizing = false;
+  DateTime? _lastNormalizeAttempt;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTagCatalog();
+    _loadIngredientTypesIndex();
+    _searchController.addListener(() {
+      final next = _searchController.text;
+      if (next == _searchQuery) return;
+      setState(() => _searchQuery = next);
+    });
+  }
+
+  Future<void> _loadTagCatalog() async {
+    try {
+      final tags = await widget._ingredientTypesService.fetchIngredientTags();
+      if (!mounted) return;
+      setState(() {
+        _tagNameById = {for (final t in tags) t.id: t.name};
+        _tagIdsSorted = tags.map((t) => t.id).toList()..sort();
+      });
+    } catch (_) {
+      // Silent fallback: category will render as "Other" when unknown.
+      if (!mounted) return;
+      setState(() {
+        _tagNameById = const {};
+        _tagIdsSorted = const [];
+      });
+    }
+  }
+
+  Future<void> _loadIngredientTypesIndex() async {
+    try {
+      final list = await widget._ingredientTypesService.fetchIngredientTypes();
+      if (!mounted) return;
+      setState(() {
+        _ingredientTypeById = {for (final t in list) t.id: t};
+      });
+    } catch (_) {
+      try {
+        final list = await widget._ingredientTypesService.loadBundledCatalog();
+        if (!mounted) return;
+        setState(() {
+          _ingredientTypeById = {for (final t in list) t.id: t};
+        });
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _ingredientTypeById = const {});
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -50,8 +147,11 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     switch (_sortMode) {
       case PantrySortMode.expiry:
         copy.sort((a, b) {
-          final ea = Ingredient.fromMap(a.data()).expirationDate;
-          final eb = Ingredient.fromMap(b.data()).expirationDate;
+          final ea = _tryParseExpiry(a.data()['expiryDate'] as String?);
+          final eb = _tryParseExpiry(b.data()['expiryDate'] as String?);
+          if (ea == null && eb == null) return 0;
+          if (ea == null) return 1;
+          if (eb == null) return -1;
           return ea.compareTo(eb);
         });
       case PantrySortMode.alphabetical:
@@ -70,6 +170,243 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     return copy;
   }
 
+  Ingredient _ingredientFromDoc(Map<String, dynamic> d) {
+    final base = Ingredient.fromMap(d);
+    final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+    if (expiry != null) return base;
+
+    // Preserve the "no expiry" state for filtering/sorting by using a far-future date,
+    // while still letting IngredientCard show a consistent progress UI.
+    return Ingredient(
+      name: base.name,
+      brand: base.brand,
+      quantity: base.quantity,
+      amount: base.amount,
+      units: base.units,
+      addedDate: base.addedDate,
+      expirationDate: DateTime(9999, 12, 31),
+      imageUrl: base.imageUrl,
+      tags: base.tags,
+    );
+  }
+
+  bool _hasExpiry(Map<String, dynamic> d) =>
+      _tryParseExpiry(d['expiryDate'] as String?) != null;
+
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _applyFilters(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    final query = _searchQuery.trim().toLowerCase();
+    final selectedTag = _selectedTagId;
+    final filter = _expiryFilter;
+
+    final now = DateTime.now();
+    final todayOnly = DateTime(now.year, now.month, now.day);
+
+    bool matchesName(Map<String, dynamic> d) {
+      if (query.isEmpty) return true;
+      return Ingredient.fromMap(d).name.toLowerCase().contains(query);
+    }
+
+    bool matchesCategory(Map<String, dynamic> d) {
+      if (selectedTag == null) return true;
+      final raw = d['tag_id'];
+      final tagId =
+          (raw is num) ? raw.toInt() : int.tryParse(raw?.toString() ?? '');
+      return tagId == selectedTag;
+    }
+
+    int? daysLeft(Map<String, dynamic> d) {
+      final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+      if (expiry == null) return null;
+      final expiryOnly = DateTime(expiry.year, expiry.month, expiry.day);
+      return expiryOnly.difference(todayOnly).inDays;
+    }
+
+    bool matchesExpiry(Map<String, dynamic> d) {
+      final dl = daysLeft(d);
+      switch (filter) {
+        case PantryExpiryFilter.all:
+          return true;
+        case PantryExpiryFilter.noExpiry:
+          return dl == null;
+        case PantryExpiryFilter.expired:
+          return dl != null && dl < 0;
+        case PantryExpiryFilter.within24h:
+          return dl != null && dl >= 0 && dl <= 1;
+        case PantryExpiryFilter.within48h:
+          return dl != null && dl >= 0 && dl <= 2;
+        case PantryExpiryFilter.within7d:
+          return dl != null && dl >= 0 && dl <= 7;
+        case PantryExpiryFilter.within14d:
+          return dl != null && dl >= 0 && dl <= 14;
+      }
+    }
+
+    final out = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (final doc in docs) {
+      final d = doc.data();
+      if (!matchesName(d)) continue;
+      if (!matchesCategory(d)) continue;
+      if (!matchesExpiry(d)) continue;
+      out.add(doc);
+    }
+    return out;
+  }
+
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _sortedWithNoExpiryLast(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    if (_sortMode != PantrySortMode.expiry) return _sorted(docs);
+    final copy = List.of(docs);
+    copy.sort((a, b) {
+      final da = a.data();
+      final db = b.data();
+      final ea = _tryParseExpiry(da['expiryDate'] as String?);
+      final eb = _tryParseExpiry(db['expiryDate'] as String?);
+      if (ea == null && eb == null) return 0;
+      if (ea == null) return 1; // no expiry last
+      if (eb == null) return -1;
+      final aOnly = DateTime(ea.year, ea.month, ea.day);
+      final bOnly = DateTime(eb.year, eb.month, eb.day);
+      return aOnly.compareTo(bOnly);
+    });
+    return copy;
+  }
+
+  String _docName(Map<String, dynamic> d) =>
+      (d['name_pt'] as String?) ??
+      (d['name'] as String?) ??
+      (d['genericName'] as String?) ??
+      (d['productName'] as String?) ??
+      '';
+
+  DateTime? _docTimestamp(Map<String, dynamic> d) {
+    final raw = d['addedAt'] ?? d['createdAt'];
+    if (raw is Timestamp) return raw.toDate();
+    if (raw is String) return DateTime.tryParse(raw);
+    return null;
+  }
+
+  String _formatDdMmYyyy(DateTime d) {
+    final dd = d.day.toString().padLeft(2, '0');
+    final mm = d.month.toString().padLeft(2, '0');
+    return '$dd/$mm/${d.year}';
+  }
+
+  IngredientType? _matchIngredientTypeFromText(String text) {
+    final t = text.trim().toLowerCase();
+    if (t.isEmpty) return null;
+
+    IngredientType? best;
+    var bestScore = 0;
+    for (final it in _ingredientTypeById.values) {
+      var score = 0;
+      for (final candidate in [it.namePt, it.nameEn]) {
+        final n = candidate.toLowerCase().trim();
+        if (n.length < 3) continue;
+        if (t.contains(n)) score += n.length;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        best = it;
+      }
+    }
+    const minScore = 4;
+    if (best != null && bestScore >= minScore) return best;
+    return null;
+  }
+
+  Future<void> _normalizeLegacyDocs(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    if (_normalizing) return;
+    if (_ingredientTypeById.isEmpty) return;
+
+    final last = _lastNormalizeAttempt;
+    final now = DateTime.now();
+    if (last != null && now.difference(last) < const Duration(seconds: 20)) {
+      return;
+    }
+    _lastNormalizeAttempt = now;
+
+    final toUpdate =
+        <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (final doc in docs) {
+      final d = doc.data();
+      if (d['normalizedAt'] != null) continue;
+
+      final rawTag = d['tag_id'];
+      final tagId = (rawTag is num)
+          ? rawTag.toInt()
+          : int.tryParse(rawTag?.toString() ?? '');
+
+      final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+      final needsTag = tagId == null || tagId <= 0;
+      final needsExpiry = expiry == null;
+
+      if (!needsTag && !needsExpiry) continue;
+      toUpdate.add(doc);
+      if (toUpdate.length >= 20) break; // throttle per attempt
+    }
+
+    if (toUpdate.isEmpty) return;
+
+    _normalizing = true;
+    try {
+      final batch = FirebaseFirestore.instance.batch();
+
+      for (final doc in toUpdate) {
+        final d = doc.data();
+        final updates = <String, dynamic>{};
+
+        final rawTag = d['tag_id'];
+        final tagId = (rawTag is num)
+            ? rawTag.toInt()
+            : int.tryParse(rawTag?.toString() ?? '');
+        final hasValidTag = tagId != null && tagId > 0;
+
+        final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+        final hasValidExpiry = expiry != null;
+
+        IngredientType? type;
+        final ingredientTypeId = d['ingredientTypeId']?.toString().trim();
+        if (ingredientTypeId != null && ingredientTypeId.isNotEmpty) {
+          type = _ingredientTypeById[ingredientTypeId];
+        }
+        type ??= _matchIngredientTypeFromText(_docName(d));
+
+        if (!hasValidTag) {
+          final resolved = type?.tagId;
+          updates['tag_id'] = (resolved != null && resolved > 0) ? resolved : 9;
+        }
+
+        if (!hasValidExpiry) {
+          final addedAt = _docTimestamp(d);
+          final shelf = type?.suggestedShelfLifeDays;
+          if (addedAt != null && shelf != null && shelf > 0) {
+            final onlyAdded = DateTime(addedAt.year, addedAt.month, addedAt.day);
+            final computed = onlyAdded.add(Duration(days: shelf));
+            updates['expiryDate'] = _formatDdMmYyyy(computed);
+            updates['expiryAuto'] = true;
+          }
+        }
+
+        if (updates.isNotEmpty) {
+          updates['normalizedAt'] = FieldValue.serverTimestamp();
+          updates['normalizedBy'] = 'client';
+          batch.update(doc.reference, updates);
+        }
+      }
+
+      await batch.commit();
+    } catch (_) {
+      // Fail silently: normalization is best-effort and should never block Pantry.
+    } finally {
+      _normalizing = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -86,8 +423,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           return const Center(child: CircularProgressIndicator());
         }
 
-        final raw = snapshot.data?.docs ?? const [];
-        if (raw.isEmpty) {
+        final rawAll = snapshot.data?.docs ?? const [];
+        if (rawAll.isEmpty) {
           return const Center(
             child: Padding(
               padding: EdgeInsets.all(24),
@@ -100,7 +437,13 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           );
         }
 
-        final docs = _sorted(raw);
+        // Best-effort normalization of legacy docs (missing tag_id/expiryDate).
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _normalizeLegacyDocs(rawAll);
+        });
+
+        final filtered = _applyFilters(rawAll);
+        final docs = _sortedWithNoExpiryLast(filtered);
 
         return CustomScrollView(
           slivers: [
@@ -135,6 +478,46 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               ),
             ),
             SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Search ingredient...',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        isDense: true,
+                        suffixIcon: _searchQuery.trim().isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Clear',
+                                onPressed: () => _searchController.clear(),
+                                icon: const Icon(Icons.close),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _CategoryFilterRow(
+                      tagIds: _tagIdsSorted,
+                      tagNameById: _tagNameById,
+                      selectedTagId: _selectedTagId,
+                      onSelected: (id) => setState(() => _selectedTagId = id),
+                    ),
+                    const SizedBox(height: 10),
+                    _ExpiryFilterRow(
+                      value: _expiryFilter,
+                      onSelected: (v) => setState(() => _expiryFilter = v),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               sliver: SliverGrid.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -146,14 +529,26 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                 itemCount: docs.length,
                 itemBuilder: (context, index) {
                   final doc = docs[index];
-                  final ingredient = Ingredient.fromMap(doc.data());
+                  final d = doc.data();
+                  final ingredient = _ingredientFromDoc(d);
+                  final rawTagId = d['tag_id'];
+                  final tagId =
+                      (rawTagId is num) ? rawTagId.toInt() : int.tryParse('$rawTagId');
+                  final categoryLabel = (tagId != null && tagId > 0)
+                      ? (_tagNameById[tagId] ?? (tagId == 9 ? 'Other' : null))
+                      : null;
+                  final hasExpiry = _hasExpiry(d);
                   return IngredientCard(
                     ingredient: ingredient,
                     onTap: () {
                       showModalBottomSheet<void>(
                         context: context,
                         showDragHandle: true,
-                        builder: (context) => _IngredientSheet(ingredient: ingredient),
+                        builder: (context) => _IngredientSheet(
+                          ingredient: ingredient,
+                          hasExpiry: hasExpiry,
+                          categoryLabel: categoryLabel,
+                        ),
                       );
                     },
                   );
@@ -163,6 +558,111 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           ],
         );
       },
+    );
+  }
+}
+
+class _CategoryFilterRow extends StatelessWidget {
+  const _CategoryFilterRow({
+    required this.tagIds,
+    required this.tagNameById,
+    required this.selectedTagId,
+    required this.onSelected,
+  });
+
+  final List<int> tagIds;
+  final Map<int, String> tagNameById;
+  final int? selectedTagId;
+  final ValueChanged<int?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Category',
+          style: Theme.of(context)
+              .textTheme
+              .labelMedium
+              ?.copyWith(color: Colors.grey[700], fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              ChoiceChip(
+                label: const Text('All'),
+                selected: selectedTagId == null,
+                onSelected: (_) => onSelected(null),
+              ),
+              const SizedBox(width: 8),
+              for (final id in tagIds)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(tagNameById[id] ?? 'Tag $id'),
+                    selected: selectedTagId == id,
+                    onSelected: (selected) {
+                      if (selected) onSelected(id);
+                    },
+                    side: BorderSide(color: scheme.outlineVariant),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ExpiryFilterRow extends StatelessWidget {
+  const _ExpiryFilterRow({
+    required this.value,
+    required this.onSelected,
+  });
+
+  final PantryExpiryFilter value;
+  final ValueChanged<PantryExpiryFilter> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final filters = PantryExpiryFilter.values;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Expires in',
+          style: Theme.of(context)
+              .textTheme
+              .labelMedium
+              ?.copyWith(color: Colors.grey[700], fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final f in filters)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(f.label),
+                    selected: value == f,
+                    onSelected: (selected) {
+                      if (selected) onSelected(f);
+                    },
+                    side: BorderSide(color: scheme.outlineVariant),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -187,9 +687,15 @@ class _SortChip extends StatelessWidget {
 }
 
 class _IngredientSheet extends StatelessWidget {
-  const _IngredientSheet({required this.ingredient});
+  const _IngredientSheet({
+    required this.ingredient,
+    required this.hasExpiry,
+    required this.categoryLabel,
+  });
 
   final Ingredient ingredient;
+  final bool hasExpiry;
+  final String? categoryLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -201,6 +707,10 @@ class _IngredientSheet extends StatelessWidget {
         : daysLeft == 0
             ? 'Expira hoje'
             : 'Faltam $daysLeft dia(s)';
+
+    final expiryText = hasExpiry
+        ? 'Validade: ${ingredient.expirationDate.day.toString().padLeft(2, '0')}/${ingredient.expirationDate.month.toString().padLeft(2, '0')}/${ingredient.expirationDate.year}'
+        : 'Validade: não definida';
 
     return SafeArea(
       child: Padding(
@@ -245,6 +755,14 @@ class _IngredientSheet extends StatelessWidget {
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 2),
+                      if (categoryLabel != null) ...[
+                        Text(
+                          categoryLabel!,
+                          style: theme.textTheme.labelMedium
+                              ?.copyWith(color: Colors.grey[700]),
+                        ),
+                        const SizedBox(height: 2),
+                      ],
                       Text(
                         ingredient.brand ?? 'Sem marca',
                         style: theme.textTheme.bodyMedium,
@@ -271,7 +789,7 @@ class _IngredientSheet extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Validade: ${ingredient.expirationDate.day.toString().padLeft(2, '0')}/${ingredient.expirationDate.month.toString().padLeft(2, '0')}/${ingredient.expirationDate.year}',
+                              expiryText,
                               style: theme.textTheme.bodyMedium,
                             ),
                           ),
@@ -299,4 +817,22 @@ class _IngredientSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+DateTime? _tryParseExpiry(String? raw) {
+  if (raw == null) return null;
+  final s = raw.trim();
+  if (s.isEmpty) return null;
+
+  final parts = s.split('/');
+  if (parts.length == 3) {
+    final d = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    final y = int.tryParse(parts[2]);
+    if (d != null && m != null && y != null) {
+      return DateTime(y, m, d);
+    }
+  }
+
+  return DateTime.tryParse(s);
 }
