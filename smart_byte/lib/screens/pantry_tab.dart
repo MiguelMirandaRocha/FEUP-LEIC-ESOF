@@ -557,13 +557,13 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
               sliver: SliverGrid.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.78,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: 0.65,
                 ),
                 itemCount: docs.length,
                 itemBuilder: (context, index) {
@@ -582,6 +582,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                     onTap: () {
                       showModalBottomSheet<void>(
                         context: context,
+                        isScrollControlled: true,
                         showDragHandle: true,
                         builder: (context) => _IngredientSheet(
                           ingredient: ingredient,
@@ -778,9 +779,10 @@ class _IngredientSheet extends StatelessWidget {
         : 'Validade: não definida';
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-        child: Column(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -915,7 +917,7 @@ class _IngredientSheet extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 
