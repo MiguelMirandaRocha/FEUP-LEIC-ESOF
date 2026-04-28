@@ -187,9 +187,9 @@ class _SortChip extends StatelessWidget {
 }
 
 class _IngredientSheet extends StatelessWidget {
-  final Ingredient ingredient;
-
   const _IngredientSheet({required this.ingredient});
+
+  final Ingredient ingredient;
 
   @override
   Widget build(BuildContext context) {
