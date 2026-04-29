@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../services/recipes_service.dart';
+import 'recipe_details_screen.dart';
 
 class RecipeSuggestionsScreen extends StatefulWidget {
   const RecipeSuggestionsScreen({super.key});
@@ -165,25 +166,40 @@ class _RecipeCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 2,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: (recipe.image != null && recipe.image!.isNotEmpty)
-                ? Image.network(
-                    recipe.image!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const Icon(Icons.fastfood, size: 50),
-                  )
-                : Container(
-                    color: Colors.grey,
-                    child: const Icon(Icons.fastfood, size: 50, color: Colors.white),
-                  ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
+      child: InkWell(
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => RecipeDetailsScreen(recipe: recipe),
+            ),
+          );
+        },
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: (recipe.image != null && recipe.image!.isNotEmpty)
+                  ? (recipe.image!.startsWith('http'))
+                      ? Image.network(
+                          recipe.image!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(Icons.fastfood, size: 50),
+                        )
+                      : Image.asset(
+                          recipe.image!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(Icons.fastfood, size: 50),
+                        )
+                  : Container(
+                      color: Colors.grey,
+                      child: const Icon(Icons.fastfood, size: 50, color: Colors.white),
+                    ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -221,8 +237,9 @@ class _RecipeCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
