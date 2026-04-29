@@ -128,17 +128,17 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
               ),
               const SizedBox(height: 8),
 
-              if (r.ingredientTypeIds.isEmpty)
+              if (r.ingredients.isEmpty)
                 const Text('Sem ingredientes definidos.')
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (final id in r.ingredientTypeIds)
+                    for (final ing in r.ingredients)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2),
                         child: Text(
-                          _formatIngredientLine(id, byId),
+                          _formatIngredientLine(ing, byId),
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),
@@ -179,15 +179,22 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   }
 
   String _formatIngredientLine(
-    String ingredientTypeId,
+    RecipeIngredient ing,
     Map<String, IngredientType> byId,
   ) {
-    final t = byId[ingredientTypeId];
-    if (t == null) return '- $ingredientTypeId';
-    final units = t.units.trim();
-    return (units.isEmpty)
-        ? '- ${t.displayLabel}'
-        : '- ${t.displayLabel} (${units})';
+    final id = ing.ingredientTypeId;
+    final t = byId[id];
+    final name = t?.displayLabel ?? id;
+    final qty = _formatQty(ing.amount, ing.unit);
+    final note = (ing.note != null && ing.note!.trim().isNotEmpty) ? ' — ${ing.note}' : '';
+    return '- $qty$name$note';
+  }
+
+  String _formatQty(double? amount, String? unit) {
+    if (amount == null) return '';
+    final a = (amount % 1 == 0) ? amount.toInt().toString() : amount.toString();
+    if (unit == null || unit.trim().isEmpty) return '$a ';
+    return '$a ${unit.trim()} ';
   }
 }
 
