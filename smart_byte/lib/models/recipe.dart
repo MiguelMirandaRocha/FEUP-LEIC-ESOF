@@ -1,9 +1,45 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+class RecipeIngredient {
+  const RecipeIngredient({
+    required this.ingredientTypeId,
+    this.amount,
+    this.unit,
+    this.note,
+  });
+
+  final String ingredientTypeId;
+  final double? amount;
+  final String? unit;
+  final String? note;
+
+  factory RecipeIngredient.fromJson(Map<String, dynamic> json) {
+    final rawAmount = json['amount'];
+    final amount =
+        rawAmount is num ? rawAmount.toDouble() : double.tryParse('$rawAmount');
+    final unit = (json['unit'] as String?)?.trim();
+    final note = (json['note'] as String?)?.trim();
+
+    return RecipeIngredient(
+      ingredientTypeId: (json['ingredientTypeId'] as String?)?.trim() ?? '',
+      amount: amount,
+      unit: (unit != null && unit.isNotEmpty) ? unit : null,
+      note: (note != null && note.isNotEmpty) ? note : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'ingredientTypeId': ingredientTypeId,
+        'amount': amount,
+        'unit': unit,
+        'note': note,
+      };
+}
+
 /// Global recipe document: `recipes/{recipeId}`.
 ///
 /// This model is intentionally simple: it stores only foreign keys to
-/// `ingredient_types` via [ingredientTypeIds]. User-specific data (favorites,
+/// `ingredient_types` via [ingredients]. User-specific data (favorites,
 /// ratings, etc.) is handled elsewhere in later iterations.
 class Recipe {
   const Recipe({
@@ -13,7 +49,7 @@ class Recipe {
     required this.difficulty,
     required this.estimatedTime,
     required this.portions,
-    required this.ingredientTypeIds,
+    required this.ingredients,
     required this.steps,
     this.image,
     this.createdAt,
@@ -26,13 +62,17 @@ class Recipe {
   final String difficulty; // facil | medio | dificil
   final String estimatedTime;
   final int portions;
-  final List<String> ingredientTypeIds;
+  final List<RecipeIngredient> ingredients;
   /// Ordered step-by-step instructions for preparing the recipe.
   final List<String> steps;
   final String? image; // asset path OR url
 
   final DateTime? createdAt;
   final DateTime? updatedAt;
+
+  /// Convenience FK list (in the same order as [ingredients]).
+  List<String> get ingredientTypeIds =>
+      ingredients.map((e) => e.ingredientTypeId).where((e) => e.isNotEmpty).toList();
 
   factory Recipe.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? const <String, dynamic>{};
@@ -43,10 +83,30 @@ class Recipe {
       return null;
     }
 
-    final ingredientIdsRaw = d['ingredientTypeIds'];
-    final ingredientIds = (ingredientIdsRaw is List)
-        ? ingredientIdsRaw.map((e) => e.toString()).where((e) => e.isNotEmpty).toList()
+    // Preferred: structured ingredients.
+    final ingredientsRaw = d['ingredients'];
+    final ingredients = (ingredientsRaw is List)
+        ? ingredientsRaw
+            .whereType<Map>()
+            .map((m) => RecipeIngredient.fromJson(m.cast<String, dynamic>()))
+            .where((e) => e.ingredientTypeId.trim().isNotEmpty)
+            .toList(growable: false)
+        : const <RecipeIngredient>[];
+
+    // Backward-compat: old field was ingredientTypeIds only.
+    final legacyIngredientIdsRaw = d['ingredientTypeIds'];
+    final legacyIngredientIds = (legacyIngredientIdsRaw is List)
+        ? legacyIngredientIdsRaw
+            .map((e) => e.toString().trim())
+            .where((e) => e.isNotEmpty)
+            .toList(growable: false)
         : const <String>[];
+
+    final resolvedIngredients = ingredients.isNotEmpty
+        ? ingredients
+        : legacyIngredientIds
+            .map((id) => RecipeIngredient(ingredientTypeId: id))
+            .toList(growable: false);
 
     final stepsRaw = d['steps'];
     final steps = (stepsRaw is List)
@@ -62,7 +122,7 @@ class Recipe {
       difficulty: (d['difficulty'] as String?)?.trim() ?? 'medio',
       estimatedTime: (d['estimatedTime'] as String?)?.trim() ?? '',
       portions: (d['portions'] as num?)?.toInt() ?? 0,
-      ingredientTypeIds: ingredientIds,
+      ingredients: resolvedIngredients,
       steps: steps,
       image: (d['image'] as String?)?.trim().isNotEmpty == true
           ? (d['image'] as String).trim()
