@@ -37,7 +37,16 @@ void main() {
     for (final r in recipes) {
       expect(r, isA<Map>());
       final m = r as Map;
-      final ids = (m['ingredientTypeIds'] as List?)?.map((e) => e.toString()).toList() ?? const <String>[];
+      final ingredients = (m['ingredients'] as List?)
+              ?.whereType<Map>()
+              .map((e) => (e['ingredientTypeId'] ?? '').toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList() ??
+          const <String>[];
+      final legacyIds =
+          (m['ingredientTypeIds'] as List?)?.map((e) => e.toString()).toList() ??
+              const <String>[];
+      final ids = ingredients.isNotEmpty ? ingredients : legacyIds;
       for (final id in ids) {
         expect(
           ingredientIds.contains(id),

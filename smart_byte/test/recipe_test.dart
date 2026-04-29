@@ -11,7 +11,10 @@ void main() {
         difficulty: 'facil',
         estimatedTime: '10 min',
         portions: 2,
-        ingredientTypeIds: ['1', '2'],
+        ingredients: [
+          RecipeIngredient(ingredientTypeId: '1', amount: 2, unit: 'un'),
+          RecipeIngredient(ingredientTypeId: '2', amount: 100, unit: 'g'),
+        ],
         steps: ['Step 1'],
       );
 
