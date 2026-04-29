@@ -6,7 +6,12 @@
     "difficulty": "facil",
     "estimatedTime": "10 min",
     "portions": 1,
-    "ingredientTypeIds": ["153", "149", "185", "121"],
+    "ingredients": [
+      { "ingredientTypeId": "153", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "149", "amount": 1, "unit": "un", "note": "em pedaços" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" }
+    ],
     "steps": [
       "Bate os ovos numa taça e tempera com sal.",
       "Aquece uma frigideira com um fio de azeite.",
@@ -22,7 +27,13 @@
     "difficulty": "facil",
     "estimatedTime": "12 min",
     "portions": 1,
-    "ingredientTypeIds": ["153", "78", "65", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "153", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "78", "amount": 80, "unit": "g" },
+      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Salteia a cebola em azeite até ficar macia.",
       "Junta os espinafres e deixa murchar 1–2 minutos. Tempera com sal.",
@@ -38,7 +49,12 @@
     "difficulty": "facil",
     "estimatedTime": "8 min",
     "portions": 1,
-    "ingredientTypeIds": ["154", "20", "144", "151"],
+    "ingredients": [
+      { "ingredientTypeId": "154", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "20", "amount": 2, "unit": "fatias" },
+      { "ingredientTypeId": "144", "amount": 2, "unit": "fatias" },
+      { "ingredientTypeId": "151", "amount": 1, "unit": "c. chá", "note": "opcional" }
+    ],
     "steps": [
       "Barra levemente o pão com manteiga (opcional).",
       "Coloca fiambre e queijo entre duas fatias.",
@@ -53,7 +69,13 @@
     "difficulty": "facil",
     "estimatedTime": "10 min",
     "portions": 2,
-    "ingredientTypeIds": ["62", "65", "121", "59", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "62", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Corta o tomate e a cebola em rodelas/fatias.",
       "Tempera com sal, azeite e sumo de limão.",
@@ -68,7 +90,15 @@
     "difficulty": "facil",
     "estimatedTime": "20 min",
     "portions": 2,
-    "ingredientTypeIds": ["166", "177", "125", "65", "79", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "166", "amount": 180, "unit": "g" },
+      { "ingredientTypeId": "177", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "125", "amount": 150, "unit": "ml" },
+      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "79", "amount": 1, "unit": "dente" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Coze o esparguete em água temperada com sal.",
       "Numa frigideira, refoga a cebola e o alho em azeite.",
@@ -84,7 +114,13 @@
     "difficulty": "facil",
     "estimatedTime": "18 min",
     "portions": 2,
-    "ingredientTypeIds": ["167", "133", "146", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "167", "amount": 180, "unit": "g" },
+      { "ingredientTypeId": "133", "amount": 60, "unit": "g" },
+      { "ingredientTypeId": "146", "amount": 20, "unit": "g", "note": "opcional" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa", "note": "opcional" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Coze o penne em água com sal.",
       "Escorre e envolve com pesto.",
@@ -99,7 +135,16 @@
     "difficulty": "medio",
     "estimatedTime": "25 min",
     "portions": 2,
-    "ingredientTypeIds": ["168", "69", "66", "71", "65", "79", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "168", "amount": 180, "unit": "g" },
+      { "ingredientTypeId": "69", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "66", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "71", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "79", "amount": 1, "unit": "dente" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Coze a massa (fusilli) em água com sal e reserva.",
       "Salteia cebola e alho em azeite.",
@@ -115,7 +160,15 @@
     "difficulty": "medio",
     "estimatedTime": "35 min",
     "portions": 3,
-    "ingredientTypeIds": ["163", "12", "66", "65", "79", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "163", "amount": 250, "unit": "g" },
+      { "ingredientTypeId": "12", "amount": 350, "unit": "g" },
+      { "ingredientTypeId": "66", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "79", "amount": 1, "unit": "dente" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Refoga cebola e alho em azeite.",
       "Junta o frango em cubos e deixa alourar.",
@@ -131,7 +184,14 @@
     "difficulty": "facil",
     "estimatedTime": "25 min",
     "portions": 2,
-    "ingredientTypeIds": ["12", "64", "62", "121", "59", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "12", "amount": 300, "unit": "g" },
+      { "ingredientTypeId": "64", "amount": 120, "unit": "g" },
+      { "ingredientTypeId": "62", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Temperar o frango com sal, limão e um fio de azeite.",
       "Grelhar o frango 5–7 minutos de cada lado (dependendo da espessura).",
@@ -147,7 +207,13 @@
     "difficulty": "medio",
     "estimatedTime": "35 min",
     "portions": 2,
-    "ingredientTypeIds": ["28", "67", "59", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "28", "amount": 350, "unit": "g" },
+      { "ingredientTypeId": "67", "amount": 3, "unit": "un" },
+      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Pré-aquece o forno a 200°C.",
       "Corta as batatas em cubos e leva ao forno com azeite e sal por 15 minutos.",
@@ -163,7 +229,13 @@
     "difficulty": "medio",
     "estimatedTime": "45 min",
     "portions": 3,
-    "ingredientTypeIds": ["27", "67", "65", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "27", "amount": 500, "unit": "g" },
+      { "ingredientTypeId": "67", "amount": 4, "unit": "un" },
+      { "ingredientTypeId": "65", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "121", "amount": 2, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Pré-aquece o forno a 200°C.",
       "Corta batata e cebola em rodelas e dispõe num tabuleiro; tempera com azeite e sal.",
@@ -179,7 +251,15 @@
     "difficulty": "facil",
     "estimatedTime": "30 min",
     "portions": 4,
-    "ingredientTypeIds": ["65", "66", "67", "69", "79", "185", "121"],
+    "ingredients": [
+      { "ingredientTypeId": "65", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "66", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "67", "amount": 3, "unit": "un" },
+      { "ingredientTypeId": "69", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "79", "amount": 2, "unit": "dentes" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" }
+    ],
     "steps": [
       "Descasca e corta os legumes em pedaços.",
       "Refoga cebola e alho em azeite.",
@@ -195,7 +275,14 @@
     "difficulty": "facil",
     "estimatedTime": "15 min",
     "portions": 2,
-    "ingredientTypeIds": ["174", "62", "65", "121", "59", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "174", "amount": 240, "unit": "g" },
+      { "ingredientTypeId": "62", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Escorre e passa o grão por água.",
       "Pica tomate e cebola.",
@@ -210,7 +297,14 @@
     "difficulty": "medio",
     "estimatedTime": "30 min",
     "portions": 3,
-    "ingredientTypeIds": ["174", "78", "65", "79", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "174", "amount": 300, "unit": "g" },
+      { "ingredientTypeId": "78", "amount": 120, "unit": "g" },
+      { "ingredientTypeId": "65", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "79", "amount": 2, "unit": "dentes" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Refoga cebola e alho em azeite.",
       "Junta o grão escorrido e envolve.",
@@ -226,7 +320,13 @@
     "difficulty": "facil",
     "estimatedTime": "20 min",
     "portions": 2,
-    "ingredientTypeIds": ["153", "181", "137", "151", "183"],
+    "ingredients": [
+      { "ingredientTypeId": "181", "amount": 150, "unit": "g" },
+      { "ingredientTypeId": "183", "amount": 15, "unit": "g" },
+      { "ingredientTypeId": "153", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "137", "amount": 0.25, "unit": "L" },
+      { "ingredientTypeId": "151", "amount": 10, "unit": "g" }
+    ],
     "steps": [
       "Mistura farinha e açúcar numa taça.",
       "Junta ovos e leite e mexe até ficar homogéneo.",
@@ -242,7 +342,12 @@
     "difficulty": "facil",
     "estimatedTime": "5 min",
     "portions": 1,
-    "ingredientTypeIds": ["141", "42", "43", "102"],
+    "ingredients": [
+      { "ingredientTypeId": "141", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "42", "amount": 1, "unit": "un", "note": "opcional" },
+      { "ingredientTypeId": "43", "amount": 1, "unit": "un", "note": "opcional" },
+      { "ingredientTypeId": "102", "amount": 1, "unit": "c. sopa" }
+    ],
     "steps": [
       "Coloca o iogurte numa taça.",
       "Junta a fruta cortada.",
@@ -257,7 +362,11 @@
     "difficulty": "facil",
     "estimatedTime": "5 min",
     "portions": 1,
-    "ingredientTypeIds": ["154", "103", "151"],
+    "ingredients": [
+      { "ingredientTypeId": "154", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "151", "amount": 1, "unit": "c. chá", "note": "opcional" },
+      { "ingredientTypeId": "103", "amount": 1, "unit": "c. sopa" }
+    ],
     "steps": [
       "Tosta o pão.",
       "Barra com um pouco de manteiga (opcional).",
@@ -272,7 +381,14 @@
     "difficulty": "facil",
     "estimatedTime": "25 min",
     "portions": 3,
-    "ingredientTypeIds": ["163", "176", "65", "79", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "163", "amount": 250, "unit": "g" },
+      { "ingredientTypeId": "176", "amount": 200, "unit": "g" },
+      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "79", "amount": 1, "unit": "dente" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Refoga cebola e alho em azeite.",
       "Junta o arroz e envolve 1 minuto.",
@@ -288,7 +404,15 @@
     "difficulty": "facil",
     "estimatedTime": "12 min",
     "portions": 2,
-    "ingredientTypeIds": ["177", "64", "62", "65", "121", "59", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "64", "amount": 120, "unit": "g" },
+      { "ingredientTypeId": "62", "amount": 2, "unit": "un" },
+      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "177", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Lava e corta alface, tomate e cebola.",
       "Escorre o atum e junta à salada.",
@@ -303,7 +427,16 @@
     "difficulty": "dificil",
     "estimatedTime": "60 min",
     "portions": 4,
-    "ingredientTypeIds": ["169", "6", "125", "65", "79", "145", "121", "185"],
+    "ingredients": [
+      { "ingredientTypeId": "169", "amount": 250, "unit": "g" },
+      { "ingredientTypeId": "6", "amount": 400, "unit": "g" },
+      { "ingredientTypeId": "125", "amount": 300, "unit": "ml" },
+      { "ingredientTypeId": "65", "amount": 1, "unit": "un" },
+      { "ingredientTypeId": "79", "amount": 2, "unit": "dentes" },
+      { "ingredientTypeId": "145", "amount": 200, "unit": "g" },
+      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
+      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+    ],
     "steps": [
       "Pré-aquece o forno a 200°C.",
       "Refoga cebola e alho em azeite, junta carne picada e deixa cozinhar.",
