@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:simple_barcode_scanner/simple_barcode_scanner.dart';
 import 'package:openfoodfacts/openfoodfacts.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../utils/expiry_suggestion.dart';
 import '../widgets/expiry_picker_sheet.dart';
@@ -47,7 +48,66 @@ class _BarCodeState extends State<BarCode> {
 
   final TextEditingController _manualInputController = TextEditingController();
 
+  void _showPermissionDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Permission necessary'),
+        content: const Text(
+          'You need to give permission to the camara to use this feature\n\n'
+          'You can manually grant it in the Settings ',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              openAppSettings();
+            },
+            child: const Text('Open Settings'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _focusManualInput();
+            },
+            child: const Text('Add manually'),
+          ),
+        ],
+      ),
+    );
+  }
+  void _focusManualInput() {
+    FocusScope.of(context).unfocus();
+
+    //havia some coisa que alguém estava a fazer de mudar onde é que se adicionava or something
+    //se não suponho que isto n tem de fazer mais nada já que a parte de adicionar está ali
+  }
+
+  Future<bool> _handleCameraPermission() async {
+  final status = await Permission.camera.status;
+
+  if (status.isGranted) return true;
+
+  if (status.isDenied) {
+    final result = await Permission.camera.request();
+    return result.isGranted;
+  }
+
+  if (status.isPermanentlyDenied) {
+    _showPermissionDialog();
+    return false;
+  }
+
+  return false;
+}
   Future<void> _scanBarcode() async {
+  //final status = await Permission.camera.status;
+  //print('Camera permission status: $status');
+  final hasPermission = await _handleCameraPermission();
+
+  if (!hasPermission) return;
+
+  try {
     String? res = await SimpleBarcodeScanner.scanBarcode(
       context,
       barcodeAppBar: const BarcodeAppBar(
@@ -64,7 +124,12 @@ class _BarCodeState extends State<BarCode> {
     if (res != null && res != '-1') {
       _processBarcode(res);
     }
+  } catch (e) {
+    setState(() {
+      _errorMessage = 'Erro ao abrir a câmara.';
+    });
   }
+}
 
   void _processBarcode(String barcode) {
     setState(() {
