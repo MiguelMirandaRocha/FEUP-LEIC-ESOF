@@ -1,26 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/recipe.dart';
 import '../services/recipes_service.dart';
 import '../widgets/recipe_card.dart';
+import 'create_recipe_screen.dart';
 import 'recipe_details_screen.dart';
 
 class RecipeSuggestionsScreen extends StatefulWidget {
-  const RecipeSuggestionsScreen({super.key});
+  const RecipeSuggestionsScreen({
+    super.key,
+    this.userIdStream,
+    this.recipesStream,
+  });
+
+  /// Test hook: override how we observe "current user id".
+  /// In production, this defaults to `FirebaseAuth.instance.authStateChanges()`.
+  final Stream<String?>? userIdStream;
+
+  /// Test hook: override how recipes are loaded for a given uid.
+  /// In production, this defaults to `RecipesService().watchRecipes(userId: uid)`.
+  final Stream<List<Recipe>> Function(String uid)? recipesStream;
 
   @override
   State<RecipeSuggestionsScreen> createState() => _RecipeSuggestionsScreenState();
 }
 
 class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
-  final RecipesService _recipesService = RecipesService();
+  RecipesService? _recipesService;
+  RecipesService get _recipesSvc => _recipesService ??= RecipesService();
   final TextEditingController _searchController = TextEditingController();
   
   bool _isSearching = false;
   String _query = '';
 
+  late final Stream<String?> _userIdStream;
+
   @override
   void initState() {
     super.initState();
+    _userIdStream = (widget.userIdStream ??
+            FirebaseAuth.instance.authStateChanges().map((u) => u?.uid))
+        .asBroadcastStream();
   }
 
   void _performSearch(String query) {
@@ -49,6 +69,28 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
+      floatingActionButton: StreamBuilder<String?>(
+        stream: _userIdStream,
+        builder: (context, snap) {
+          final uid = snap.data;
+          if (uid == null || uid.isEmpty) return const SizedBox.shrink();
+          return FloatingActionButton.extended(
+            onPressed: () async {
+              final created = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(builder: (_) => const CreateRecipeScreen()),
+              );
+              if (!context.mounted) return;
+              if (created == true) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Receita personalizada criada.')),
+                );
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: const Text('Criar receita'),
+          );
+        },
+      ),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -122,98 +164,105 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
   }
 
   Widget _buildCatalog() {
-    if (!_recipesService.isSignedIn) {
-      return const SliverFillRemaining(
-        child: Center(child: Text('Inicia sessão para ver receitas.')),
-      );
-    }
-
-    return StreamBuilder<List<Recipe>>(
-      stream: _recipesService.watchRecipes(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return SliverFillRemaining(
-            child: Center(child: Text('Erro: ${snapshot.error}')),
-          );
-        }
-        if (!snapshot.hasData) {
+    return StreamBuilder<String?>(
+      stream: _userIdStream,
+      builder: (context, authSnap) {
+        final uid = authSnap.data;
+        if (uid == null || uid.isEmpty) {
           return const SliverFillRemaining(
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: Text('Inicia sessão para ver receitas.')),
           );
         }
 
-        final all = snapshot.data ?? const <Recipe>[];
-        final q = _query.toLowerCase();
-        final filtered = q.isEmpty
-            ? all
-            : all
-                .where((r) =>
-                    r.title.toLowerCase().contains(q) ||
-                    r.description.toLowerCase().contains(q))
-                .toList(growable: false);
+        return StreamBuilder<List<Recipe>>(
+          stream: (widget.recipesStream ??
+              ((u) => _recipesSvc.watchRecipes(userId: u)))(uid),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return SliverFillRemaining(
+                child: Center(child: Text('Erro: ${snapshot.error}')),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const SliverFillRemaining(
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
 
-        if (filtered.isEmpty) {
-          return SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: _EmptyState(
-                  icon: q.isEmpty ? Icons.menu_book_outlined : Icons.search_off,
-                  title: q.isEmpty ? 'Ainda não há receitas' : 'Sem resultados',
-                  message: q.isEmpty
-                      ? 'Se acabaste de configurar o projeto, faz upload do catálogo '
-                          'e confirma as regras do Firestore.'
-                      : 'Não encontramos receitas para "$_query".',
-                  actionLabel: _isSearching ? 'Limpar pesquisa' : null,
-                  onAction: _isSearching
-                      ? () {
-                          _searchController.clear();
-                          setState(() {
-                            _isSearching = false;
-                            _query = '';
-                          });
-                        }
-                      : null,
+            final all = snapshot.data ?? const <Recipe>[];
+            final q = _query.toLowerCase();
+            final filtered = q.isEmpty
+                ? all
+                : all
+                    .where((r) =>
+                        r.title.toLowerCase().contains(q) ||
+                        r.description.toLowerCase().contains(q))
+                    .toList(growable: false);
+
+            if (filtered.isEmpty) {
+              return SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: _EmptyState(
+                      icon: q.isEmpty ? Icons.menu_book_outlined : Icons.search_off,
+                      title: q.isEmpty ? 'Ainda não há receitas' : 'Sem resultados',
+                      message: q.isEmpty
+                          ? 'Se acabaste de configurar o projeto, faz upload do catálogo '
+                              'e confirma as regras do Firestore.'
+                          : 'Não encontramos receitas para "$_query".',
+                      actionLabel: _isSearching ? 'Limpar pesquisa' : null,
+                      onAction: _isSearching
+                          ? () {
+                              _searchController.clear();
+                              setState(() {
+                                _isSearching = false;
+                                _query = '';
+                              });
+                            }
+                          : null,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          );
-        }
+              );
+            }
 
-        final width = MediaQuery.sizeOf(context).width;
-        final crossAxisCount = width >= 900
-            ? 4
-            : width >= 650
-                ? 3
-                : 2;
+            final width = MediaQuery.sizeOf(context).width;
+            final crossAxisCount = width >= 900
+                ? 4
+                : width >= 650
+                    ? 3
+                    : 2;
 
-        return SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          sliver: SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: crossAxisCount >= 3 ? 0.86 : 0.78,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final recipe = filtered[index];
-                return RecipeCard(
-                  recipe: recipe,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => RecipeDetailsScreen(recipe: recipe),
-                      ),
+            return SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: crossAxisCount >= 3 ? 0.86 : 0.78,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final recipe = filtered[index];
+                    return RecipeCard(
+                      recipe: recipe,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => RecipeDetailsScreen(recipe: recipe),
+                          ),
+                        );
+                      },
                     );
                   },
-                );
-              },
-              childCount: filtered.length,
-            ),
-          ),
+                  childCount: filtered.length,
+                ),
+              ),
+            );
+          },
         );
       },
     );
