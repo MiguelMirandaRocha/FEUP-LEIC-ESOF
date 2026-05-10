@@ -13,7 +13,7 @@ void main() {
       await app.main();
       
       // Wait for app to render and Firebase to initialize.
-      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tester.pumpAndSettle(const Duration(seconds: 2));
 
       // 1. Simulating Login Flow (If AuthScreen is active)
       final emailField = find.byType(TextFormField).at(0);
@@ -38,37 +38,43 @@ void main() {
         await tester.tap(loginButtonFinder.first);
         
         // Wait for Firebase async login and navigation to HomeScreen to complete
-        await tester.pumpAndSettle(const Duration(seconds: 8));
+        await tester.pumpAndSettle(const Duration(seconds: 3));
       }
 
       // 2. We should now be on HomeScreen
-      print('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
-      print('DEBUG: emailVerified = ${FirebaseAuth.instance.currentUser?.emailVerified}');
-      debugDumpApp();
+      debugPrint('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
       expect(find.text('Scanner'), findsWidgets);
 
       // 3. Tab Navigation Flow
       
       // Go to Search (Pesquisar) - Index 1
       await tester.tap(find.byType(Tab).at(1));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
       expect(find.text('Procurar ingrediente (PT ou EN)'), findsWidgets);
 
       // Go to Calendar - Index 2
       await tester.tap(find.byType(Tab).at(2));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       // Go to Receitas - Index 3 (now powered by the Firestore catalog).
       await tester.tap(find.byType(Tab).at(3));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      // New Firestore-backed recipes screen: should show a SearchBar.
+      expect(find.byType(SearchBar), findsOneWidget);
       expect(find.text('Search for recipes...'), findsOneWidget);
 
-      // Let the Firestore stream deliver its first snapshot.
-      await tester.pumpAndSettle(const Duration(seconds: 4));
+      // Typing should update the query live (doesn't assume Firestore has data).
+      final editable = find.descendant(
+        of: find.byType(SearchBar),
+        matching: find.byType(EditableText),
+      );
+      expect(editable, findsOneWidget);
+      await tester.enterText(editable, 'atum');
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       // Go to Pantry - Index 4
       await tester.tap(find.byType(Tab).at(4));
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 1));
       // Pantry tab expected to be rendered.
     });
   });

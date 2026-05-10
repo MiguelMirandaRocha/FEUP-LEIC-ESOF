@@ -43,6 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
 
 # Firebase / Google services (contém chaves de API – use google-services.json.example como modelo)
 /android/app/google-services.json

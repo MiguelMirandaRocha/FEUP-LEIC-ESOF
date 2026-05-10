@@ -20,13 +20,17 @@ class IngredientCard extends StatelessWidget {
     final (chipLabel, chipColor) = _expiryChip(context, daysLeft);
     final barColor = _expiryBarColor(daysLeft);
     final barValue = _expiryBarValue(daysLeft);
+    final radius = BorderRadius.circular(18);
 
     return Card(
       clipBehavior: Clip.antiAlias,
-      elevation: 1,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 2,
+      shadowColor: Colors.black.withOpacity(0.10),
+      surfaceTintColor: scheme.surface,
+      shape: RoundedRectangleBorder(borderRadius: radius),
       child: InkWell(
         onTap: onTap,
+        borderRadius: radius,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -35,6 +39,20 @@ class IngredientCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _buildImage(scheme),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withOpacity(0.00),
+                            Colors.black.withOpacity(0.22),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                   if (chipLabel != null)
                     Positioned(
                       left: 8,
@@ -45,7 +63,7 @@ class IngredientCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -55,6 +73,7 @@ class IngredientCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
+                      height: 1.15,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -186,14 +205,45 @@ class _FreshnessProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final clamped = value.clamp(0.0, 1.0);
+    final scheme = Theme.of(context).colorScheme;
+    final bg = scheme.surfaceContainerHighest.withOpacity(0.65);
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
-      child: SizedBox(
-        height: 6,
-        child: LinearProgressIndicator(
-          value: value,
-          backgroundColor: Colors.black.withOpacity(0.08),
-          valueColor: AlwaysStoppedAnimation<Color>(color),
+      child: Container(
+        height: 10,
+        decoration: BoxDecoration(
+          color: bg,
+          border: Border.all(color: Colors.black.withOpacity(0.06)),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0.0, end: clamped),
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+              builder: (context, t, child) => Align(
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(widthFactor: t, child: child),
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      color.withOpacity(0.85),
+                      color,
+                    ],
+                  ),
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ],
         ),
       ),
     );
