@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/ingredient_type.dart';
 import '../models/recipe.dart';
 import '../services/ingredient_types_service.dart';
+import 'create_recipe_screen.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
   const RecipeDetailsScreen({
@@ -40,6 +41,26 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(r.title),
+        actions: [
+          if (r.isCustom)
+            IconButton(
+              tooltip: 'Editar',
+              icon: const Icon(Icons.edit),
+              onPressed: () async {
+                final updated = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) => CreateRecipeScreen(initialRecipe: r),
+                  ),
+                );
+                if (!context.mounted) return;
+                if (updated == true) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Receita atualizada.')),
+                  );
+                }
+              },
+            ),
+        ],
       ),
       body: FutureBuilder<List<IngredientType>>(
         future: _catalogFuture,
