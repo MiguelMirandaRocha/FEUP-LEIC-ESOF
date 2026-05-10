@@ -52,6 +52,8 @@ class Recipe {
     required this.ingredients,
     required this.steps,
     this.image,
+    this.source,
+    this.ownerId,
     this.createdAt,
     this.updatedAt,
   });
@@ -67,8 +69,16 @@ class Recipe {
   final List<String> steps;
   final String? image; // asset path OR url
 
+  /// 'global' | 'custom' (optional, defaults to null for legacy docs).
+  final String? source;
+
+  /// Present only for user-owned recipes (optional).
+  final String? ownerId;
+
   final DateTime? createdAt;
   final DateTime? updatedAt;
+
+  bool get isCustom => (source ?? '').toLowerCase() == 'custom';
 
   /// Convenience FK list (in the same order as [ingredients]).
   List<String> get ingredientTypeIds =>
@@ -126,6 +136,12 @@ class Recipe {
       steps: steps,
       image: (d['image'] as String?)?.trim().isNotEmpty == true
           ? (d['image'] as String).trim()
+          : null,
+      source: (d['source'] as String?)?.trim().isNotEmpty == true
+          ? (d['source'] as String).trim()
+          : null,
+      ownerId: (d['ownerId'] as String?)?.trim().isNotEmpty == true
+          ? (d['ownerId'] as String).trim()
           : null,
       createdAt: ts(d['createdAt']),
       updatedAt: ts(d['updatedAt']),
