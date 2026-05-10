@@ -18,54 +18,80 @@ class RecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    final cs = Theme.of(context).colorScheme;
+    final titleStyle = Theme.of(context).textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          height: 1.15,
+        );
+
+    return Material(
+      color: cs.surface,
+      elevation: 1,
+      borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      elevation: 2,
       child: InkWell(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: _buildImage()),
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _buildImage(context),
+                  // Subtle gradient for text legibility on top of images.
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black.withValues(alpha: 0.22),
+                          Colors.black.withValues(alpha: 0.52),
+                        ],
+                        stops: const [0.55, 0.78, 1.0],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 10,
+                    top: 10,
+                    child: _MetaPill(
+                      icon: Icons.fitness_center,
+                      label: _difficultyLabel(recipe.difficulty),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     recipe.title,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                    maxLines: 3,
+                    style: titleStyle,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    recipe.difficulty,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.access_time,
-                          size: 14, color: Colors.blue),
-                      const SizedBox(width: 4),
                       Expanded(
-                        child: Text(
-                          recipe.estimatedTime,
-                          style:
-                              TextStyle(fontSize: 12, color: Colors.grey[600]),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: _MetaLine(
+                          icon: Icons.access_time,
+                          text: recipe.estimatedTime.isEmpty
+                              ? '—'
+                              : recipe.estimatedTime,
                         ),
                       ),
-                      Text(
-                        '${recipe.portions} porções',
-                        style:
-                            TextStyle(fontSize: 12, color: Colors.grey[600]),
+                      const SizedBox(width: 10),
+                      _MetaLine(
+                        icon: Icons.restaurant,
+                        text: '${recipe.portions} porções',
                       ),
                     ],
                   ),
@@ -78,27 +104,128 @@ class RecipeCard extends StatelessWidget {
     );
   }
 
-  Widget _buildImage() {
+  Widget _buildImage(BuildContext context) {
     final image = recipe.image;
     if (image == null || image.isEmpty) {
       return Container(
-        color: Colors.grey,
-        child: const Icon(Icons.fastfood, size: 50, color: Colors.white),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: Icon(
+          Icons.fastfood,
+          size: 44,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
       );
     }
     if (image.startsWith('http')) {
       return Image.network(
         image,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) =>
-            const Icon(Icons.fastfood, size: 50),
+        errorBuilder: (context, error, stackTrace) => Container(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          alignment: Alignment.center,
+          child: Icon(
+            Icons.fastfood,
+            size: 44,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
       );
     }
     return Image.asset(
       image,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) =>
-          const Icon(Icons.fastfood, size: 50),
+      errorBuilder: (context, error, stackTrace) => Container(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        alignment: Alignment.center,
+        child: Icon(
+          Icons.fastfood,
+          size: 44,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+String _difficultyLabel(String raw) {
+  final v = raw.trim().toLowerCase();
+  switch (v) {
+    case 'facil':
+    case 'fácil':
+      return 'Fácil';
+    case 'dificil':
+    case 'difícil':
+      return 'Difícil';
+    case 'medio':
+    case 'médio':
+      return 'Médio';
+    default:
+      return raw.trim().isEmpty ? '—' : raw.trim();
+  }
+}
+
+class _MetaLine extends StatelessWidget {
+  const _MetaLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: on),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: on, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: cs.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: cs.onSurfaceVariant),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -47,6 +47,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -73,6 +74,42 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
                           _query = '';
                         });
                       },
+                    ),
+                ],
+              ),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Row(
+                children: [
+                  Text(
+                    'Receitas',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const Spacer(),
+                  if (_isSearching)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Padding(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        child: Text(
+                          'a pesquisar: "$_query"',
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -117,31 +154,48 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
 
         if (filtered.isEmpty) {
           return SliverFillRemaining(
+            hasScrollBody: false,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(
-                  q.isEmpty
-                      ? 'Ainda não há receitas no Firestore.\n'
-                          'Faz upload com lib/db_recipes/upload_recipes.js\n'
-                          'e confirma regras deployadas.'
-                      : 'Sem resultados para a tua pesquisa.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.grey),
+                child: _EmptyState(
+                  icon: q.isEmpty ? Icons.menu_book_outlined : Icons.search_off,
+                  title: q.isEmpty ? 'Ainda não há receitas' : 'Sem resultados',
+                  message: q.isEmpty
+                      ? 'Se acabaste de configurar o projeto, faz upload do catálogo '
+                          'e confirma as regras do Firestore.'
+                      : 'Não encontramos receitas para "$_query".',
+                  actionLabel: _isSearching ? 'Limpar pesquisa' : null,
+                  onAction: _isSearching
+                      ? () {
+                          _searchController.clear();
+                          setState(() {
+                            _isSearching = false;
+                            _query = '';
+                          });
+                        }
+                      : null,
                 ),
               ),
             ),
           );
         }
 
+        final width = MediaQuery.sizeOf(context).width;
+        final crossAxisCount = width >= 900
+            ? 4
+            : width >= 650
+                ? 3
+                : 2;
+
         return SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: crossAxisCount,
               mainAxisSpacing: 16,
               crossAxisSpacing: 16,
-              childAspectRatio: 0.78,
+              childAspectRatio: crossAxisCount >= 3 ? 0.86 : 0.78,
             ),
             delegate: SliverChildBuilderDelegate(
               (context, index) {
@@ -162,6 +216,68 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: cs.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(icon, color: cs.onSurfaceVariant, size: 30),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .bodyMedium
+                ?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 14),
+            FilledButton.tonal(
+              onPressed: onAction,
+              child: Text(actionLabel!),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
