@@ -5,9 +5,18 @@ import '../models/recipe.dart';
 import '../services/ingredient_types_service.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
-  const RecipeDetailsScreen({super.key, required this.recipe});
+  const RecipeDetailsScreen({
+    super.key,
+    required this.recipe,
+    this.ingredientCatalogLoader,
+  });
 
   final Recipe recipe;
+
+  /// Test hook: allows widget tests to bypass [IngredientTypesService] (and
+  /// therefore Firebase initialization) by supplying a custom catalog loader.
+  /// In production, this is `null` and the default service is used.
+  final Future<List<IngredientType>> Function()? ingredientCatalogLoader;
 
   @override
   State<RecipeDetailsScreen> createState() => _RecipeDetailsScreenState();
@@ -19,7 +28,9 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   @override
   void initState() {
     super.initState();
-    _catalogFuture = IngredientTypesService().fetchIngredientTypes();
+    final loader = widget.ingredientCatalogLoader ??
+        () => IngredientTypesService().fetchIngredientTypes();
+    _catalogFuture = loader();
   }
 
   @override

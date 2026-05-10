@@ -58,12 +58,12 @@ void main() {
       await tester.tap(find.byType(Tab).at(2));
       await tester.pumpAndSettle();
 
-      // Go to Receitas - Index 3
+      // Go to Receitas - Index 3 (now powered by the Firestore catalog).
       await tester.tap(find.byType(Tab).at(3));
       await tester.pumpAndSettle();
-      expect(find.text('Featured Recipes'), findsWidgets);
+      expect(find.text('Search for recipes...'), findsOneWidget);
 
-      // Let API load
+      // Let the Firestore stream deliver its first snapshot.
       await tester.pumpAndSettle(const Duration(seconds: 4));
 
       // Go to Pantry - Index 4
