@@ -7,16 +7,19 @@ import '../widgets/expiry_picker_sheet.dart';
 import '../models/ingredient_type.dart';
 import '../utils/ingredient_type_matcher.dart';
 import '../services/ingredient_types_service.dart';
+import '../services/barcode_api_service.dart';
 
 class BarCode extends StatefulWidget {
   const BarCode({
     super.key,
     required this.ingredientTypesService,
+    this.barcodeApiService = const BarcodeApiService(),
     this.onAddToMyFoods,
     this.onEnterManually,
   });
 
   final IngredientTypesService ingredientTypesService;
+  final BarcodeApiService barcodeApiService;
   final VoidCallback? onEnterManually;
 
   /// Só é chamado quando existe [ingredientType] correspondente ao produto OFF.
@@ -116,7 +119,10 @@ class _BarCodeState extends State<BarCode> {
         version: ProductQueryVersion.v3,
       );
 
-      final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(configuration);
+      final ProductResultV3 result = await widget.barcodeApiService.getProduct(
+        barcode,
+        configuration: configuration,
+      );
 
       if (result.status == ProductResultV3.statusSuccess) {
         final p = result.product;
