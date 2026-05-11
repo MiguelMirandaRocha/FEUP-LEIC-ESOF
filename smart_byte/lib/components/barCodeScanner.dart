@@ -387,56 +387,51 @@ class _BarCodeState extends State<BarCode> {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          _product!.expirationDate != null &&
-                                  _product!.expirationDate!.isNotEmpty
-                              ? 'Validade (API): ${_product!.expirationDate}'
-                              : _userPickedExpiry != null
-                                  ? 'Validade: ${_formatExpiry(_userPickedExpiry!)}'
-                                  : 'Validade: (obrigatório)',
+                          _userPickedExpiry != null
+                              ? 'Validade: ${_formatExpiry(_userPickedExpiry!)}'
+                              : 'Validade: (obrigatório)',
                           style: TextStyle(
                             fontSize: 12,
-                            fontStyle: (_product!.expirationDate == null ||
-                                        _product!.expirationDate!.isEmpty) &&
-                                    _userPickedExpiry == null
+                            fontStyle: _userPickedExpiry == null
                                 ? FontStyle.italic
                                 : FontStyle.normal,
-                            color: (_product!.expirationDate == null ||
-                                        _product!.expirationDate!.isEmpty) &&
-                                    _userPickedExpiry == null
-                                ? Colors.red
-                                : null,
+                            color: _userPickedExpiry == null ? Colors.red : null,
                           ),
                         ),
-                        if (_product!.expirationDate == null ||
-                            _product!.expirationDate!.isEmpty) ...[
-                          const SizedBox(height: 6),
-                          OutlinedButton.icon(
-                            onPressed: _pickExpiryDate,
-                            icon: const Icon(Icons.calendar_today, size: 18),
-                            label: Text(
-                              _userPickedExpiry == null
-                                  ? 'Definir validade'
-                                  : 'Alterar validade',
+                        if (_product!.expirationDate != null &&
+                            _product!.expirationDate!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              'Dica da API: ${_product!.expirationDate}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey.shade600,
+                                fontStyle: FontStyle.italic,
+                              ),
                             ),
                           ),
-                        ],
+                        const SizedBox(height: 6),
+                        OutlinedButton.icon(
+                          onPressed: _pickExpiryDate,
+                          icon: const Icon(Icons.calendar_today, size: 18),
+                          label: Text(
+                            _userPickedExpiry == null
+                                ? 'Definir validade'
+                                : 'Alterar validade',
+                          ),
+                        ),
                         const SizedBox(height: 16),
                         ElevatedButton.icon(
                           onPressed: (_adding ||
                                   widget.onAddToMyFoods == null ||
                                   !_canAddToPantry ||
-                                  ((_product!.expirationDate == null ||
-                                              _product!.expirationDate!.isEmpty) &&
-                                          _userPickedExpiry == null))
+                                  _userPickedExpiry == null)
                               ? null
                               : () async {
                                   setState(() => _adding = true);
                                   try {
-                                    final expiry =
-                                        _product!.expirationDate != null &&
-                                                _product!.expirationDate!.isNotEmpty
-                                            ? _product!.expirationDate!
-                                            : _formatExpiry(_userPickedExpiry!);
+                                    final expiry = _formatExpiry(_userPickedExpiry!);
                                     await widget.onAddToMyFoods!(
                                       _matchedIngredient!,
                                       _brandController.text,
