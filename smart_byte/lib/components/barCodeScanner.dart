@@ -7,15 +7,18 @@ import '../widgets/expiry_picker_sheet.dart';
 import '../models/ingredient_type.dart';
 import '../utils/ingredient_type_matcher.dart';
 import '../services/ingredient_types_service.dart';
+import '../services/barcode_api_service.dart';
 
 class BarCode extends StatefulWidget {
   const BarCode({
     super.key,
     required this.ingredientTypesService,
+    this.barcodeApiService = const BarcodeApiService(),
     this.onAddToMyFoods,
   });
 
   final IngredientTypesService ingredientTypesService;
+  final BarcodeApiService barcodeApiService;
 
   /// Só é chamado quando existe [ingredientType] correspondente ao produto OFF.
   final Future<void> Function(
@@ -77,8 +80,21 @@ class _BarCodeState extends State<BarCode> {
       _quantity = 1;
       _amountController.clear();
       _brandController.clear();
+      _userPickedExpiry = null;
     });
     _fetchProductInfo(barcode);
+  }
+
+  void _resetForm() {
+    setState(() {
+      _product = null;
+      _matchedIngredient = null;
+      _userPickedExpiry = null;
+      _quantity = 1;
+      _amountController.clear();
+      _brandController.clear();
+      _errorMessage = null;
+    });
   }
 
   String _formatExpiry(DateTime d) =>
@@ -114,7 +130,10 @@ class _BarCodeState extends State<BarCode> {
         version: ProductQueryVersion.v3,
       );
 
-      final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(configuration);
+      final ProductResultV3 result = await widget.barcodeApiService.getProduct(
+        barcode,
+        configuration: configuration,
+      );
 
       if (result.status == ProductResultV3.statusSuccess) {
         final p = result.product;
@@ -128,10 +147,21 @@ class _BarCodeState extends State<BarCode> {
           _product = p;
           _matchedIngredient = ing;
           _isLoading = false;
+          
+          if (p != null) {
+            _brandController.text = (p.brands ?? '').trim();
+            
+            // Pre-fill expiry suggestion if no API date provided
+            if (p.expirationDate == null || p.expirationDate!.isEmpty) {
+              if (ing != null) {
+                final suggestedDays = suggestExpiryDaysForIngredientType(ing);
+                if (suggestedDays != null) {
+                  _userPickedExpiry = DateTime.now().add(Duration(days: suggestedDays));
+                }
+              }
+            }
+          }
         });
-        if (p != null) {
-          _brandController.text = (p.brands ?? '').trim();
-        }
         _prefillAmountFromProduct();
       } else {
         setState(() {
@@ -274,159 +304,204 @@ class _BarCodeState extends State<BarCode> {
               ),
             if (_product != null) ...[
               if (_matchedIngredient == null) ...[
-                Text(
-                  'Não encontrámos um tipo de ingrediente na lista para este produto.\n'
-                  'Usa o separador Pesquisar para adicionar manualmente.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.orange.shade800, fontSize: 13),
-                ),
-                const SizedBox(height: 8),
-              ] else ...[
                 Card(
+                  color: Colors.orange.shade50,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      children: [
+                        const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 40),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Produto reconhecido, mas...',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Não encontrámos um tipo de ingrediente correspondente para "${_product!.productName ?? 'este produto'}".',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        TextButton(
+                          onPressed: _resetForm,
+                          child: const Text('Tentar outro produto'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ] else ...[
+                // Confirmation Card
+                Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    _matchedIngredient!.namePt,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.bold),
+                                    'Review Product',
+                                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                          fontWeight: FontWeight.bold,
+                                          color: Theme.of(context).primaryColor,
+                                        ),
                                   ),
                                   const SizedBox(height: 4),
+                                  Text(
+                                    _matchedIngredient!.namePt,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                   Text(
                                     _matchedIngredient!.nameEn,
-                                    style: Theme.of(context).textTheme.bodySmall,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'Unidade: ${_matchedIngredient!.units}',
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey.shade600,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close),
-                              onPressed: () => setState(() {
-                                _product = null;
-                                _matchedIngredient = null;
-                                _userPickedExpiry = null;
-                                _quantity = 1;
-                                _amountController.clear();
-                                _brandController.clear();
-                                _errorMessage = null;
-                              }),
+                              onPressed: _resetForm,
+                              icon: const Icon(Icons.close, color: Colors.grey),
+                              tooltip: 'Dismiss',
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            const Text(
-                              'Unidades',
-                              style: TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                            const Spacer(),
-                            IconButton(
-                              onPressed: _quantity > 1
-                                  ? () => setState(() => _quantity--)
-                                  : null,
-                              icon: const Icon(Icons.remove_circle_outline),
-                            ),
-                            Text(
-                              '$_quantity',
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () => setState(() => _quantity++),
-                              icon: const Icon(Icons.add_circle_outline),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _amountController,
-                          keyboardType:
-                              const TextInputType.numberWithOptions(decimal: true),
-                          decoration: InputDecoration(
-                            labelText: 'Quantidade (opcional)',
-                            hintText: 'Ex: 250',
-                            border: const OutlineInputBorder(),
-                            suffixText: _matchedIngredient!.units,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
+                        const Divider(height: 32),
+                        
+                        // Brand
                         TextField(
                           controller: _brandController,
                           decoration: const InputDecoration(
-                            labelText: 'Marca (opcional)',
+                            labelText: 'Brand',
+                            prefixIcon: Icon(Icons.branding_watermark_outlined),
                             border: OutlineInputBorder(),
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _product!.expirationDate != null &&
-                                  _product!.expirationDate!.isNotEmpty
-                              ? 'Validade (API): ${_product!.expirationDate}'
-                              : _userPickedExpiry != null
-                                  ? 'Validade: ${_formatExpiry(_userPickedExpiry!)}'
-                                  : 'Validade: (obrigatório)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontStyle: (_product!.expirationDate == null ||
-                                        _product!.expirationDate!.isEmpty) &&
-                                    _userPickedExpiry == null
-                                ? FontStyle.italic
-                                : FontStyle.normal,
-                            color: (_product!.expirationDate == null ||
-                                        _product!.expirationDate!.isEmpty) &&
-                                    _userPickedExpiry == null
-                                ? Colors.red
-                                : null,
-                          ),
+                        const SizedBox(height: 16),
+
+                        // Package Size & Quantity Row
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Package Size (Amount)
+                            Expanded(
+                              flex: 3,
+                              child: TextField(
+                                controller: _amountController,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                decoration: InputDecoration(
+                                  labelText: 'Package Size',
+                                  hintText: 'Ex: 250',
+                                  suffixText: _matchedIngredient!.units,
+                                  border: const OutlineInputBorder(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            // Number of Units (Quantity)
+                            Expanded(
+                              flex: 2,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  const Text(
+                                    'Units',
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                  ),
+                                  FittedBox(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        IconButton(
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                          onPressed: _quantity > 1 ? () => setState(() => _quantity--) : null,
+                                          icon: const Icon(Icons.remove_circle_outline, size: 20),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                          child: Text(
+                                            '$_quantity',
+                                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(),
+                                          onPressed: () => setState(() => _quantity++),
+                                          icon: const Icon(Icons.add_circle_outline, size: 20),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        if (_product!.expirationDate == null ||
-                            _product!.expirationDate!.isEmpty) ...[
-                          const SizedBox(height: 6),
-                          OutlinedButton.icon(
-                            onPressed: _pickExpiryDate,
-                            icon: const Icon(Icons.calendar_today, size: 18),
-                            label: Text(
-                              _userPickedExpiry == null
-                                  ? 'Definir validade'
-                                  : 'Alterar validade',
+                        const SizedBox(height: 16),
+
+                        // Expiry Date
+                        InkWell(
+                          onTap: _pickExpiryDate,
+                          child: InputDecorator(
+                            decoration: const InputDecoration(
+                              labelText: 'Expiry Date',
+                              prefixIcon: Icon(Icons.calendar_today_outlined),
+                              border: OutlineInputBorder(),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _product!.expirationDate != null && _product!.expirationDate!.isNotEmpty
+                                        ? _product!.expirationDate!
+                                        : _userPickedExpiry != null
+                                            ? _formatExpiry(_userPickedExpiry!)
+                                            : 'Select Date',
+                                    style: TextStyle(
+                                      color: (_product!.expirationDate == null || _product!.expirationDate!.isEmpty) && _userPickedExpiry == null
+                                          ? Colors.red
+                                          : null,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const Icon(Icons.arrow_drop_down),
+                              ],
                             ),
                           ),
-                        ],
-                        const SizedBox(height: 16),
-                        ElevatedButton.icon(
+                        ),
+                        
+                        const SizedBox(height: 24),
+                        
+                        ElevatedButton(
                           onPressed: (_adding ||
                                   widget.onAddToMyFoods == null ||
                                   !_canAddToPantry ||
-                                  ((_product!.expirationDate == null ||
-                                              _product!.expirationDate!.isEmpty) &&
-                                          _userPickedExpiry == null))
+                                  ((_product!.expirationDate == null || _product!.expirationDate!.isEmpty) && _userPickedExpiry == null))
                               ? null
                               : () async {
                                   setState(() => _adding = true);
                                   try {
-                                    final expiry =
-                                        _product!.expirationDate != null &&
-                                                _product!.expirationDate!.isNotEmpty
-                                            ? _product!.expirationDate!
-                                            : _formatExpiry(_userPickedExpiry!);
+                                    final expiry = _product!.expirationDate != null && _product!.expirationDate!.isNotEmpty
+                                        ? _product!.expirationDate!
+                                        : _formatExpiry(_userPickedExpiry!);
+                                    
                                     await widget.onAddToMyFoods!(
                                       _matchedIngredient!,
                                       _brandController.text,
@@ -437,33 +512,37 @@ class _BarCodeState extends State<BarCode> {
                                       _product!.imageFrontUrl,
                                       _product!.toJson(),
                                     );
+                                    
                                     if (mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Alimento adicionado aos teus.'),
-                                        ),
+                                        const SnackBar(content: Text('Product added to pantry!')),
                                       );
+                                      _resetForm();
                                     }
                                   } catch (e) {
                                     if (mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text('Erro ao adicionar: $e')),
+                                        SnackBar(content: Text('Error adding product: $e')),
                                       );
                                     }
                                   } finally {
                                     if (mounted) setState(() => _adding = false);
                                   }
                                 },
-                          icon: _adding
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          child: _adding
                               ? const SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                 )
-                              : const Icon(Icons.add_circle_outline),
-                          label: Text(
-                            _adding ? 'A adicionar...' : 'Adicionar aos meus alimentos',
-                          ),
+                              : const Text(
+                                  'Add to Pantry',
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
                         ),
                       ],
                     ),
