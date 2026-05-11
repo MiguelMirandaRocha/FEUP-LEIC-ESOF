@@ -13,9 +13,11 @@ class BarCode extends StatefulWidget {
     super.key,
     required this.ingredientTypesService,
     this.onAddToMyFoods,
+    this.onEnterManually,
   });
 
   final IngredientTypesService ingredientTypesService;
+  final VoidCallback? onEnterManually;
 
   /// Só é chamado quando existe [ingredientType] correspondente ao produto OFF.
   final Future<void> Function(
@@ -135,7 +137,7 @@ class _BarCodeState extends State<BarCode> {
         _prefillAmountFromProduct();
       } else {
         setState(() {
-          _errorMessage = 'Product not found';
+          _errorMessage = 'Unrecognized Barcode';
           _isLoading = false;
         });
       }
@@ -145,7 +147,7 @@ class _BarCodeState extends State<BarCode> {
       if (eStr.contains('SocketException') || eStr.contains('Failed host lookup')) {
         errorMessage = 'No internet connection.';
       } else if (eStr.contains('TimeoutException')) {
-        errorMessage = 'Connection timed out.';
+        errorMessage = 'Connection Error';
       } else if (eStr.contains('FormatException')) {
         errorMessage = 'Invalid data received.';
       }
@@ -266,12 +268,20 @@ class _BarCodeState extends State<BarCode> {
             ),
             const SizedBox(height: 20),
             if (_isLoading) const Center(child: CircularProgressIndicator()),
-            if (_errorMessage != null)
+            if (_errorMessage != null) ...[
               Text(
                 _errorMessage!,
                 style: const TextStyle(color: Colors.red),
                 textAlign: TextAlign.center,
               ),
+              if (_errorMessage == 'Unrecognized Barcode' && widget.onEnterManually != null) ...[
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: widget.onEnterManually,
+                  child: const Text('Enter item Manually'),
+                ),
+              ],
+            ],
             if (_product != null) ...[
               if (_matchedIngredient == null) ...[
                 Text(
