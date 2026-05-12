@@ -69,4 +69,4 @@ CLAUDE.md
 .vscode/
 
 ../mylogs/
-mylogs/
+**/.gradle/
