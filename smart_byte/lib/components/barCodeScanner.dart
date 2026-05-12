@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:simple_barcode_scanner/simple_barcode_scanner.dart';
 import 'package:openfoodfacts/openfoodfacts.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../utils/expiry_suggestion.dart';
 import '../widgets/expiry_picker_sheet.dart';
@@ -20,7 +21,6 @@ class BarCode extends StatefulWidget {
   final IngredientTypesService ingredientTypesService;
   final BarcodeApiService barcodeApiService;
 
-  /// Só é chamado quando existe [ingredientType] correspondente ao produto OFF.
   final Future<void> Function(
     IngredientType ingredientType,
     String? brand,
@@ -47,10 +47,68 @@ class _BarCodeState extends State<BarCode> {
   int _quantity = 1;
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _brandController = TextEditingController();
-
   final TextEditingController _manualInputController = TextEditingController();
 
+  void _showPermissionDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Permission necessary'),
+        content: const Text(
+          'You need to give permission to the camara to use this feature\n\n'
+          'You can manually grant it in the Settings ',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              openAppSettings();
+            },
+            child: const Text('Open Settings'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _focusManualInput();
+            },
+            child: const Text('Add manually'),
+          ),
+        ],
+      ),
+    );
+  }
+  void _focusManualInput() {
+    FocusScope.of(context).unfocus();
+
+    //havia some coisa que alguém estava a fazer de mudar onde é que se adicionava or something
+    //se não suponho que isto n tem de fazer mais nada já que a parte de adicionar está ali
+  }
+
+  Future<bool> _handleCameraPermission() async {
+  final status = await Permission.camera.status;
+
+  if (status.isGranted) return true;
+
+  if (status.isDenied) {
+    final result = await Permission.camera.request();
+    return result.isGranted;
+  }
+
+  if (status.isPermanentlyDenied) {
+    _showPermissionDialog();
+    return false;
+  }
+
+  return false;
+}
   Future<void> _scanBarcode() async {
+  //final status = await Permission.camera.status;
+  //print('Camera permission status: $status');
+  final hasPermission = await _handleCameraPermission();
+
+  if (!hasPermission) return;
+
+  try {
     String? res = await SimpleBarcodeScanner.scanBarcode(
       context,
       barcodeAppBar: const BarcodeAppBar(
@@ -67,7 +125,12 @@ class _BarCodeState extends State<BarCode> {
     if (res != null && res != '-1') {
       _processBarcode(res);
     }
+  } catch (e) {
+    setState(() {
+      _errorMessage = 'Erro ao abrir a câmara.';
+    });
   }
+}
 
   void _processBarcode(String barcode) {
     setState(() {
@@ -101,20 +164,39 @@ class _BarCodeState extends State<BarCode> {
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   Future<void> _pickExpiryDate() async {
-    final now = DateTime.now();
-    final suggestedDays =
-        suggestExpiryDaysForIngredientType(_matchedIngredient) ?? 7;
-    final DateTime? picked = await showModalBottomSheet<DateTime>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => ExpiryPickerSheet(
-        now: now,
-        suggestedDays: suggestedDays,
-        formatExpiry: _formatExpiry,
-      ),
-    );
-    if (picked != null && mounted) setState(() => _userPickedExpiry = picked);
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  
+  final suggestedDays = suggestExpiryDaysForIngredientType(_matchedIngredient) ?? 7;
+      
+  final DateTime? picked = await showModalBottomSheet<DateTime>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => ExpiryPickerSheet(
+      now: now,
+      suggestedDays: suggestedDays,
+      formatExpiry: _formatExpiry,
+    ),
+  );
+
+
+  if (picked != null) {
+    if (!mounted) return;
+    setState(() {
+      _userPickedExpiry = picked;
+    });
+
+    if (picked.isBefore(today)) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar(); 
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Aviso: A data selecionada já passou!'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    }
   }
+}
 
   Future<void> _fetchProductInfo(String barcode) async {
     try {
@@ -138,14 +220,18 @@ class _BarCodeState extends State<BarCode> {
       if (result.status == ProductResultV3.statusSuccess) {
         final p = result.product;
         IngredientType? ing;
+        DateTime? defaultExpiry;
         if (p != null) {
           final catalog = await widget.ingredientTypesService.loadBundledCatalog();
-          ing = matchIngredientTypeFromProduct(p, catalog);
+          ing = matchIngredientTypeFromProduct(p, catalog);      
+          final suggestedDays = suggestExpiryDaysForIngredientType(ing) ?? 7;
+          defaultExpiry = DateTime.now().add(Duration(days: suggestedDays));
         }
         if (!mounted) return;
         setState(() {
           _product = p;
           _matchedIngredient = ing;
+          _userPickedExpiry = defaultExpiry;
           _isLoading = false;
           
           if (p != null) {
@@ -165,23 +251,13 @@ class _BarCodeState extends State<BarCode> {
         _prefillAmountFromProduct();
       } else {
         setState(() {
-          _errorMessage = 'Product not found';
+          _errorMessage = 'Produto não encontrado.';
           _isLoading = false;
         });
       }
     } catch (e) {
-      String errorMessage = 'An unexpected error occurred.';
-      final eStr = e.toString();
-      if (eStr.contains('SocketException') || eStr.contains('Failed host lookup')) {
-        errorMessage = 'No internet connection.';
-      } else if (eStr.contains('TimeoutException')) {
-        errorMessage = 'Connection timed out.';
-      } else if (eStr.contains('FormatException')) {
-        errorMessage = 'Invalid data received.';
-      }
-
       setState(() {
-        _errorMessage = errorMessage;
+        _errorMessage = 'Ocorreu um erro inesperado.';
         _isLoading = false;
       });
     }
@@ -195,7 +271,7 @@ class _BarCodeState extends State<BarCode> {
     super.dispose();
   }
 
-  bool get _canAddToPantry => _matchedIngredient != null;
+  bool get _canAddToPantry => _matchedIngredient != null && _userPickedExpiry != null;
 
   double? _parseAmount() {
     final raw = _amountController.text.trim();
@@ -245,6 +321,10 @@ class _BarCodeState extends State<BarCode> {
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final bool isDateInPast = _userPickedExpiry != null && _userPickedExpiry!.isBefore(today);
+    
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -363,7 +443,7 @@ class _BarCodeState extends State<BarCode> {
                                     ),
                                   ),
                                   Text(
-                                    _matchedIngredient!.nameEn,
+                                    'Unidade: ${_matchedIngredient!.units}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: Colors.grey.shade600,
@@ -385,7 +465,7 @@ class _BarCodeState extends State<BarCode> {
                         TextField(
                           controller: _brandController,
                           decoration: const InputDecoration(
-                            labelText: 'Brand',
+                            labelText: 'Marca',
                             prefixIcon: Icon(Icons.branding_watermark_outlined),
                             border: OutlineInputBorder(),
                           ),
@@ -403,7 +483,7 @@ class _BarCodeState extends State<BarCode> {
                                 controller: _amountController,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 decoration: InputDecoration(
-                                  labelText: 'Package Size',
+                                  labelText: 'Quantidade',
                                   hintText: 'Ex: 250',
                                   suffixText: _matchedIngredient!.units,
                                   border: const OutlineInputBorder(),
@@ -418,7 +498,7 @@ class _BarCodeState extends State<BarCode> {
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   const Text(
-                                    'Units',
+                                    'Unidades',
                                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                                   ),
                                   FittedBox(
@@ -459,7 +539,7 @@ class _BarCodeState extends State<BarCode> {
                           onTap: _pickExpiryDate,
                           child: InputDecorator(
                             decoration: const InputDecoration(
-                              labelText: 'Expiry Date',
+                              labelText: 'Validade',
                               prefixIcon: Icon(Icons.calendar_today_outlined),
                               border: OutlineInputBorder(),
                             ),
@@ -472,7 +552,7 @@ class _BarCodeState extends State<BarCode> {
                                         ? _product!.expirationDate!
                                         : _userPickedExpiry != null
                                             ? _formatExpiry(_userPickedExpiry!)
-                                            : 'Select Date',
+                                            : 'Definir validade',
                                     style: TextStyle(
                                       color: (_product!.expirationDate == null || _product!.expirationDate!.isEmpty) && _userPickedExpiry == null
                                           ? Colors.red
@@ -515,7 +595,7 @@ class _BarCodeState extends State<BarCode> {
                                     
                                     if (mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Product added to pantry!')),
+                                        SnackBar(content: Text(_quantity > 1 ? 'Itens adicionados!' : 'Item adicionado!')),
                                       );
                                       _resetForm();
                                     }
