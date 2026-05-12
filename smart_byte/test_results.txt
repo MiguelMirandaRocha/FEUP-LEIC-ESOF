@@ -1,0 +1,146 @@
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 93.0.0 (100.0.0 available)
+  _flutterfire_internals 1.3.68 (1.3.70 available)
+  analyzer 10.0.1 (13.0.0 available)
+  build 4.0.5 (4.0.6 available)
+  build_runner 2.13.1 (2.15.0 available)
+  built_value 8.12.5 (8.12.6 available)
+  cloud_firestore 6.2.0 (6.4.0 available)
+  cloud_firestore_platform_interface 7.1.0 (8.0.0 available)
+  cloud_firestore_web 5.2.0 (5.4.0 available)
+  csv 6.0.0 (8.0.0 available)
+  dart_style 3.1.7 (3.1.9 available)
+  firebase_auth 6.3.0 (6.5.0 available)
+  firebase_auth_platform_interface 8.1.8 (9.0.0 available)
+  firebase_auth_web 6.1.4 (6.2.0 available)
+  firebase_core 4.6.0 (4.8.0 available)
+  firebase_core_platform_interface 6.0.3 (7.0.0 available)
+  firebase_core_web 3.5.1 (3.6.1 available)
+  flutter_dotenv 6.0.0 (6.0.1 available)
+  flutter_local_notifications 17.2.4 (21.0.0 available)
+  flutter_local_notifications_linux 4.0.1 (8.0.0 available)
+  flutter_local_notifications_platform_interface 7.2.0 (11.0.0 available)
+  matcher 0.12.18 (0.12.20 available)
+  meta 1.17.0 (1.18.2 available)
+  mockito 5.6.4 (5.6.5 available)
+! simple_barcode_scanner 0.4.0 from path packages/simple_barcode_scanner (overridden)
+  source_gen 4.2.2 (4.2.3 available)
+  test_api 0.7.9 (0.7.12 available)
+  timezone 0.9.4 (0.11.0 available)
+  url_launcher_android 6.3.28 (6.3.29 available)
+  url_launcher_web 2.4.2 (2.4.3 available)
+  vector_math 2.2.0 (2.3.0 available)
+  vm_service 15.0.2 (15.2.0 available)
+  xml 6.6.1 (7.0.1 available)
+Got dependencies!
+32 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/expiry_logic_test.dart
+00:00 +0: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/expiry_logic_test.dart: Lógica Independente de Validade Deve sugerir 7 dias para laticínios (leite)
+00:00 +1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/expiry_logic_test.dart: Lógica Independente de Validade Deve sugerir 3 dias para carne
+00:00 +2: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/expiry_logic_test.dart: Lógica Independente de Validade Cálculo de data deve somar os dias corretamente
+00:00 +3: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/expiry_logic_test.dart: Lógica Independente de Validade Deve retornar 7 dias por defeito se a categoria for nula ou desconhecida
+00:01 +4: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests displays pantry items
+00:01 +5: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests displays pantry items
+00:02 +6: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests displays pantry items
+00:03 +7: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests displays pantry items
+00:04 +8: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests filters items by search query
+00:05 +9: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests filters items by search query
+00:05 +10: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests filters items by search query
+00:05 +11: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests filters items by search query
+00:05 +11 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/pantry_screen_test.dart: PantryScreen Widget Tests filters items by search query
+00:05 +12 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests Initial state displays Open Scanner button and manual input
+00:05 +12 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/ingredient_test.dart: Ingredient Unit Tests daysLeft calculates correct integer days [E]
+  Expected: <10>
+    Actual: <11>
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test/ingredient_test.dart 55:7                      main.<fn>.<fn>
+  
+00:05 +13 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests Initial state displays Open Scanner button and manual input
+00:05 +14 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests Initial state displays Open Scanner button and manual input
+00:06 +15 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests Initial state displays Open Scanner button and manual input
+00:06 +16 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests Initial state displays Open Scanner button and manual input
+00:07 +17 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/expiry_picker_widget_test.dart: Deve retornar a data correta ao clicar em 1 Semana
+00:07 +18 -1: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests API Success with Match shows product details in Confirmation Card
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Milk": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/isaac/Documentos/LEIC/2%C2%BAAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart:73:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/isaac/Documentos/LEIC/2%C2%BAAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart line 73
+The test description was:
+  API Success with Match shows product details in Confirmation Card
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:08 +18 -2: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests API Success with Match shows product details in Confirmation Card [E]
+  Test failed. See exception logs above.
+  The test description was: API Success with Match shows product details in Confirmation Card
+  
+00:08 +18 -2: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests API Success with no Ingredient Match shows error card
+00:08 +19 -2: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests API Failure shows Product not found message
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Product not found": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/isaac/Documentos/LEIC/2%C2%BAAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart:120:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/isaac/Documentos/LEIC/2%C2%BAAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart line 120
+The test description was:
+  API Failure shows Product not found message
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +19 -3: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests API Failure shows Product not found message [E]
+  Test failed. See exception logs above.
+  The test description was: API Failure shows Product not found message
+  
+00:09 +19 -3: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests Network Error shows Error Message
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "Connection timed out.": []>
+   Which: means none were found but one was expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///home/isaac/Documentos/LEIC/2%C2%BAAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart:133:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1682:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///home/isaac/Documentos/LEIC/2%C2%BAAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart line 133
+The test description was:
+  Network Error shows Error Message
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:09 +19 -4: /home/isaac/Documentos/LEIC/2ºAno/2Semestre/ESOF/T3/smart_byte/test/barcode_scanner_test.dart: BarCode Scanner Tests Network Error shows Error Message [E]
+  Test failed. See exception logs above.
+  The test description was: Network Error shows Error Message
+  
+00:09 +19 -4: Some tests failed.

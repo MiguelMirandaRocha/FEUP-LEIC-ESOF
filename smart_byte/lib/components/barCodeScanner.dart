@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:simple_barcode_scanner/simple_barcode_scanner.dart';
 import 'package:openfoodfacts/openfoodfacts.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'dart:async';
 
 import '../utils/expiry_suggestion.dart';
 import '../widgets/expiry_picker_sheet.dart';
@@ -251,13 +252,17 @@ class _BarCodeState extends State<BarCode> {
         _prefillAmountFromProduct();
       } else {
         setState(() {
-          _errorMessage = 'Produto não encontrado.';
+          _errorMessage = 'Product not found';
           _isLoading = false;
         });
       }
     } catch (e) {
       setState(() {
-        _errorMessage = 'Ocorreu um erro inesperado.';
+        if (e is TimeoutException) {
+          _errorMessage = 'Connection timed out.';
+        } else {
+          _errorMessage = 'Ocorreu um erro inesperado.';
+        }
         _isLoading = false;
       });
     }
@@ -442,6 +447,14 @@ class _BarCodeState extends State<BarCode> {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
+                                  if (_matchedIngredient!.nameEn.isNotEmpty && _matchedIngredient!.nameEn != _matchedIngredient!.namePt)
+                                    Text(
+                                      _matchedIngredient!.nameEn,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
                                   Text(
                                     'Unidade: ${_matchedIngredient!.units}',
                                     style: TextStyle(
@@ -465,7 +478,7 @@ class _BarCodeState extends State<BarCode> {
                         TextField(
                           controller: _brandController,
                           decoration: const InputDecoration(
-                            labelText: 'Marca',
+                            labelText: 'Brand',
                             prefixIcon: Icon(Icons.branding_watermark_outlined),
                             border: OutlineInputBorder(),
                           ),
@@ -483,7 +496,7 @@ class _BarCodeState extends State<BarCode> {
                                 controller: _amountController,
                                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 decoration: InputDecoration(
-                                  labelText: 'Quantidade',
+                                  labelText: 'Package Size',
                                   hintText: 'Ex: 250',
                                   suffixText: _matchedIngredient!.units,
                                   border: const OutlineInputBorder(),
@@ -498,7 +511,7 @@ class _BarCodeState extends State<BarCode> {
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   const Text(
-                                    'Unidades',
+                                    'Units',
                                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                                   ),
                                   FittedBox(
