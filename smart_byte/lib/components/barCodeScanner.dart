@@ -83,34 +83,39 @@ class _BarCodeState extends State<BarCode> {
       '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 
   Future<void> _pickExpiryDate() async {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final suggestedDays = suggestExpiryDaysForIngredientType(_matchedIngredient) ?? 7;
-        
-    final DateTime? picked = await showModalBottomSheet<DateTime>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => ExpiryPickerSheet(
-        now: now,
-        suggestedDays: suggestedDays,
-        formatExpiry: _formatExpiry,
-      ),
-    );
-    if (picked != null && mounted) {
-      setState(() {
-        _userPickedExpiry = picked;
-      });
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  
+  final suggestedDays = suggestExpiryDaysForIngredientType(_matchedIngredient) ?? 7;
+      
+  final DateTime? picked = await showModalBottomSheet<DateTime>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => ExpiryPickerSheet(
+      now: now,
+      suggestedDays: suggestedDays,
+      formatExpiry: _formatExpiry,
+    ),
+  );
 
-      if (picked.isBefore(today)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Aviso: A data selecionada já passou!'),
-            backgroundColor: Colors.orange,
-          ),
-        );
-      }
+
+  if (picked != null) {
+    if (!mounted) return;
+    setState(() {
+      _userPickedExpiry = picked;
+    });
+
+    if (picked.isBefore(today)) {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar(); 
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Aviso: A data selecionada já passou!'),
+          backgroundColor: Colors.orange,
+        ),
+      );
     }
   }
+}
 
   Future<void> _fetchProductInfo(String barcode) async {
     try {
