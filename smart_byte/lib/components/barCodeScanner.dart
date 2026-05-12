@@ -8,15 +8,20 @@ import '../widgets/expiry_picker_sheet.dart';
 import '../models/ingredient_type.dart';
 import '../utils/ingredient_type_matcher.dart';
 import '../services/ingredient_types_service.dart';
+import '../services/barcode_api_service.dart';
 
 class BarCode extends StatefulWidget {
   const BarCode({
     super.key,
     required this.ingredientTypesService,
+    this.barcodeApiService = const BarcodeApiService(),
     this.onAddToMyFoods,
+    this.onEnterManually,
   });
 
   final IngredientTypesService ingredientTypesService;
+  final BarcodeApiService barcodeApiService;
+  final VoidCallback? onEnterManually;
 
   final Future<void> Function(
     IngredientType ingredientType,
@@ -196,7 +201,10 @@ class _BarCodeState extends State<BarCode> {
         version: ProductQueryVersion.v3,
       );
 
-      final ProductResultV3 result = await OpenFoodAPIClient.getProductV3(configuration);
+      final ProductResultV3 result = await widget.barcodeApiService.getProduct(
+        barcode,
+        configuration: configuration,
+      );
 
       if (result.status == ProductResultV3.statusSuccess) {
         final p = result.product;
@@ -221,13 +229,23 @@ class _BarCodeState extends State<BarCode> {
         _prefillAmountFromProduct();
       } else {
         setState(() {
-          _errorMessage = 'Produto não encontrado.';
+          _errorMessage = 'Unrecognized Barcode';
           _isLoading = false;
         });
       }
     } catch (e) {
+      String errorMessage = 'An unexpected error occurred.';
+      final eStr = e.toString();
+      if (eStr.contains('SocketException') || eStr.contains('Failed host lookup')) {
+        errorMessage = 'No internet connection.';
+      } else if (eStr.contains('TimeoutException')) {
+        errorMessage = 'Connection Error';
+      } else if (eStr.contains('FormatException')) {
+        errorMessage = 'Invalid data received.';
+      }
+
       setState(() {
-        _errorMessage = 'Ocorreu um erro inesperado.';
+        _errorMessage = errorMessage;
         _isLoading = false;
       });
     }
@@ -346,12 +364,20 @@ class _BarCodeState extends State<BarCode> {
             ),
             const SizedBox(height: 20),
             if (_isLoading) const Center(child: CircularProgressIndicator()),
-            if (_errorMessage != null)
+            if (_errorMessage != null) ...[
               Text(
                 _errorMessage!,
                 style: const TextStyle(color: Colors.red),
                 textAlign: TextAlign.center,
               ),
+              if (_errorMessage == 'Unrecognized Barcode' && widget.onEnterManually != null) ...[
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: widget.onEnterManually,
+                  child: const Text('Enter item Manually'),
+                ),
+              ],
+            ],
             if (_product != null) ...[
               if (_matchedIngredient == null) ...[
                 Text(
@@ -380,6 +406,10 @@ class _BarCodeState extends State<BarCode> {
                                         .textTheme
                                         .titleMedium
                                         ?.copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                  Text(
+                                    _matchedIngredient!.nameEn,
+                                    style: Theme.of(context).textTheme.bodySmall,
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -447,39 +477,57 @@ class _BarCodeState extends State<BarCode> {
                               ? 'Validade: ${_formatExpiry(_userPickedExpiry!)}'
                               : 'Validade: (obrigatório)',
                           style: TextStyle(
-                            fontSize: 13,
-                            color: isDateInPast ? Colors.red : Colors.blueGrey,
-                            fontWeight: isDateInPast ? FontWeight.bold : FontWeight.normal,
+                            fontSize: 12,
+                            fontStyle: _userPickedExpiry == null
+                                ? FontStyle.italic
+                                : FontStyle.normal,
+                            color: _userPickedExpiry == null ? Colors.red : null,
                           ),
                         ),
+                        if (_product!.expirationDate != null &&
+                            _product!.expirationDate!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              'Dica da API: ${_product!.expirationDate}',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey.shade600,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ),
                         const SizedBox(height: 6),
                         OutlinedButton.icon(
                           onPressed: _pickExpiryDate,
                           icon: const Icon(Icons.calendar_today, size: 18),
-                          label: Text(_userPickedExpiry == null ? 'Definir validade' : 'Alterar validade'),
+                          label: Text(
+                            _userPickedExpiry == null
+                                ? 'Definir validade'
+                                : 'Alterar validade',
+                          ),
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton.icon(
-                          onPressed: (_adding || widget.onAddToMyFoods == null || !_canAddToPantry)
+                          onPressed: (_adding ||
+                                  widget.onAddToMyFoods == null ||
+                                  !_canAddToPantry ||
+                                  _userPickedExpiry == null)
                               ? null
                               : () async {
                                   setState(() => _adding = true);
                                   try {
-                                    final expiryStr = _formatExpiry(_userPickedExpiry!);
-                                    
-                                    for (int i = 0; i < _quantity; i++) {
-                                      await widget.onAddToMyFoods!(
-                                        _matchedIngredient!,
-                                        _brandController.text,
-                                        expiryStr,
-                                        1,
-                                        _parseAmount(),
-                                        _scanResult,
-                                        _product!.imageFrontUrl,
-                                        _product!.toJson(),
-                                      );
-                                    }
-
+                                    final expiry = _formatExpiry(_userPickedExpiry!);
+                                    await widget.onAddToMyFoods!(
+                                      _matchedIngredient!,
+                                      _brandController.text,
+                                      expiry,
+                                      _quantity,
+                                      _parseAmount(),
+                                      _scanResult,
+                                      _product!.imageFrontUrl,
+                                      _product!.toJson(),
+                                    );
                                     if (mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(content: Text(_quantity > 1 ? 'Itens adicionados!' : 'Item adicionado!')),
