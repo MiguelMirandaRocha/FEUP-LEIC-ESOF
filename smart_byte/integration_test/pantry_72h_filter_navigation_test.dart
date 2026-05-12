@@ -59,7 +59,15 @@ void main() {
         // ── Verify default state: "All" chip is selected ──────────────────────
         // The _ExpiryFilterRow renders one ChoiceChip per filter value.
         // ChoiceChip.selected == true means the chip has a filled background.
-        final allChip = find.widgetWithText(ChoiceChip, 'All');
+        // NOTE: _CategoryFilterRow also has an "All" ChoiceChip, so we must
+        // scope the finder to the expiryFilterRow key to avoid ambiguity.
+        final expiryRow = find.byKey(const ValueKey('expiryFilterRow'));
+        expect(expiryRow, findsOneWidget);
+
+        final allChip = find.descendant(
+          of: expiryRow,
+          matching: find.widgetWithText(ChoiceChip, 'All'),
+        );
         expect(allChip, findsOneWidget,
             reason: '"All" chip should be present in the Expiry filter row');
 
@@ -85,7 +93,13 @@ void main() {
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
         // ── Verify 72h chip is now selected ───────────────────────────────────
-        final chip72h = find.widgetWithText(ChoiceChip, '72h');
+        final expiryRow2 = find.byKey(const ValueKey('expiryFilterRow'));
+        expect(expiryRow2, findsOneWidget);
+
+        final chip72h = find.descendant(
+          of: expiryRow2,
+          matching: find.widgetWithText(ChoiceChip, '72h'),
+        );
         expect(chip72h, findsOneWidget,
             reason: '"72h" chip should be present in the Expiry filter row');
 

@@ -520,6 +520,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                     ),
                     const SizedBox(height: 10),
                     _ExpiryFilterRow(
+                      key: const ValueKey('expiryFilterRow'),
                       value: _expiryFilter,
                       onSelected: (v) => setState(() => _expiryFilter = v),
                     ),
@@ -631,6 +632,7 @@ class _CategoryFilterRow extends StatelessWidget {
 
 class _ExpiryFilterRow extends StatelessWidget {
   const _ExpiryFilterRow({
+    super.key,
     required this.value,
     required this.onSelected,
   });

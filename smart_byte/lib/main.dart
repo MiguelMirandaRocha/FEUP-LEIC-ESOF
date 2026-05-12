@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'components/add_product_by_search.dart';
 import 'components/auth-page.dart';
 import 'components/barCodeScanner.dart';
@@ -168,19 +169,37 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       UserCustomIngredientTypesService();
   late TabController _tabController;
 
+  // Index of the Pantry tab inside the TabBar.
+  static const int _pantryTabIndex = 4;
+
   @override
   void initState() {
-   super.initState();
-    _tabController = TabController(length: 5, vsync: this);
-    
+    super.initState();
+    // Jump straight to the Pantry tab when opened from a notification tap.
+    final startIndex = widget.initialPantryFilter != PantryExpiryFilter.all
+        ? _pantryTabIndex
+        : 0;
+    _tabController = TabController(length: 5, vsync: this, initialIndex: startIndex);
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _setupNotifications();
     });
   }
 
   Future<void> _setupNotifications() async {
-    // 1. Ask for permission
-    bool hasPermission = await LocalNotificationService().askForPermissionAndShow() ?? false;
+    // 1. Ask for permission — guard against concurrent requests (can happen when
+    //    pushAndRemoveUntil creates a second HomeScreen during integration tests).
+    bool hasPermission = false;
+    try {
+      hasPermission = await LocalNotificationService().askForPermissionAndShow() ?? false;
+    } on PlatformException catch (e) {
+      if (e.code == 'permissionRequestInProgress') {
+        // Another HomeScreen already has a request in flight; treat as no-op.
+        hasPermission = false;
+      } else {
+        rethrow;
+      }
+    }
     
     // 2. Initialize our Service Wrapper
     await BackgroundService().init();
