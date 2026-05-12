@@ -15,6 +15,19 @@ const _recipe = Recipe(
   steps: [],
 );
 
+const _customRecipe = Recipe(
+  id: 'minha-omelete',
+  title: 'A minha omelete',
+  description: 'Versão personalizada.',
+  difficulty: 'medio',
+  estimatedTime: '12 min',
+  portions: 2,
+  ingredients: [],
+  steps: [],
+  source: 'custom',
+  ownerId: 'u1',
+);
+
 Widget _harness(Widget child) {
   return MaterialApp(
     home: Scaffold(
@@ -37,7 +50,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Omelete de queijo'), findsOneWidget);
-      expect(find.text('facil'), findsOneWidget);
+      expect(find.text('Fácil'), findsOneWidget);
       expect(find.text('10 min'), findsOneWidget);
       expect(find.text('1 porções'), findsOneWidget);
     });
@@ -47,6 +60,12 @@ void main() {
       await tester.pumpWidget(_harness(const RecipeCard(recipe: _recipe)));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.fastfood), findsOneWidget);
+    });
+
+    testWidgets('shows a Personalizada pill when recipe is custom', (tester) async {
+      await tester.pumpWidget(_harness(const RecipeCard(recipe: _customRecipe)));
+      await tester.pumpAndSettle();
+      expect(find.text('Personalizada'), findsOneWidget);
     });
 
     testWidgets('invokes onTap when the card is tapped', (tester) async {

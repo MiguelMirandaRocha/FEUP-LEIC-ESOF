@@ -62,6 +62,15 @@ class RecipeCard extends StatelessWidget {
                       label: _difficultyLabel(recipe.difficulty),
                     ),
                   ),
+                  if (recipe.isCustom)
+                    const Positioned(
+                      left: 10,
+                      bottom: 10,
+                      child: _MetaPill(
+                        icon: Icons.person,
+                        label: 'Personalizada',
+                      ),
+                    ),
                 ],
               ),
             ),
