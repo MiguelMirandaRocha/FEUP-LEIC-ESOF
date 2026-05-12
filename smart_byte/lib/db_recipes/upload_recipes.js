@@ -50,9 +50,12 @@ async function uploadRecipes() {
     }
     const id = String(r.id).trim();
 
-    const ingredientTypeIds = Array.isArray(r.ingredientTypeIds)
-      ? r.ingredientTypeIds.map(x => String(x)).filter(Boolean)
-      : [];
+    const ingredients = Array.isArray(r.ingredients) ? r.ingredients : [];
+    const ingredientTypeIds = ingredients.length
+      ? ingredients
+          .map(x => (x && x.ingredientTypeId != null ? String(x.ingredientTypeId).trim() : ''))
+          .filter(Boolean)
+      : (Array.isArray(r.ingredientTypeIds) ? r.ingredientTypeIds.map(x => String(x)).filter(Boolean) : []);
 
     const steps = Array.isArray(r.steps)
       ? r.steps.map(x => String(x).trim()).filter(Boolean)
@@ -65,7 +68,8 @@ async function uploadRecipes() {
         difficulty: (r.difficulty || 'medio').trim(),
         estimatedTime: (r.estimatedTime || '').trim(),
         portions: Number.isFinite(Number(r.portions)) ? Number(r.portions) : 0,
-        ingredientTypeIds,
+        ingredients,
+        ingredientTypeIds, // backward-compat / easier queries
         steps,
         image: r.image ? String(r.image).trim() : null,
         createdAt: nowTimestamp(),

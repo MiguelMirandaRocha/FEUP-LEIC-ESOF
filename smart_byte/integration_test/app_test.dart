@@ -56,7 +56,7 @@ void main() {
       await tester.tap(find.byType(Tab).at(2));
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
-      // Go to Receitas - Index 3
+      // Go to Receitas - Index 3 (now powered by the Firestore catalog).
       await tester.tap(find.byType(Tab).at(3));
       await tester.pumpAndSettle(const Duration(seconds: 1));
       // New Firestore-backed recipes screen: should show a SearchBar.
