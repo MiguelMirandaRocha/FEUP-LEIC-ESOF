@@ -7,14 +7,14 @@ import 'package:smart_byte/main.dart' as app;
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('Barcode Scanner End-to-End Tests (Fuzzy Branch)', () {
+  group('Barcode Scanner End-to-End Tests', () {
     testWidgets('Real API failure triggers UI fallback to manual entry tab', (tester) async {
       await app.main();
-      
+
       await tester.pumpAndSettle(const Duration(seconds: 3));
 
       final emailFields = find.byType(TextFormField);
-      
+
       if (emailFields.evaluate().isNotEmpty) {
         final emailField = emailFields.at(0);
         final passField = emailFields.at(1);
@@ -29,7 +29,7 @@ void main() {
         await tester.enterText(emailField, testEmail);
         await tester.enterText(passField, testPassword);
         
-        await tester.tap(loginButtonFinder.at(0));
+        await tester.tap(loginButtonFinder.first);
         await tester.pumpAndSettle(const Duration(seconds: 4));
       }
 
@@ -41,7 +41,7 @@ void main() {
       await tester.enterText(textFieldFinder, '0000000000000');
       await tester.tap(find.text('Search'));
       await tester.pump();
-      
+
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       expect(find.text('Unrecognized Barcode'), findsOneWidget);
