@@ -17,7 +17,6 @@ class BarCode extends StatefulWidget {
 
   final IngredientTypesService ingredientTypesService;
 
-  /// Só é chamado quando existe [ingredientType] correspondente ao produto OFF.
   final Future<void> Function(
     IngredientType ingredientType,
     String? brand,
@@ -44,7 +43,6 @@ class _BarCodeState extends State<BarCode> {
   int _quantity = 1;
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _brandController = TextEditingController();
-
   final TextEditingController _manualInputController = TextEditingController();
 
   Future<void> _scanBarcode() async {
@@ -86,8 +84,9 @@ class _BarCodeState extends State<BarCode> {
 
   Future<void> _pickExpiryDate() async {
     final now = DateTime.now();
-    final suggestedDays =
-        suggestExpiryDaysForIngredientType(_matchedIngredient) ?? 7;
+    final today = DateTime(now.year, now.month, now.day);
+    final suggestedDays = suggestExpiryDaysForIngredientType(_matchedIngredient) ?? 7;
+        
     final DateTime? picked = await showModalBottomSheet<DateTime>(
       context: context,
       isScrollControlled: true,
@@ -97,7 +96,20 @@ class _BarCodeState extends State<BarCode> {
         formatExpiry: _formatExpiry,
       ),
     );
-    if (picked != null && mounted) setState(() => _userPickedExpiry = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _userPickedExpiry = picked;
+      });
+
+      if (picked.isBefore(today)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Aviso: A data selecionada já passou!'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _fetchProductInfo(String barcode) async {
@@ -119,14 +131,18 @@ class _BarCodeState extends State<BarCode> {
       if (result.status == ProductResultV3.statusSuccess) {
         final p = result.product;
         IngredientType? ing;
+        DateTime? defaultExpiry;
         if (p != null) {
           final catalog = await widget.ingredientTypesService.loadBundledCatalog();
-          ing = matchIngredientTypeFromProduct(p, catalog);
+          ing = matchIngredientTypeFromProduct(p, catalog);      
+          final suggestedDays = suggestExpiryDaysForIngredientType(ing) ?? 7;
+          defaultExpiry = DateTime.now().add(Duration(days: suggestedDays));
         }
         if (!mounted) return;
         setState(() {
           _product = p;
           _matchedIngredient = ing;
+          _userPickedExpiry = defaultExpiry;
           _isLoading = false;
         });
         if (p != null) {
@@ -135,23 +151,13 @@ class _BarCodeState extends State<BarCode> {
         _prefillAmountFromProduct();
       } else {
         setState(() {
-          _errorMessage = 'Product not found';
+          _errorMessage = 'Produto não encontrado.';
           _isLoading = false;
         });
       }
     } catch (e) {
-      String errorMessage = 'An unexpected error occurred.';
-      final eStr = e.toString();
-      if (eStr.contains('SocketException') || eStr.contains('Failed host lookup')) {
-        errorMessage = 'No internet connection.';
-      } else if (eStr.contains('TimeoutException')) {
-        errorMessage = 'Connection timed out.';
-      } else if (eStr.contains('FormatException')) {
-        errorMessage = 'Invalid data received.';
-      }
-
       setState(() {
-        _errorMessage = errorMessage;
+        _errorMessage = 'Ocorreu um erro inesperado.';
         _isLoading = false;
       });
     }
@@ -165,7 +171,7 @@ class _BarCodeState extends State<BarCode> {
     super.dispose();
   }
 
-  bool get _canAddToPantry => _matchedIngredient != null;
+  bool get _canAddToPantry => _matchedIngredient != null && _userPickedExpiry != null;
 
   double? _parseAmount() {
     final raw = _amountController.text.trim();
@@ -215,6 +221,10 @@ class _BarCodeState extends State<BarCode> {
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final bool isDateInPast = _userPickedExpiry != null && _userPickedExpiry!.isBefore(today);
+    
     return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -303,11 +313,6 @@ class _BarCodeState extends State<BarCode> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    _matchedIngredient!.nameEn,
-                                    style: Theme.of(context).textTheme.bodySmall,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
                                     'Unidade: ${_matchedIngredient!.units}',
                                     style: Theme.of(context).textTheme.bodySmall,
                                   ),
@@ -323,7 +328,6 @@ class _BarCodeState extends State<BarCode> {
                                 _quantity = 1;
                                 _amountController.clear();
                                 _brandController.clear();
-                                _errorMessage = null;
                               }),
                             ),
                           ],
@@ -367,82 +371,56 @@ class _BarCodeState extends State<BarCode> {
                             suffixText: _matchedIngredient!.units,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        TextField(
-                          controller: _brandController,
-                          decoration: const InputDecoration(
-                            labelText: 'Marca (opcional)',
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
                         const SizedBox(height: 10),
                         Text(
-                          _product!.expirationDate != null &&
-                                  _product!.expirationDate!.isNotEmpty
-                              ? 'Validade (API): ${_product!.expirationDate}'
-                              : _userPickedExpiry != null
-                                  ? 'Validade: ${_formatExpiry(_userPickedExpiry!)}'
-                                  : 'Validade: (obrigatório)',
+                          _userPickedExpiry != null
+                              ? 'Validade: ${_formatExpiry(_userPickedExpiry!)}'
+                              : 'Validade: (obrigatório)',
                           style: TextStyle(
-                            fontSize: 12,
-                            fontStyle: (_product!.expirationDate == null ||
-                                        _product!.expirationDate!.isEmpty) &&
-                                    _userPickedExpiry == null
-                                ? FontStyle.italic
-                                : FontStyle.normal,
-                            color: (_product!.expirationDate == null ||
-                                        _product!.expirationDate!.isEmpty) &&
-                                    _userPickedExpiry == null
-                                ? Colors.red
-                                : null,
+                            fontSize: 13,
+                            color: isDateInPast ? Colors.red : Colors.blueGrey,
+                            fontWeight: isDateInPast ? FontWeight.bold : FontWeight.normal,
                           ),
                         ),
-                        if (_product!.expirationDate == null ||
-                            _product!.expirationDate!.isEmpty) ...[
-                          const SizedBox(height: 6),
-                          OutlinedButton.icon(
-                            onPressed: _pickExpiryDate,
-                            icon: const Icon(Icons.calendar_today, size: 18),
-                            label: Text(
-                              _userPickedExpiry == null
-                                  ? 'Definir validade'
-                                  : 'Alterar validade',
-                            ),
-                          ),
-                        ],
+                        const SizedBox(height: 6),
+                        OutlinedButton.icon(
+                          onPressed: _pickExpiryDate,
+                          icon: const Icon(Icons.calendar_today, size: 18),
+                          label: Text(_userPickedExpiry == null ? 'Definir validade' : 'Alterar validade'),
+                        ),
                         const SizedBox(height: 16),
                         ElevatedButton.icon(
-                          onPressed: (_adding ||
-                                  widget.onAddToMyFoods == null ||
-                                  !_canAddToPantry ||
-                                  ((_product!.expirationDate == null ||
-                                              _product!.expirationDate!.isEmpty) &&
-                                          _userPickedExpiry == null))
+                          onPressed: (_adding || widget.onAddToMyFoods == null || !_canAddToPantry)
                               ? null
                               : () async {
                                   setState(() => _adding = true);
                                   try {
-                                    final expiry =
-                                        _product!.expirationDate != null &&
-                                                _product!.expirationDate!.isNotEmpty
-                                            ? _product!.expirationDate!
-                                            : _formatExpiry(_userPickedExpiry!);
-                                    await widget.onAddToMyFoods!(
-                                      _matchedIngredient!,
-                                      _brandController.text,
-                                      expiry,
-                                      _quantity,
-                                      _parseAmount(),
-                                      _scanResult,
-                                      _product!.imageFrontUrl,
-                                      _product!.toJson(),
-                                    );
+                                    final expiryStr = _formatExpiry(_userPickedExpiry!);
+                                    
+                                    for (int i = 0; i < _quantity; i++) {
+                                      await widget.onAddToMyFoods!(
+                                        _matchedIngredient!,
+                                        _brandController.text,
+                                        expiryStr,
+                                        1,
+                                        _parseAmount(),
+                                        _scanResult,
+                                        _product!.imageFrontUrl,
+                                        _product!.toJson(),
+                                      );
+                                    }
+
                                     if (mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Alimento adicionado aos teus.'),
-                                        ),
+                                        SnackBar(content: Text(_quantity > 1 ? 'Itens adicionados!' : 'Item adicionado!')),
                                       );
+                                      setState(() {
+                                        _product = null;
+                                        _matchedIngredient = null;
+                                        _userPickedExpiry = null;
+                                        _quantity = 1;
+                                        _amountController.clear();
+                                      });
                                     }
                                   } catch (e) {
                                     if (mounted) {
