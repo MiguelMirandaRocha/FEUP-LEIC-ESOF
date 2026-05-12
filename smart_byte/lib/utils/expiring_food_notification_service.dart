@@ -6,19 +6,21 @@ import 'package:smart_byte/services/local_notification_service.dart';
 /// Task name constant – must match the case in [callbackDispatcher].
 const String kExpiringFoodTaskName = 'expiring_food_notification';
 
-/// Fetches the **3 soonest-to-expire** food items from Firestore for the
-/// currently signed-in user and fires a single local notification that lists
-/// each item and how many days remain until its expiry date.
+/// Payload sent with the expiring-food notification.
+/// Used by the notification tap handler to navigate to the Pantry with the
+/// 72-hour filter pre-activated.
+const String kExpiringFood72hPayload = 'expiring_food_72h';
+
+/// Fetches foods from Firestore for the current user, filters those expiring
+/// **within 72 hours (0–3 days)**, and fires a local notification listing them.
 ///
-/// Returns `true` on success and `false` if an error occurs (so
-/// [callbackDispatcher] can decide whether to retry the task).
+/// Returns `true` on success (including when there are no qualifying items) and
+/// `false` if an error occurs so [callbackDispatcher] can decide whether to
+/// retry the task.
 ///
 /// This function is intentionally a top-level function so that it can be
 /// called directly from the isolate-safe [callbackDispatcher] in
 /// `background_service.dart`.
-
-
-
 Future<bool> notifyExpiringFoods() async {
   try {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -43,7 +45,7 @@ Future<bool> notifyExpiringFoods() async {
 
     // ── 2. Parse expiry dates and GROUP them by name and daysLeft ────────────
     // We use a Map to group items that have the exact same name and expiration.
-    final Map<String, _FoodGroup> groupedItems = {};
+    final Map<String, FoodGroup> groupedItems = {};
 
     for (final doc in snapshot.docs) {
       final data = doc.data();
@@ -55,7 +57,7 @@ Future<bool> notifyExpiringFoods() async {
 
       if (rawExpiry == null || rawExpiry.isEmpty) continue;
 
-      final expiry = _parseExpiryDate(rawExpiry);
+      final expiry = parseExpiryDate(rawExpiry);
       if (expiry == null) continue;
 
       // Number of full days until expiry
@@ -69,7 +71,7 @@ Future<bool> notifyExpiringFoods() async {
         groupedItems[groupKey]!.count += quantity;
       } else {
         // Otherwise, create a new group
-        groupedItems[groupKey] = _FoodGroup(
+        groupedItems[groupKey] = FoodGroup(
           name: name,
           daysLeft: daysLeft,
           count: quantity,
@@ -82,22 +84,24 @@ Future<bool> notifyExpiringFoods() async {
       return true;
     }
 
-    // ── 3. Sort ascending (soonest first) and take the top 7 ─────────────────
-    // Convert the Map values back to a list so we can sort them
-    final sortedGroups = groupedItems.values.toList();
-    sortedGroups.sort((a, b) => a.daysLeft.compareTo(b.daysLeft));
-    
-    // Grab the top 7 groups
-    final top7 = sortedGroups.take(7).toList();
+    // ── 3. Filter to items expiring within 72 hours (0–3 days) ───────────────
+    final within72h = filterItemsWithin72h(groupedItems.values.toList());
 
-    // ── 4. Build notification body ───────────────────────────────────────────
+    if (within72h.isEmpty) {
+      print('ℹ️ notifyExpiringFoods: no items expiring within 72 hours, skipping notification.');
+      return true;
+    }
+
+    // ── 4. Sort ascending (soonest first) and take the top 7 ─────────────────
+    within72h.sort((a, b) => a.daysLeft.compareTo(b.daysLeft));
+    final top7 = within72h.take(7).toList();
+
+    // ── 5. Build notification body ───────────────────────────────────────────
     final bodyLines = top7.map((group) {
       // Only show the "3x" prefix if there is more than 1 item
       final prefix = group.count > 1 ? '${group.count}x ' : '';
       
-      if (group.daysLeft < 0) {
-        return '• $prefix${group.name}: expired ${group.daysLeft.abs()} day(s) ago';
-      } else if (group.daysLeft == 0) {
+      if (group.daysLeft == 0) {
         return '• $prefix${group.name}: expires today!';
       } else if (group.daysLeft == 1) {
         return '• $prefix${group.name}: expires tomorrow!';
@@ -106,24 +110,24 @@ Future<bool> notifyExpiringFoods() async {
       }
     }).join('\n');
 
-    // ── 5. Fire the notification ─────────────────────────────────────────────
+    // ── 6. Fire the notification ─────────────────────────────────────────────
     
     // We use a cleaner shortBody for the collapsed state, 
     // and the full 7-line list for the expandedBody.
     final shortBody = top7.length == 1 
         ? bodyLines 
-        : 'You have ${top7.length} items expiring soon. Expand to see list!';
+        : 'You have ${top7.length} items expiring within 72 hours. Expand to see list!';
 
     await LocalNotificationService().showExpandedNotification(
       id: 1001,
-      title: '🍎 Items expiring soon!',
+      title: '⚠️ Items expiring within 72 hours!',
       shortBody: shortBody,
       expandedBody: bodyLines,
       summaryText: 'Smart Byte Pantry',
-      payload: 'expiring_food',
+      payload: kExpiringFood72hPayload,
     );
 
-    print('✅ notifyExpiringFoods: notification sent for ${top7.length} group(s).');
+    print('✅ notifyExpiringFoods: notification sent for ${top7.length} group(s) within 72h.');
     return true;
   } catch (e, st) {
     print('❌ notifyExpiringFoods error: $e\n$st');
@@ -131,29 +135,22 @@ Future<bool> notifyExpiringFoods() async {
   }
 }
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// ─── Pure Helpers (exported for testing) ─────────────────────────────────────
 
-class _FoodGroup {
-  final String name;
-  final int daysLeft;
-  int count;
-
-  _FoodGroup({
-    required this.name,
-    required this.daysLeft,
-    required this.count,
-  });
-}
-
-class _FoodExpiry {
-  const _FoodExpiry({required this.name, required this.daysLeft});
-  final String name;
-  final int daysLeft;
+/// Filters a list of [FoodGroup]s to only those expiring within 72 hours
+/// (i.e., [FoodGroup.daysLeft] is between 0 and 3 inclusive).
+///
+/// Exposed as a top-level function so it can be imported directly in unit
+/// tests without any Firebase dependency.
+List<FoodGroup> filterItemsWithin72h(List<FoodGroup> groups) {
+  return groups.where((g) => g.daysLeft >= 0 && g.daysLeft <= 3).toList();
 }
 
 /// Tries to parse common date formats stored in Firestore:
 /// `yyyy-MM-dd`, `dd/MM/yyyy`, `MM/dd/yyyy`.
-DateTime? _parseExpiryDate(String raw) {
+///
+/// Exposed as a top-level function so it can be unit-tested in isolation.
+DateTime? parseExpiryDate(String raw) {
   final clean = raw.trim();
 
   // yyyy-MM-dd
@@ -173,4 +170,18 @@ DateTime? _parseExpiryDate(String raw) {
   }
 
   return null;
+}
+
+// ─── Internal Data Classes ────────────────────────────────────────────────────
+
+class FoodGroup {
+  final String name;
+  final int daysLeft;
+  int count;
+
+  FoodGroup({
+    required this.name,
+    required this.daysLeft,
+    required this.count,
+  });
 }

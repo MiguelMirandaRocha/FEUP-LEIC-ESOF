@@ -8,6 +8,11 @@ class LocalNotificationService {
 
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
+  /// Optional callback invoked when the user taps a notification.
+  /// Register this in [main.dart] to handle navigation without creating
+  /// a circular dependency between the service and the app shell.
+  static void Function(String payload)? onNotificationTap;
+
   Future<void> init() async {
     // 1. Define the Android icon (Ensure this icon exists in android/app/src/main/res/drawable)
     // '@mipmap/ic_launcher' uses your app's default launcher icon.
@@ -31,10 +36,11 @@ class LocalNotificationService {
     await _flutterLocalNotificationsPlugin.initialize(
       initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse response) {
-        // Handle what happens when the user taps the notification
-        if (response.payload != null) {
-          print('Notification payload: ${response.payload}');
-          // Example: Navigate to a specific screen based on the payload
+        // Delegate to the registered handler so navigation can be wired up
+        // in main.dart without creating a circular import.
+        final payload = response.payload;
+        if (payload != null && onNotificationTap != null) {
+          onNotificationTap!(payload);
         }
       },
     );
@@ -121,6 +127,15 @@ class LocalNotificationService {
     );
   }
   
+  /// Returns details about the notification that launched the app, or `null`
+  /// if the app was not started by tapping a notification.
+  ///
+  /// Must be called **before** [runApp] in [main] so the payload is available
+  /// before the navigator is mounted.
+  Future<NotificationAppLaunchDetails?> getNotificationLaunchDetails() {
+    return _flutterLocalNotificationsPlugin.getNotificationAppLaunchDetails();
+  }
+
   Future<bool> askForPermissionAndShow() async {
 
   // 1. Request permission specifically for Android 13+

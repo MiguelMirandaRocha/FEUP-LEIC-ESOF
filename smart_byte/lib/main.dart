@@ -19,6 +19,11 @@ import 'services/background_service.dart';
 
 import 'utils/expiring_food_notification_service.dart';
 
+/// Global navigator key so that [LocalNotificationService] tap callbacks can
+/// trigger navigation without needing a [BuildContext].
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+
 Future<void> main() async {
 
   print("-----------------------------------------------------------------------------");
@@ -37,44 +42,120 @@ Future<void> main() async {
   
   await LocalNotificationService().init();
   print("-----------------------------------------------------------------------------");
-  
-  runApp(const MyApp());
+
+  // ── Foreground / background-resumed tap handler ──────────────────────────
+  // Called by onDidReceiveNotificationResponse when the app is already running.
+  LocalNotificationService.onNotificationTap = (String payload) {
+    _navigateForPayload(payload);
+  };
+
+  // ── Cold-start tap handler ────────────────────────────────────────────────
+  // When the user taps a notification while the app is fully terminated,
+  // flutter_local_notifications does NOT call onDidReceiveNotificationResponse.
+  // Instead we must check getNotificationAppLaunchDetails() here, before runApp.
+  final launchDetails = await LocalNotificationService()
+      .getNotificationLaunchDetails();
+  final launchPayload = launchDetails?.notificationResponse?.payload;
+
+  runApp(MyApp(
+    // Pass a pending payload to MyApp so it can navigate after the first frame.
+    pendingPayload: launchPayload,
+  ));
+}
+
+/// Central navigation handler – safe to call from any context.
+/// Uses [navigatorKey] to push/replace the route without a BuildContext.
+void _navigateForPayload(String payload) {
+  if (payload == kExpiringFood72hPayload) {
+    final state = navigatorKey.currentState;
+    if (state == null) {
+      // Navigator not mounted yet; defer until after the first frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _navigateForPayload(payload));
+      return;
+    }
+    state.pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => const HomeScreen(initialPantryFilter: PantryExpiryFilter.within72h),
+      ),
+      (route) => false,
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.pendingPayload});
+
+  /// Payload from a cold-start notification tap. When non-null, the app will
+  /// navigate to the appropriate screen after the navigator is ready.
+  final String? pendingPayload;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Smart Byte',
+      navigatorKey: navigatorKey,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.userChanges(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
+      home: _AppRoot(pendingPayload: pendingPayload),
+    );
+  }
+}
+
+/// Root widget that handles the auth gate and cold-start notification redirect.
+class _AppRoot extends StatefulWidget {
+  const _AppRoot({this.pendingPayload});
+  final String? pendingPayload;
+
+  @override
+  State<_AppRoot> createState() => _AppRootState();
+}
+
+class _AppRootState extends State<_AppRoot> {
+  @override
+  void initState() {
+    super.initState();
+    // If the app was launched by tapping a notification, navigate once the
+    // navigator is ready (i.e., after the first frame).
+    if (widget.pendingPayload != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _navigateForPayload(widget.pendingPayload!);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.userChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasData) {
+          if (!snapshot.data!.emailVerified) {
+            return const AuthScreen();
           }
-          if (snapshot.hasData) {
-            if (!snapshot.data!.emailVerified) {
-              return const AuthScreen();
-            }
-            return const HomeScreen();
-          }
-          return const AuthScreen();
-        },
-      ),
+          return const HomeScreen();
+        }
+        return const AuthScreen();
+      },
     );
   }
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    this.initialPantryFilter = PantryExpiryFilter.all,
+  });
+
+  /// When set, the Pantry tab will open with this filter pre-activated.
+  /// Used when navigating from a notification tap.
+  final PantryExpiryFilter initialPantryFilter;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -253,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             ),
             const CalendarBody(),
             const RecipeSuggestionsScreen(),
-            PantryTab(userFoodsService: _userFoodsService),
+            PantryTab(userFoodsService: _userFoodsService, initialExpiryFilter: widget.initialPantryFilter),
           ],
         ),
       ),
