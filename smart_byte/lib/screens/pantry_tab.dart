@@ -33,6 +33,7 @@ enum PantryExpiryFilter {
   all,
   within24h,
   within48h,
+  within72h,
   within7d,
   within14d,
   expired,
@@ -44,6 +45,7 @@ extension PantryExpiryFilterExt on PantryExpiryFilter {
         PantryExpiryFilter.all => 'All',
         PantryExpiryFilter.within24h => '24h',
         PantryExpiryFilter.within48h => '48h',
+        PantryExpiryFilter.within72h => '72h',
         PantryExpiryFilter.within7d => '7 days',
         PantryExpiryFilter.within14d => '14 days',
         PantryExpiryFilter.expired => 'Expired',
@@ -56,11 +58,16 @@ class PantryTab extends StatefulWidget {
     super.key,
     UserFoodsService? userFoodsService,
     IngredientTypesService? ingredientTypesService,
+    this.initialExpiryFilter = PantryExpiryFilter.all,
   })  : _userFoodsService = userFoodsService ?? UserFoodsService(),
         _ingredientTypesService = ingredientTypesService ?? IngredientTypesService();
 
   final UserFoodsService _userFoodsService;
   final IngredientTypesService _ingredientTypesService;
+
+  /// If set, the Pantry will start with this expiry filter pre-activated.
+  /// Used when navigating from a notification tap.
+  final PantryExpiryFilter initialExpiryFilter;
 
   @override
   State<PantryTab> createState() => _PantryTabState();
@@ -83,6 +90,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
   @override
   void initState() {
     super.initState();
+    _expiryFilter = widget.initialExpiryFilter;
     _loadTagCatalog();
     _loadIngredientTypesIndex();
     _searchController.addListener(() {
@@ -236,6 +244,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           return dl != null && dl >= 0 && dl <= 1;
         case PantryExpiryFilter.within48h:
           return dl != null && dl >= 0 && dl <= 2;
+        case PantryExpiryFilter.within72h:
+          return dl != null && dl >= 0 && dl <= 3;
         case PantryExpiryFilter.within7d:
           return dl != null && dl >= 0 && dl <= 7;
         case PantryExpiryFilter.within14d:
@@ -549,6 +559,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                     ),
                     const SizedBox(height: 10),
                     _ExpiryFilterRow(
+                      key: const ValueKey('expiryFilterRow'),
                       value: _expiryFilter,
                       onSelected: (v) => setState(() => _expiryFilter = v),
                     ),
@@ -672,6 +683,7 @@ class _CategoryFilterRow extends StatelessWidget {
 
 class _ExpiryFilterRow extends StatelessWidget {
   const _ExpiryFilterRow({
+    super.key,
     required this.value,
     required this.onSelected,
   });

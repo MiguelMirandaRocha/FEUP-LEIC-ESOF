@@ -129,7 +129,7 @@ void main() {
     when(mockAuth.currentUser).thenReturn(mockUser);
     when(mockUser.uid).thenReturn('test-uid');
 
-    await addFood(name: 'Apple', expiryDate: isoDate(5));
+    await addFood(name: 'Apple', expiryDate: isoDate(2));
 
     String? capturedShortBody;
     when(mockNotification.showExpandedNotification(
@@ -151,17 +151,17 @@ void main() {
 
     expect(result, isTrue);
     expect(capturedShortBody, isNotNull);
-    expect(capturedShortBody, isNot(contains('items expiring soon')));
+    expect(capturedShortBody, isNot(contains('items expiring within 72 hours')));
     expect(capturedShortBody, contains('Apple'));
   });
 
   // ── U11 ────────────────────────────────────────────────────────────────────
-  test('U11 – multiple distinct items: shortBody contains "items expiring soon"', () async {
+  test('U11 – multiple items within 72h: shortBody contains "items expiring within 72 hours"', () async {
     when(mockAuth.currentUser).thenReturn(mockUser);
     when(mockUser.uid).thenReturn('test-uid');
 
     final foods = [
-      ('Apple', 3), ('Banana', 1), ('Carrot', 7), ('Milk', 2), ('Eggs', 5),
+      ('Apple', 3), ('Banana', 1), ('Carrot', 0), ('Milk', 2), ('Eggs', 3),
     ];
     for (final (name, days) in foods) {
       await addFood(name: name, expiryDate: isoDate(days));
@@ -186,7 +186,7 @@ void main() {
     );
 
     expect(result, isTrue);
-    expect(capturedShortBody, contains('5 items expiring soon'));
+    expect(capturedShortBody, contains('5 items expiring within 72 hours'));
   });
 
   // ── U12 ────────────────────────────────────────────────────────────────────
@@ -255,31 +255,27 @@ void main() {
   });
 
   // ── U14 ────────────────────────────────────────────────────────────────────
-  test('U14 – expired item shows "expired X day(s) ago"', () async {
+  test('U14 – expired item is excluded from 72h notification', () async {
     when(mockAuth.currentUser).thenReturn(mockUser);
     when(mockUser.uid).thenReturn('test-uid');
 
     await addFood(name: 'OldMilk', expiryDate: isoDate(-1));
 
-    String? capturedExpandedBody;
-    when(mockNotification.showExpandedNotification(
+    final result = await notifyExpiringFoods(
+      auth: mockAuth,
+      firestore: fakeFirestore,
+      notificationService: mockNotification,
+    );
+
+    expect(result, isTrue);
+    verifyNever(mockNotification.showExpandedNotification(
       id: anyNamed('id'),
       title: anyNamed('title'),
       shortBody: anyNamed('shortBody'),
       expandedBody: anyNamed('expandedBody'),
       summaryText: anyNamed('summaryText'),
       payload: anyNamed('payload'),
-    )).thenAnswer((inv) async {
-      capturedExpandedBody = inv.namedArguments[const Symbol('expandedBody')] as String;
-    });
-
-    await notifyExpiringFoods(
-      auth: mockAuth,
-      firestore: fakeFirestore,
-      notificationService: mockNotification,
-    );
-
-    expect(capturedExpandedBody, contains('expired 1 day(s) ago'));
+    ));
   });
 
   // ── U15 ────────────────────────────────────────────────────────────────────
@@ -339,12 +335,14 @@ void main() {
   });
 
   // ── U17 ────────────────────────────────────────────────────────────────────
-  test('U17 – more than 7 items: notification body has exactly 7 lines', () async {
+  test('U17 – more than 7 items within 72h: notification body has exactly 7 lines', () async {
     when(mockAuth.currentUser).thenReturn(mockUser);
     when(mockUser.uid).thenReturn('test-uid');
 
-    for (int i = 1; i <= 10; i++) {
-      await addFood(name: 'Item$i', expiryDate: isoDate(i));
+    // All 10 items within 72h (days 0–3), so all qualify and top 7 are taken
+    final days = [0, 0, 1, 1, 2, 2, 3, 3, 0, 1];
+    for (int i = 0; i < 10; i++) {
+      await addFood(name: 'Item${i + 1}', expiryDate: isoDate(days[i]));
     }
 
     String? capturedExpandedBody;
