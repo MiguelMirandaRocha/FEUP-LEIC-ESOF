@@ -6,7 +6,14 @@ class LocalNotificationService {
   factory LocalNotificationService() => _instance;
   LocalNotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  /// Constructor that injects a custom plugin instance – for testing only.
+  factory LocalNotificationService.withPlugin(FlutterLocalNotificationsPlugin plugin) {
+    final svc = LocalNotificationService._internal();
+    svc._flutterLocalNotificationsPlugin = plugin;
+    return svc;
+  }
+
+  FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
   /// Optional callback invoked when the user taps a notification.
   /// Register this in [main.dart] to handle navigation without creating

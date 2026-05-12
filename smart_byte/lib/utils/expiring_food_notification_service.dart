@@ -21,9 +21,16 @@ const String kExpiringFood72hPayload = 'expiring_food_72h';
 /// This function is intentionally a top-level function so that it can be
 /// called directly from the isolate-safe [callbackDispatcher] in
 /// `background_service.dart`.
-Future<bool> notifyExpiringFoods() async {
+Future<bool> notifyExpiringFoods({
+  FirebaseAuth? auth,
+  FirebaseFirestore? firestore,
+  LocalNotificationService? notificationService,
+}) async {
+  final resolvedAuth = auth ?? FirebaseAuth.instance;
+  final resolvedFirestore = firestore ?? FirebaseFirestore.instance;
+  final resolvedNotification = notificationService ?? LocalNotificationService();
   try {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = resolvedAuth.currentUser?.uid;
     if (uid == null) {
       print('⚠️ notifyExpiringFoods: no signed-in user, skipping.');
       return true;
@@ -32,7 +39,7 @@ Future<bool> notifyExpiringFoods() async {
     final today = DateTime.now();
 
     // ── 1. Fetch all foods for the current user ──────────────────────────────
-    final snapshot = await FirebaseFirestore.instance
+    final snapshot = await resolvedFirestore
         .collection('users')
         .doc(uid)
         .collection('foods')
@@ -118,7 +125,7 @@ Future<bool> notifyExpiringFoods() async {
         ? bodyLines 
         : 'You have ${top7.length} items expiring within 72 hours. Expand to see list!';
 
-    await LocalNotificationService().showExpandedNotification(
+    await resolvedNotification.showExpandedNotification(
       id: 1001,
       title: '⚠️ Items expiring within 72 hours!',
       shortBody: shortBody,

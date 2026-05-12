@@ -47,8 +47,19 @@ void main() {
               .where((e) => e.isNotEmpty)
               .toList() ??
           const <String>[];
-      expect(ingredientTypeIds, isNotEmpty,
-          reason: 'Recipe[$id] must have ingredientTypeIds');
+      final ingredients = (m['ingredients'] as List?)
+              ?.whereType<Map>()
+              .map((e) => (e['ingredientTypeId'] ?? '').toString().trim())
+              .where((e) => e.isNotEmpty)
+              .toList() ??
+          const <String>[];
+
+      // New schema: prefer structured ingredients, but keep compat with old seeds.
+      expect(
+        ingredients.isNotEmpty || ingredientTypeIds.isNotEmpty,
+        true,
+        reason: 'Recipe[$id] must have ingredients or ingredientTypeIds',
+      );
 
       final steps = (m['steps'] as List?)
               ?.map((e) => e.toString().trim())

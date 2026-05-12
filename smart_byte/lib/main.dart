@@ -341,6 +341,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 child: BarCode(
                   ingredientTypesService: _ingredientTypesService,
                   onAddToMyFoods: _addFoodFromScan,
+                  onEnterManually: () {
+                    _tabController.animateTo(1);
+                  },
                 ),
               ),
             ),

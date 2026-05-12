@@ -1,24 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/recipe.dart';
 import '../services/recipes_service.dart';
+import '../widgets/recipe_card.dart';
+import 'create_recipe_screen.dart';
+import 'recipe_details_screen.dart';
 
 class RecipeSuggestionsScreen extends StatefulWidget {
-  const RecipeSuggestionsScreen({super.key});
+  const RecipeSuggestionsScreen({
+    super.key,
+    this.userIdStream,
+    this.recipesStream,
+  });
+
+  /// Test hook: override how we observe "current user id".
+  /// In production, this defaults to `FirebaseAuth.instance.authStateChanges()`.
+  final Stream<String?>? userIdStream;
+
+  /// Test hook: override how recipes are loaded for a given uid.
+  /// In production, this defaults to `RecipesService().watchRecipes(userId: uid)`.
+  final Stream<List<Recipe>> Function(String uid)? recipesStream;
 
   @override
   State<RecipeSuggestionsScreen> createState() => _RecipeSuggestionsScreenState();
 }
 
 class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
-  final RecipesService _recipesService = RecipesService();
+  RecipesService? _recipesService;
+  RecipesService get _recipesSvc => _recipesService ??= RecipesService();
   final TextEditingController _searchController = TextEditingController();
   
   bool _isSearching = false;
   String _query = '';
 
+  late final Stream<String?> _userIdStream;
+
   @override
   void initState() {
     super.initState();
+    _userIdStream = (widget.userIdStream ??
+            FirebaseAuth.instance.authStateChanges().map((u) => u?.uid))
+        .asBroadcastStream();
   }
 
   void _performSearch(String query) {
@@ -45,7 +67,30 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
+      floatingActionButton: StreamBuilder<String?>(
+        stream: _userIdStream,
+        builder: (context, snap) {
+          final uid = snap.data;
+          if (uid == null || uid.isEmpty) return const SizedBox.shrink();
+          return FloatingActionButton.extended(
+            onPressed: () async {
+              final created = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(builder: (_) => const CreateRecipeScreen()),
+              );
+              if (!context.mounted) return;
+              if (created == true) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Receita personalizada criada.')),
+                );
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: const Text('Criar receita'),
+          );
+        },
+      ),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -76,6 +121,42 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
               ),
             ),
           ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Row(
+                children: [
+                  Text(
+                    'Receitas',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const Spacer(),
+                  if (_isSearching)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: cs.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Padding(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        child: Text(
+                          'a pesquisar: "$_query"',
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                color: cs.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
           _buildCatalog(),
         ],
       ),
@@ -83,147 +164,170 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
   }
 
   Widget _buildCatalog() {
-    if (!_recipesService.isSignedIn) {
-      return const SliverFillRemaining(
-        child: Center(child: Text('Inicia sessão para ver receitas.')),
-      );
-    }
-
-    return StreamBuilder<List<Recipe>>(
-      stream: _recipesService.watchRecipes(),
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return SliverFillRemaining(
-            child: Center(child: Text('Erro: ${snapshot.error}')),
-          );
-        }
-        if (!snapshot.hasData) {
+    return StreamBuilder<String?>(
+      stream: _userIdStream,
+      builder: (context, authSnap) {
+        final uid = authSnap.data;
+        if (uid == null || uid.isEmpty) {
           return const SliverFillRemaining(
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: Text('Inicia sessão para ver receitas.')),
           );
         }
 
-        final all = snapshot.data ?? const <Recipe>[];
-        final q = _query.toLowerCase();
-        final filtered = q.isEmpty
-            ? all
-            : all
-                .where((r) =>
-                    r.title.toLowerCase().contains(q) ||
-                    r.description.toLowerCase().contains(q))
-                .toList(growable: false);
+        return StreamBuilder<List<Recipe>>(
+          stream: (widget.recipesStream ??
+              ((u) => _recipesSvc.watchRecipes(userId: u)))(uid),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return SliverFillRemaining(
+                child: Center(child: Text('Erro: ${snapshot.error}')),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const SliverFillRemaining(
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
 
-        if (filtered.isEmpty) {
-          return SliverFillRemaining(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  q.isEmpty
-                      ? 'Ainda não há receitas no Firestore.\n'
-                          'Faz upload com lib/db_recipes/upload_recipes.js\n'
-                          'e confirma regras deployadas.'
-                      : 'Sem resultados para a tua pesquisa.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.grey),
+            final all = snapshot.data ?? const <Recipe>[];
+            final q = _query.toLowerCase();
+            final filtered = q.isEmpty
+                ? all
+                : all
+                    .where((r) =>
+                        r.title.toLowerCase().contains(q) ||
+                        r.description.toLowerCase().contains(q))
+                    .toList(growable: false);
+
+            if (filtered.isEmpty) {
+              return SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: _EmptyState(
+                      icon: q.isEmpty ? Icons.menu_book_outlined : Icons.search_off,
+                      title: q.isEmpty ? 'Ainda não há receitas' : 'Sem resultados',
+                      message: q.isEmpty
+                          ? 'Se acabaste de configurar o projeto, faz upload do catálogo '
+                              'e confirma as regras do Firestore.'
+                          : 'Não encontramos receitas para "$_query".',
+                      actionLabel: _isSearching ? 'Limpar pesquisa' : null,
+                      onAction: _isSearching
+                          ? () {
+                              _searchController.clear();
+                              setState(() {
+                                _isSearching = false;
+                                _query = '';
+                              });
+                            }
+                          : null,
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            final width = MediaQuery.sizeOf(context).width;
+            final crossAxisCount = width >= 900
+                ? 4
+                : width >= 650
+                    ? 3
+                    : 2;
+
+            return SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: crossAxisCount >= 3 ? 0.86 : 0.78,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final recipe = filtered[index];
+                    return RecipeCard(
+                      recipe: recipe,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => RecipeDetailsScreen(recipe: recipe),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  childCount: filtered.length,
                 ),
               ),
-            ),
-          );
-        }
-
-        return SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              childAspectRatio: 0.78,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final recipe = filtered[index];
-                return _RecipeCard(recipe: recipe);
-              },
-              childCount: filtered.length,
-            ),
-          ),
+            );
+          },
         );
       },
     );
   }
 }
 
-class _RecipeCard extends StatelessWidget {
-  final Recipe recipe;
-  const _RecipeCard({required this.recipe});
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      elevation: 2,
+    final cs = Theme.of(context).colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: (recipe.image != null && recipe.image!.isNotEmpty)
-                ? Image.network(
-                    recipe.image!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        const Icon(Icons.fastfood, size: 50),
-                  )
-                : Container(
-                    color: Colors.grey,
-                    child: const Icon(Icons.fastfood, size: 50, color: Colors.white),
-                  ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  recipe.title,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  recipe.difficulty,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(Icons.access_time, size: 14, color: Colors.blue),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        recipe.estimatedTime,
-                        style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    Text(
-                      '${recipe.portions} porções',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    ),
-                  ],
-                ),
-              ],
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: cs.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(18),
             ),
+            child: Icon(icon, color: cs.onSurfaceVariant, size: 30),
           ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .bodyMedium
+                ?.copyWith(color: cs.onSurfaceVariant),
+          ),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 14),
+            FilledButton.tonal(
+              onPressed: onAction,
+              child: Text(actionLabel!),
+            ),
+          ],
         ],
       ),
     );
   }
 }
+
