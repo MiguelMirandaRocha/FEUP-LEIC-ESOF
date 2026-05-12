@@ -43,7 +43,7 @@ void main() {
     });
 
     test('daysLeft calculates correct integer days', () {
-      final now = DateTime.now();
+      final now = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 12);
       final expiration = now.add(const Duration(days: 10, hours: 5));
 
       final item = Ingredient(
