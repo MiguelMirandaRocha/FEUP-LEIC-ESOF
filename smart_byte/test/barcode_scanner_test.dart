@@ -65,16 +65,17 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      await tester.enterText(find.byType(TextField), '123');
+      await tester.enterText(find.byType(TextField).first, '123');
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Review Product'), findsOneWidget);
       expect(find.text('Leite'), findsOneWidget);
-      expect(find.text('Milk'), findsOneWidget);
-      expect(find.text('Unidade: L'), findsOneWidget);
-
-      // Should show API suggestion
-      expect(find.text('Dica da API: 12/12/2024'), findsOneWidget);
+      expect(find.text('Milk'), findsWidgets);
+      expect(find.text('Brand'), findsOneWidget);
+      expect(find.text('Package Size'), findsOneWidget);
+      expect(find.text('Units'), findsOneWidget);
+      expect(find.text('12/12/2024'), findsOneWidget);
     });
 
     testWidgets('API Success with no Ingredient Match shows warning', (WidgetTester tester) async {
@@ -93,11 +94,11 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      await tester.enterText(find.byType(TextField), '999');
+      await tester.enterText(find.byType(TextField).first, '999');
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Não encontrámos um tipo de ingrediente'), findsOneWidget);
+      expect(find.text('Produto reconhecido, mas...'), findsOneWidget);
     });
 
     testWidgets('API Failure shows Unrecognized Barcode message', (WidgetTester tester) async {
@@ -109,7 +110,7 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      await tester.enterText(find.byType(TextField), '000');
+      await tester.enterText(find.byType(TextField).first, '000');
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
 
@@ -123,7 +124,7 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      await tester.enterText(find.byType(TextField), '000');
+      await tester.enterText(find.byType(TextField).first, '000');
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
 
