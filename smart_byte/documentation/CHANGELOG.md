@@ -2,6 +2,47 @@
 
 Most notable changes to SmartByte are documented in this file.
 
+## 2026-05-13 -> Sprint 2 Delivery - Work
+
+### New Technologies Tested
+- None
+
+
+### Added features (main ones)
+#### Ingredients
+- Pantry Fetch with Sorting/Filtering - (#71)
+- Freshness Helper - (#72)
+- Freshness Progress Bar Widget - (#75)
+- Ingredient Tile Widget - (#76)
+- Ingredients Complete Page - (#77)
+
+#### Recipes
+- Core Recipe Schema / Fetch Logic - (#73)
+- Detailed Recipe Page - (#74)
+- Recipe Card Widget - (#108)
+- Recipe Catalog View - (#109)
+- Custom Recipe Form - (#110)
+
+#### Barcode
+- Scanner Screen & Camera Permissions - (#98)
+- External Product Lookup API - (#99)
+- API to DB Ingredient Matching - (#100)
+- Confirmation Card - (#103)
+- Expiry Date Selector - (#104)
+- Save Item to Pantry - (#105)
+
+#### Notifications
+- Core System Setup - (#92)
+- Background Functionality - (#93)
+- Expiry Calculation & Alert Logic - (#94)
+- App Startup Permission - (#95)
+- Interactive Notifications - (#96)
+
+### Testing
+- We tried during this sprint to include more tests for implemented features as discussed in sprint 1 evaluation class.
+
+---
+
 ## 2026-04-22 -> Sprint 1 Delivery - Work
 
 ### Final Technologies tested
