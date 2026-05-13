@@ -121,7 +121,6 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) {
-        final TextEditingController search = TextEditingController();
         return SafeArea(
           child: Padding(
             padding: EdgeInsets.only(
@@ -154,7 +153,6 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                   onSelected: (o) => selected = o,
                   fieldViewBuilder:
                       (context, controller, focusNode, onFieldSubmitted) {
-                    search.addListener(() {});
                     return TextField(
                       controller: controller,
                       focusNode: focusNode,
@@ -578,7 +576,4 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   }
 }
 
-extension _FirstOrNull<T> on Iterable<T> {
-  T? get firstOrNull => isEmpty ? null : first;
-}
 

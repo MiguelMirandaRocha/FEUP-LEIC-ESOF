@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../services/ingredient_types_service.dart';
 import '../services/user_custom_ingredient_types_service.dart';
 
+const int kOtherTagId = 9;
+
 class CreateCustomIngredientDialog extends StatefulWidget {
   const CreateCustomIngredientDialog({
     super.key,
@@ -54,7 +56,7 @@ class _CreateCustomIngredientDialogState extends State<CreateCustomIngredientDia
         fullCatalog: full,
         namePt: _pt.text,
         nameEn: _en.text,
-        tagId: 9, // Other
+        tagId: kOtherTagId,
         units: _units.text,
       );
       if (!mounted) return;

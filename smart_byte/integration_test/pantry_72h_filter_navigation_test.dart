@@ -48,7 +48,6 @@ void main() {
           await tester.pumpAndSettle(const Duration(seconds: 4));
         }
 
-        debugPrint('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
         expect(find.text('Scanner'), findsWidgets,
             reason: 'Expected to be on HomeScreen after login');
 

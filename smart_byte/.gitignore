@@ -66,6 +66,9 @@ package.json
 #Claude
 CLAUDE.md
 
+# Test artifacts
+test_results.txt
+
 .vscode/
 
 ../mylogs/

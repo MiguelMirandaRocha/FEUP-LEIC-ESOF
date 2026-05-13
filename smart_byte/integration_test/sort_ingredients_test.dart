@@ -36,7 +36,6 @@ void main() {
       }
 
       // We should now be on HomeScreen with tabs.
-      debugPrint('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
       expect(find.text('Scanner'), findsWidgets);
 
       // Navigate to Search tab (Index 1).

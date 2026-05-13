@@ -6,6 +6,7 @@ import '../services/ingredient_types_service.dart';
 import '../models/ingredient.dart';
 import '../services/user_foods_service.dart';
 import '../widgets/ingredient_card.dart';
+import '../widgets/create_custom_ingredient_dialog.dart' show kOtherTagId;
 
 enum PantrySortMode { expiry, alphabetical, dateAdded }
 
@@ -585,7 +586,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                   final tagId =
                       (rawTagId is num) ? rawTagId.toInt() : int.tryParse('$rawTagId');
                   final categoryLabel = (tagId != null && tagId > 0)
-                      ? (_tagNameById[tagId] ?? (tagId == 9 ? 'Other' : null))
+                      ? (_tagNameById[tagId] ?? (tagId == kOtherTagId ? 'Other' : null))
                       : null;
                   final hasExpiry = _hasExpiry(d);
                   return IngredientCard(

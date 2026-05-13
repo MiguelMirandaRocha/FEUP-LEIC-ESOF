@@ -68,6 +68,7 @@ Future<void> main() async {
 /// Uses [navigatorKey] to push/replace the route without a BuildContext.
 void _navigateForPayload(String payload) {
   if (payload == kExpiringFood72hPayload) {
+    if (FirebaseAuth.instance.currentUser == null) return;
     final state = navigatorKey.currentState;
     if (state == null) {
       // Navigator not mounted yet; defer until after the first frame.

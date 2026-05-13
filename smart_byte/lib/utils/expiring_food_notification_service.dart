@@ -32,7 +32,6 @@ Future<bool> notifyExpiringFoods({
   try {
     final uid = resolvedAuth.currentUser?.uid;
     if (uid == null) {
-      print('⚠️ notifyExpiringFoods: no signed-in user, skipping.');
       return true;
     }
 
@@ -46,7 +45,6 @@ Future<bool> notifyExpiringFoods({
         .get();
 
     if (snapshot.docs.isEmpty) {
-      print('ℹ️ notifyExpiringFoods: pantry is empty.');
       return true;
     }
 
@@ -87,7 +85,6 @@ Future<bool> notifyExpiringFoods({
     }
 
     if (groupedItems.isEmpty) {
-      print('ℹ️ notifyExpiringFoods: no items with a valid expiry date.');
       return true;
     }
 
@@ -95,7 +92,6 @@ Future<bool> notifyExpiringFoods({
     final within72h = filterItemsWithin72h(groupedItems.values.toList());
 
     if (within72h.isEmpty) {
-      print('ℹ️ notifyExpiringFoods: no items expiring within 72 hours, skipping notification.');
       return true;
     }
 
@@ -134,10 +130,8 @@ Future<bool> notifyExpiringFoods({
       payload: kExpiringFood72hPayload,
     );
 
-    print('✅ notifyExpiringFoods: notification sent for ${top7.length} group(s) within 72h.');
     return true;
-  } catch (e, st) {
-    print('❌ notifyExpiringFoods error: $e\n$st');
+  } catch (e) {
     return false;
   }
 }

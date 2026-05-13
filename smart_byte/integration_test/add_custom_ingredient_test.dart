@@ -37,7 +37,6 @@ void main() {
         await tester.pumpAndSettle(const Duration(seconds: 3));
       }
 
-      debugPrint('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
       expect(find.text('Scanner'), findsWidgets);
 
       // Go to Search (Pesquisar) - Index 1.
