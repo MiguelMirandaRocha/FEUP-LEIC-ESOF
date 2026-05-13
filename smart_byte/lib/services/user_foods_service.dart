@@ -12,13 +12,15 @@ import '../models/ingredient_type.dart';
 /// so that all milks are "Leite" with brand "Mimosa" or "Lactogal"; brand can be
 /// filled automatically when scanning (from Open Food Facts) or added later.
 class UserFoodsService {
-  UserFoodsService({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+  UserFoodsService({FirebaseFirestore? firestore, FirebaseAuth? auth})
+      : _firestore = firestore ?? FirebaseFirestore.instance,
+        _auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseFirestore _firestore;
+  final FirebaseAuth _auth;
 
   String get _currentUserId {
-    return FirebaseAuth.instance.currentUser?.uid ?? 'local_user';
+    return _auth.currentUser?.uid ?? 'local_user';
   }
 
   CollectionReference<Map<String, dynamic>> _foodsCol(String userId) =>

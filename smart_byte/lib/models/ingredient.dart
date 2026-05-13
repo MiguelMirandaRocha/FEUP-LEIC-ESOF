@@ -84,7 +84,9 @@ class Ingredient {
 
   int get daysLeft {
     final now = DateTime.now();
-    return expirationDate.difference(now).inDays;
+    return DateTime(expirationDate.year, expirationDate.month, expirationDate.day)
+        .difference(DateTime(now.year, now.month, now.day))
+        .inDays;
   }
 
   static DateTime? _tryParseExpiry(String? raw) {

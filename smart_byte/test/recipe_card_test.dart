@@ -52,7 +52,7 @@ void main() {
       expect(find.text('Omelete de queijo'), findsOneWidget);
       expect(find.text('Fácil'), findsOneWidget);
       expect(find.text('10 min'), findsOneWidget);
-      expect(find.text('1 porções'), findsOneWidget);
+      expect(find.text('1 porção'), findsOneWidget);
     });
 
     testWidgets('shows fastfood placeholder when no image is provided',

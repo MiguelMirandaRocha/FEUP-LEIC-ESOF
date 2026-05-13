@@ -100,7 +100,7 @@ class RecipeCard extends StatelessWidget {
                       const SizedBox(width: 10),
                       _MetaLine(
                         icon: Icons.restaurant,
-                        text: '${recipe.portions} porções',
+                        text: '${recipe.portions} ${recipe.portions == 1 ? 'porção' : 'porções'}',
                       ),
                     ],
                   ),
@@ -154,22 +154,21 @@ class RecipeCard extends StatelessWidget {
       ),
     );
   }
-}
-
-String _difficultyLabel(String raw) {
-  final v = raw.trim().toLowerCase();
-  switch (v) {
-    case 'facil':
-    case 'fácil':
-      return 'Fácil';
-    case 'dificil':
-    case 'difícil':
-      return 'Difícil';
-    case 'medio':
-    case 'médio':
-      return 'Médio';
-    default:
-      return raw.trim().isEmpty ? '—' : raw.trim();
+  static String _difficultyLabel(String raw) {
+    final v = raw.trim().toLowerCase();
+    switch (v) {
+      case 'facil':
+      case 'fácil':
+        return 'Fácil';
+      case 'dificil':
+      case 'difícil':
+        return 'Difícil';
+      case 'medio':
+      case 'médio':
+        return 'Médio';
+      default:
+        return raw.trim().isEmpty ? '—' : raw.trim();
+    }
   }
 }
 

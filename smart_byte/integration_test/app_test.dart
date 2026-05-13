@@ -42,7 +42,6 @@ void main() {
       }
 
       // 2. We should now be on HomeScreen
-      debugPrint('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
       expect(find.text('Scanner'), findsWidgets);
 
       // 3. Tab Navigation Flow

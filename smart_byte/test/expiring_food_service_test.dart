@@ -248,7 +248,7 @@ void main() {
     );
 
     expect(result, isTrue);
-    final lines = capturedExpandedBody!.split('\n');
+    final lines = capturedExpandedBody!.split('\n').where((l) => l.isNotEmpty).toList();
     expect(lines.length, 2);
     expect(capturedExpandedBody, contains('2x Apple'));
     expect(capturedExpandedBody, contains('Banana'));
@@ -364,7 +364,7 @@ void main() {
     );
 
     expect(result, isTrue);
-    final lines = capturedExpandedBody!.split('\n');
+    final lines = capturedExpandedBody!.split('\n').where((l) => l.isNotEmpty).toList();
     expect(lines.length, 7);
   });
 

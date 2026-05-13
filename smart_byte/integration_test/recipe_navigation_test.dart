@@ -40,7 +40,6 @@ void main() {
 
       await _maybeLogin(tester);
 
-      debugPrint('DEBUG: currentUser = ${FirebaseAuth.instance.currentUser}');
       expect(find.text('Scanner'), findsWidgets);
 
       // Receitas tab is index 3.
