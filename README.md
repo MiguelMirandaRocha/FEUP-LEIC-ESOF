@@ -264,6 +264,19 @@ A user story is considered **Done** when:
 
 
 ### Sprint 2
+# FALTAM FICHEIROS AQUI. RESOLVER ATÉ ENTREGA
+![happiness-sprint2](docs/happinessSprint2.jpeg)
+![sprint2-board](docs/backlogSprint2.jpeg)
+
+**Did well**
+- Organization improved significantly compared to Sprint 1 — the backlog was properly structured from the start, which translated directly into better focus and higher productivity.
+- We are happy with the current state of the app: the core features (ingredients, recipes, barcode, notifications) are all in place. Only 1 or 2 core features missing, but with these core features developped it will be much easier.
+
+**Puzzles:**
+- Testing — we were only informed our testing approach was very insufficient one week into Sprint 2, which meant Sprint 2 still carried some of those weaknesses. Improvement is already planned for Sprint 3.
+- Recipe images — we have not yet found a good way to provide images for all recipes in the app.
+
+For a more detailed retrospective, see [Sprint 2 Retrospective](smart_byte/documentation/Sprint2-Retrospective.md).
 
 ### Sprint 3
 
