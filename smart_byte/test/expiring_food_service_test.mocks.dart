@@ -9,6 +9,8 @@ import 'package:firebase_auth/firebase_auth.dart' as _i4;
 import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart'
     as _i3;
 import 'package:firebase_core/firebase_core.dart' as _i2;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    as _i8;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i6;
 import 'package:smart_byte/services/local_notification_service.dart' as _i7;
@@ -909,6 +911,15 @@ class MockLocalNotificationService extends _i1.Mock
             returnValueForMissingStub: _i5.Future<void>.value(),
           )
           as _i5.Future<void>);
+
+  @override
+  _i5.Future<_i8.NotificationAppLaunchDetails?>
+  getNotificationLaunchDetails() =>
+      (super.noSuchMethod(
+            Invocation.method(#getNotificationLaunchDetails, []),
+            returnValue: _i5.Future<_i8.NotificationAppLaunchDetails?>.value(),
+          )
+          as _i5.Future<_i8.NotificationAppLaunchDetails?>);
 
   @override
   _i5.Future<bool> askForPermissionAndShow() =>

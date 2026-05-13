@@ -1,0 +1,186 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/annotations.dart';
+import 'package:mockito/mockito.dart';
+
+import 'package:smart_byte/models/ingredient_type.dart';
+import 'package:smart_byte/services/user_foods_service.dart';
+
+import 'user_foods_service_test.mocks.dart';
+
+@GenerateMocks([FirebaseAuth, User])
+void main() {
+  late FakeFirebaseFirestore fakeFirestore;
+  late MockFirebaseAuth mockAuth;
+  late MockUser mockUser;
+  late UserFoodsService svc;
+
+  const userId = 'test-uid';
+
+  IngredientType _type({
+    String id = '1',
+    String namePt = 'Leite',
+    String nameEn = 'Milk',
+    int tagId = 1,
+    String units = 'ml',
+    int? suggestedShelfLifeDays,
+  }) =>
+      IngredientType(
+        id: id,
+        namePt: namePt,
+        nameEn: nameEn,
+        tagId: tagId,
+        units: units,
+        suggestedShelfLifeDays: suggestedShelfLifeDays,
+      );
+
+  CollectionReference foods() =>
+      fakeFirestore.collection('users').doc(userId).collection('foods');
+
+  setUp(() {
+    fakeFirestore = FakeFirebaseFirestore();
+    mockAuth = MockFirebaseAuth();
+    mockUser = MockUser();
+    when(mockUser.uid).thenReturn(userId);
+    when(mockAuth.currentUser).thenReturn(mockUser);
+    svc = UserFoodsService(firestore: fakeFirestore, auth: mockAuth);
+  });
+
+  // ── addIngredientTypeFood ───────────────────────────────────────────────────
+
+  group('addIngredientTypeFood – quantity batching', () {
+    test('creates one document for quantity = 1', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/12/2099', source: 'manual');
+
+      expect((await foods().get()).docs, hasLength(1));
+    });
+
+    test('creates multiple documents for quantity > 1', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/12/2099', quantity: 3, source: 'manual');
+
+      expect((await foods().get()).docs, hasLength(3));
+    });
+
+    test('quantity 0 is clamped to 1', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/12/2099', quantity: 0, source: 'manual');
+
+      expect((await foods().get()).docs, hasLength(1));
+    });
+
+    test('negative quantity is clamped to 1', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/12/2099', quantity: -5, source: 'manual');
+
+      expect((await foods().get()).docs, hasLength(1));
+    });
+  });
+
+  group('addIngredientTypeFood – document fields', () {
+    test('stores ingredient type fields correctly', () async {
+      final type = _type(
+          id: '42', namePt: 'Arroz', nameEn: 'Rice', tagId: 3, units: 'g');
+
+      await svc.addIngredientTypeFood(
+          type: type, expiryDate: '15/06/2025', source: 'scan');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['ingredientTypeId'], '42');
+      expect(data['name_pt'], 'Arroz');
+      expect(data['name_en'], 'Rice');
+      expect(data['tag_id'], 3);
+      expect(data['units'], 'g');
+      expect(data['expiryDate'], '15/06/2025');
+      expect(data['source'], 'scan');
+    });
+
+    test('stores non-empty brand', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', brand: 'Mimosa', source: 'manual');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['brand'], 'Mimosa');
+    });
+
+    test('omits blank brand (stores null)', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', brand: '  ', source: 'manual');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['brand'], isNull);
+    });
+
+    test('includes suggestedShelfLifeDays when type has it', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(suggestedShelfLifeDays: 14),
+          expiryDate: '01/01/2099',
+          source: 'manual');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['suggestedShelfLifeDays'], 14);
+    });
+
+    test('omits suggestedShelfLifeDays when type has none', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data.containsKey('suggestedShelfLifeDays'), isFalse);
+    });
+  });
+
+  group('addIngredientTypeFood – expiry and tags', () {
+    test('does not tag as Expired for a future date', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['tags'], isEmpty);
+    });
+
+    test('tags as Expired for a past date', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2000', source: 'scan');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['tags'], contains('Expired'));
+    });
+
+    test('invalid date format does not mark as Expired', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: 'not-a-date', source: 'manual');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['tags'], isEmpty);
+    });
+
+    test('date with only 2 parts is not parsed, so not Expired', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/2000', source: 'manual');
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['tags'], isEmpty);
+    });
+  });
+
+  // ── watchFoods ──────────────────────────────────────────────────────────────
+
+  group('watchFoods', () {
+    test('emits empty snapshot when pantry is empty', () async {
+      final snap = await svc.watchFoods().first;
+      expect(snap.docs, isEmpty);
+    });
+
+    test('emits snapshot containing added documents', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      final snap = await svc.watchFoods().first;
+      expect(snap.docs, hasLength(1));
+    });
+  });
+}
