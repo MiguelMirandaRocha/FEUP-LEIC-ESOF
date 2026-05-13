@@ -33,6 +33,7 @@ enum PantryExpiryFilter {
   all,
   within24h,
   within48h,
+  within72h,
   within7d,
   within14d,
   expired,
@@ -44,6 +45,7 @@ extension PantryExpiryFilterExt on PantryExpiryFilter {
         PantryExpiryFilter.all => 'All',
         PantryExpiryFilter.within24h => '24h',
         PantryExpiryFilter.within48h => '48h',
+        PantryExpiryFilter.within72h => '72h',
         PantryExpiryFilter.within7d => '7 days',
         PantryExpiryFilter.within14d => '14 days',
         PantryExpiryFilter.expired => 'Expired',
@@ -56,11 +58,16 @@ class PantryTab extends StatefulWidget {
     super.key,
     UserFoodsService? userFoodsService,
     IngredientTypesService? ingredientTypesService,
+    this.initialExpiryFilter = PantryExpiryFilter.all,
   })  : _userFoodsService = userFoodsService ?? UserFoodsService(),
         _ingredientTypesService = ingredientTypesService ?? IngredientTypesService();
 
   final UserFoodsService _userFoodsService;
   final IngredientTypesService _ingredientTypesService;
+
+  /// If set, the Pantry will start with this expiry filter pre-activated.
+  /// Used when navigating from a notification tap.
+  final PantryExpiryFilter initialExpiryFilter;
 
   @override
   State<PantryTab> createState() => _PantryTabState();
@@ -83,6 +90,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
   @override
   void initState() {
     super.initState();
+    _expiryFilter = widget.initialExpiryFilter;
     _loadTagCatalog();
     _loadIngredientTypesIndex();
     _searchController.addListener(() {
@@ -236,6 +244,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           return dl != null && dl >= 0 && dl <= 1;
         case PantryExpiryFilter.within48h:
           return dl != null && dl >= 0 && dl <= 2;
+        case PantryExpiryFilter.within72h:
+          return dl != null && dl >= 0 && dl <= 3;
         case PantryExpiryFilter.within7d:
           return dl != null && dl >= 0 && dl <= 7;
         case PantryExpiryFilter.within14d:
@@ -425,13 +435,31 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
 
         final rawAll = snapshot.data?.docs ?? const [];
         if (rawAll.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                'Ainda não tens alimentos.\nUsa o Scanner ou Pesquisar para adicionar.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.kitchen_outlined,
+                    size: 80,
+                    color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Pantry Vazia',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Ainda não tens alimentos.\nUsa o Scanner ou Pesquisar para adicionar.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                  ),
+                ],
               ),
             ),
           );
@@ -448,57 +476,78 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
         return CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
               sliver: SliverToBoxAdapter(
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
                       'Pantry',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(fontWeight: FontWeight.bold),
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -1,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
+                    ),
+                    const SizedBox(width: 12),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        '${docs.length} item${docs.length == 1 ? '' : 's'}',
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: Colors.grey[600],
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
                     ),
                     const Spacer(),
-                    Text(
-                      '${docs.length} item${docs.length == 1 ? '' : 's'}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: Colors.grey[600]),
-                    ),
-                    const SizedBox(width: 8),
                     _SortChip(
                       mode: _sortMode,
-                      onTap: () =>
-                          setState(() => _sortMode = _sortMode.next),
+                      onTap: () => setState(() => _sortMode = _sortMode.next),
                     ),
                   ],
                 ),
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextField(
-                      controller: _searchController,
-                      decoration: InputDecoration(
-                        hintText: 'Search ingredient...',
-                        prefixIcon: const Icon(Icons.search),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        decoration: InputDecoration(
+                          hintText: 'Search ingredient...',
+                          hintStyle: TextStyle(color: Colors.grey[500]),
+                          prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none,
+                          ),
+                          filled: true,
+                          fillColor: Theme.of(context).colorScheme.surface,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                          suffixIcon: _searchQuery.trim().isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: 'Clear',
+                                  onPressed: () => _searchController.clear(),
+                                  icon: const Icon(Icons.close),
+                                ),
                         ),
-                        isDense: true,
-                        suffixIcon: _searchQuery.trim().isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: 'Clear',
-                                onPressed: () => _searchController.clear(),
-                                icon: const Icon(Icons.close),
-                              ),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -510,6 +559,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                     ),
                     const SizedBox(height: 10),
                     _ExpiryFilterRow(
+                      key: const ValueKey('expiryFilterRow'),
                       value: _expiryFilter,
                       onSelected: (v) => setState(() => _expiryFilter = v),
                     ),
@@ -518,13 +568,13 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
               sliver: SliverGrid.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.78,
+                  mainAxisSpacing: 16,
+                  crossAxisSpacing: 16,
+                  childAspectRatio: 0.65,
                 ),
                 itemCount: docs.length,
                 itemBuilder: (context, index) {
@@ -543,6 +593,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                     onTap: () {
                       showModalBottomSheet<void>(
                         context: context,
+                        isScrollControlled: true,
                         showDragHandle: true,
                         builder: (context) => _IngredientSheet(
                           ingredient: ingredient,
@@ -577,39 +628,26 @@ class _CategoryFilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Category',
-          style: Theme.of(context)
-              .textTheme
-              .labelMedium
-              ?.copyWith(color: Colors.grey[700], fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
           child: Row(
             children: [
-              ChoiceChip(
-                label: const Text('All'),
-                selected: selectedTagId == null,
-                onSelected: (_) => onSelected(null),
-              ),
+              _buildModernChip(context, 'All', selectedTagId == null, () => onSelected(null)),
               const SizedBox(width: 8),
               for (final id in tagIds)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(tagNameById[id] ?? 'Tag $id'),
-                    selected: selectedTagId == id,
-                    onSelected: (selected) {
-                      if (selected) onSelected(id);
-                    },
-                    side: BorderSide(color: scheme.outlineVariant),
-                  ),
+                  child: _buildModernChip(context, tagNameById[id] ?? 'Tag $id', selectedTagId == id, () => onSelected(id)),
                 ),
             ],
           ),
@@ -617,10 +655,35 @@ class _CategoryFilterRow extends StatelessWidget {
       ],
     );
   }
+
+  Widget _buildModernChip(BuildContext context, String label, bool isSelected, VoidCallback onTap) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest.withOpacity(0.5),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.transparent),
+        ),
+        child: Text(
+          label,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _ExpiryFilterRow extends StatelessWidget {
   const _ExpiryFilterRow({
+    super.key,
     required this.value,
     required this.onSelected,
   });
@@ -630,39 +693,54 @@ class _ExpiryFilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
     final filters = PantryExpiryFilter.values;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Expires in',
-          style: Theme.of(context)
-              .textTheme
-              .labelMedium
-              ?.copyWith(color: Colors.grey[700], fontWeight: FontWeight.w700),
+          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
           child: Row(
             children: [
               for (final f in filters)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(f.label),
-                    selected: value == f,
-                    onSelected: (selected) {
-                      if (selected) onSelected(f);
-                    },
-                    side: BorderSide(color: scheme.outlineVariant),
-                  ),
+                  child: _buildModernChip(context, f.label, value == f, () => onSelected(f)),
                 ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildModernChip(BuildContext context, String label, bool isSelected, VoidCallback onTap) {
+    final theme = Theme.of(context);
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest.withOpacity(0.5),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.transparent),
+        ),
+        child: Text(
+          label,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -713,109 +791,145 @@ class _IngredientSheet extends StatelessWidget {
         : 'Validade: não definida';
 
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: Column(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: SizedBox(
-                    width: 72,
-                    height: 72,
-                    child: (ingredient.imageUrl != null &&
-                            ingredient.imageUrl!.isNotEmpty)
-                        ? Image.network(
-                            ingredient.imageUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              child: const Icon(Icons.fastfood, size: 32),
-                            ),
-                          )
-                        : Container(
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: SizedBox(
+                  width: 140,
+                  height: 140,
+                  child: (ingredient.imageUrl != null &&
+                          ingredient.imageUrl!.isNotEmpty)
+                      ? Image.network(
+                          ingredient.imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
                             color: theme.colorScheme.surfaceContainerHighest,
-                            child: const Icon(Icons.fastfood, size: 32),
+                            child: const Icon(Icons.fastfood, size: 64),
                           ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        ingredient.name,
-                        style: theme.textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 2),
-                      if (categoryLabel != null) ...[
-                        Text(
-                          categoryLabel!,
-                          style: theme.textTheme.labelMedium
-                              ?.copyWith(color: Colors.grey[700]),
+                        )
+                      : Container(
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          child: const Icon(Icons.fastfood, size: 64),
                         ),
-                        const SizedBox(height: 2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              ingredient.name,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.5,
+              ),
+            ),
+            if (categoryLabel != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                categoryLabel!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              ingredient.brand ?? 'Sem marca',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: Colors.grey[600],
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                children: [
+                  if (ingredient.quantity != null) ...[
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withOpacity(0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(Icons.scale_outlined, size: 22, color: theme.colorScheme.primary),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(
+                            ingredient.quantity!,
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                        ),
                       ],
-                      Text(
-                        ingredient.brand ?? 'Sem marca',
-                        style: theme.textTheme.bodyMedium,
+                    ),
+                    const Divider(height: 24),
+                  ],
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: daysLeft < 0 ? Colors.red.withOpacity(0.1) : theme.colorScheme.primary.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.calendar_today, size: 22, color: daysLeft < 0 ? Colors.red : theme.colorScheme.primary),
                       ),
-                      if (ingredient.quantity != null) ...[
-                        const SizedBox(height: 6),
-                        Row(
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Icon(Icons.scale_outlined, size: 16),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                ingredient.quantity!,
-                                style: theme.textTheme.bodyMedium,
+                            Text(
+                              expiryText,
+                              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              daysText,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: daysLeft < 0 ? Colors.red : Colors.grey[700],
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
                         ),
-                      ],
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          const Icon(Icons.calendar_today, size: 16),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              expiryText,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        daysText,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: Colors.grey[700]),
                       ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 16),
-            FilledButton.tonalIcon(
+            const SizedBox(height: 32),
+            FilledButton(
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close),
-              label: const Text('Fechar'),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text('Concluído', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

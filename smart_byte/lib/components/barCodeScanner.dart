@@ -17,10 +17,12 @@ class BarCode extends StatefulWidget {
     required this.ingredientTypesService,
     this.barcodeApiService = const BarcodeApiService(),
     this.onAddToMyFoods,
+    this.onEnterManually,
   });
 
   final IngredientTypesService ingredientTypesService;
   final BarcodeApiService barcodeApiService;
+  final VoidCallback? onEnterManually;
 
   final Future<void> Function(
     IngredientType ingredientType,
@@ -252,17 +254,23 @@ class _BarCodeState extends State<BarCode> {
         _prefillAmountFromProduct();
       } else {
         setState(() {
-          _errorMessage = 'Product not found';
+          _errorMessage = 'Unrecognized Barcode';
           _isLoading = false;
         });
       }
     } catch (e) {
+      String errorMessage = 'An unexpected error occurred.';
+      final eStr = e.toString();
+      if (eStr.contains('SocketException') || eStr.contains('Failed host lookup')) {
+        errorMessage = 'No internet connection.';
+      } else if (eStr.contains('TimeoutException')) {
+        errorMessage = 'Connection Error';
+      } else if (eStr.contains('FormatException')) {
+        errorMessage = 'Invalid data received.';
+      }
+
       setState(() {
-        if (e is TimeoutException) {
-          _errorMessage = 'Connection timed out.';
-        } else {
-          _errorMessage = 'Ocorreu um erro inesperado.';
-        }
+        _errorMessage = errorMessage;
         _isLoading = false;
       });
     }
@@ -381,12 +389,20 @@ class _BarCodeState extends State<BarCode> {
             ),
             const SizedBox(height: 20),
             if (_isLoading) const Center(child: CircularProgressIndicator()),
-            if (_errorMessage != null)
+            if (_errorMessage != null) ...[
               Text(
                 _errorMessage!,
                 style: const TextStyle(color: Colors.red),
                 textAlign: TextAlign.center,
               ),
+              if (_errorMessage == 'Unrecognized Barcode' && widget.onEnterManually != null) ...[
+                const SizedBox(height: 10),
+                ElevatedButton(
+                  onPressed: widget.onEnterManually,
+                  child: const Text('Enter item Manually'),
+                ),
+              ],
+            ],
             if (_product != null) ...[
               if (_matchedIngredient == null) ...[
                 Card(
@@ -438,6 +454,10 @@ class _BarCodeState extends State<BarCode> {
                                           fontWeight: FontWeight.bold,
                                           color: Theme.of(context).primaryColor,
                                         ),
+                                  ),
+                                  Text(
+                                    _matchedIngredient!.nameEn,
+                                    style: Theme.of(context).textTheme.bodySmall,
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -579,9 +599,9 @@ class _BarCodeState extends State<BarCode> {
                             ),
                           ),
                         ),
-                        
+
                         const SizedBox(height: 24),
-                        
+
                         ElevatedButton(
                           onPressed: (_adding ||
                                   widget.onAddToMyFoods == null ||
@@ -594,7 +614,6 @@ class _BarCodeState extends State<BarCode> {
                                     final expiry = _product!.expirationDate != null && _product!.expirationDate!.isNotEmpty
                                         ? _product!.expirationDate!
                                         : _formatExpiry(_userPickedExpiry!);
-                                    
                                     await widget.onAddToMyFoods!(
                                       _matchedIngredient!,
                                       _brandController.text,
@@ -605,7 +624,6 @@ class _BarCodeState extends State<BarCode> {
                                       _product!.imageFrontUrl,
                                       _product!.toJson(),
                                     );
-                                    
                                     if (mounted) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(content: Text(_quantity > 1 ? 'Itens adicionados!' : 'Item adicionado!')),

@@ -35,6 +35,7 @@ void main() {
         body: BarCode(
           ingredientTypesService: mockIngredientService,
           barcodeApiService: mockApiService,
+          onEnterManually: () {},
         ),
       ),
     );
@@ -48,7 +49,7 @@ void main() {
       expect(find.byType(TextField), findsOneWidget);
     });
 
-    testWidgets('API Success with Match shows product details in Confirmation Card', (WidgetTester tester) async {
+    testWidgets('API Success with Match shows product details and allows adding', (WidgetTester tester) async {
       final product = Product()
         ..barcode = '123'
         ..productName = 'Leite'
@@ -70,18 +71,14 @@ void main() {
 
       expect(find.text('Review Product'), findsOneWidget);
       expect(find.text('Leite'), findsOneWidget);
-      expect(find.text('Milk'), findsOneWidget);
-      
-      // Check labels
+      expect(find.text('Milk'), findsWidgets);
       expect(find.text('Brand'), findsOneWidget);
       expect(find.text('Package Size'), findsOneWidget);
       expect(find.text('Units'), findsOneWidget);
-
-      // Should show API date
       expect(find.text('12/12/2024'), findsOneWidget);
     });
 
-    testWidgets('API Success with no Ingredient Match shows error card', (WidgetTester tester) async {
+    testWidgets('API Success with no Ingredient Match shows warning', (WidgetTester tester) async {
       final product = Product()
         ..barcode = '999'
         ..productName = 'Unrecognized Product';
@@ -104,7 +101,7 @@ void main() {
       expect(find.text('Produto reconhecido, mas...'), findsOneWidget);
     });
 
-    testWidgets('API Failure shows Product not found message', (WidgetTester tester) async {
+    testWidgets('API Failure shows Unrecognized Barcode message', (WidgetTester tester) async {
       final result = ProductResultV3();
       result.status = ProductResultV3.statusFailure;
 
@@ -117,7 +114,8 @@ void main() {
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Product not found'), findsOneWidget);
+      expect(find.text('Unrecognized Barcode'), findsOneWidget);
+      expect(find.text('Enter item Manually'), findsOneWidget);
     });
 
     testWidgets('Network Error shows Error Message', (WidgetTester tester) async {
@@ -130,7 +128,7 @@ void main() {
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Connection timed out.'), findsOneWidget);
+      expect(find.text('Connection Error'), findsOneWidget);
     });
   });
 }
