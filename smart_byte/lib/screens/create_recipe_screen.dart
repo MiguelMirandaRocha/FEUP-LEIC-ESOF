@@ -51,6 +51,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   final TextEditingController _description = TextEditingController();
   final TextEditingController _estimatedTime = TextEditingController();
   final TextEditingController _image = TextEditingController();
+  late final TextEditingController _portionsController;
 
   String _difficulty = 'medio';
   int _portions = 1;
@@ -68,6 +69,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   @override
   void initState() {
     super.initState();
+    _portionsController = TextEditingController(text: '$_portions');
     final r = widget.initialRecipe;
     if (r == null) return;
 
@@ -77,6 +79,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     _image.text = r.image ?? '';
     _difficulty = r.difficulty.trim().isEmpty ? 'medio' : r.difficulty.trim();
     _portions = r.portions < 1 ? 1 : r.portions;
+    _portionsController.text = '$_portions';
 
     _ingredients
       ..clear()
@@ -99,6 +102,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     _description.dispose();
     _estimatedTime.dispose();
     _image.dispose();
+    _portionsController.dispose();
     for (final c in _steps) {
       c.dispose();
     }
@@ -192,42 +196,43 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
 
     if (picked == null) return;
 
-    final amountController = TextEditingController();
-    final unitController = TextEditingController(text: picked.units);
-    final noteController = TextEditingController();
+    String rawAmount = '';
+    String unit = picked.units;
+    String note = '';
 
     final ing = await showDialog<RecipeIngredient>(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
           title: Text(picked.namePt),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
-                  controller: amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(
                     labelText: 'Quantidade (opcional)',
                     border: OutlineInputBorder(),
                   ),
+                  onChanged: (v) => rawAmount = v,
                 ),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: unitController,
+                TextFormField(
+                  initialValue: unit,
                   decoration: const InputDecoration(
                     labelText: 'Unidade (opcional)',
                     border: OutlineInputBorder(),
                   ),
+                  onChanged: (v) => unit = v,
                 ),
                 const SizedBox(height: 12),
                 TextField(
-                  controller: noteController,
                   decoration: const InputDecoration(
                     labelText: 'Nota (opcional)',
                     border: OutlineInputBorder(),
                   ),
+                  onChanged: (v) => note = v,
                 ),
               ],
             ),
@@ -239,31 +244,23 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
             ),
             FilledButton(
               onPressed: () {
-                final raw = amountController.text.trim().replaceAll(',', '.');
+                final raw = rawAmount.trim().replaceAll(',', '.');
                 final v = raw.isEmpty ? null : double.tryParse(raw);
                 Navigator.of(ctx).pop(
                   RecipeIngredient(
                     ingredientTypeId: picked.id,
                     amount: (v != null && v > 0) ? v : null,
-                    unit: unitController.text.trim().isEmpty
-                        ? null
-                        : unitController.text.trim(),
-                    note: noteController.text.trim().isEmpty
-                        ? null
-                        : noteController.text.trim(),
+                    unit: unit.trim().isEmpty ? null : unit.trim(),
+                    note: note.trim().isEmpty ? null : note.trim(),
                   ),
                 );
               },
               child: const Text('OK'),
             ),
           ],
-        );
-      },
+        ),
+      ),
     );
-
-    amountController.dispose();
-    unitController.dispose();
-    noteController.dispose();
 
     if (ing == null) return;
     setState(() => _ingredients.add(ing));
@@ -431,7 +428,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                         labelText: 'Porções',
                         border: OutlineInputBorder(),
                       ),
-                      controller: TextEditingController(text: '$_portions'),
+                      controller: _portionsController,
                       onChanged: (v) {
                         final n = int.tryParse(v.trim());
                         if (n == null) return;
