@@ -264,8 +264,10 @@ A user story is considered **Done** when:
 
 
 ### Sprint 2
-# FALTAM FICHEIROS AQUI. RESOLVER ATÉ ENTREGA
+
 ![happiness-sprint2](docs/happinessSprint2.jpeg)
+
+
 ![sprint2-board](docs/backlogSprint2.jpeg)
 
 **Did well**
