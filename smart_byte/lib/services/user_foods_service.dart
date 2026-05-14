@@ -100,6 +100,11 @@ class UserFoodsService {
     await _foodsCol(_currentUserId).add(doc);
   }
 
+  /// Removes a single pantry item by its Firestore document ID.
+  Future<void> deleteFood(String foodId) async {
+    await _foodsCol(_currentUserId).doc(foodId).delete();
+  }
+
   /// Stream of all foods in the user's pantry.
   ///
   /// No server-side [orderBy]: avoids composite-index delays, documents missing

@@ -596,10 +596,20 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                         context: context,
                         isScrollControlled: true,
                         showDragHandle: true,
-                        builder: (context) => _IngredientSheet(
+                        builder: (sheetContext) => _IngredientSheet(
                           ingredient: ingredient,
                           hasExpiry: hasExpiry,
                           categoryLabel: categoryLabel,
+                          foodId: doc.id,
+                          userFoodsService: widget._userFoodsService,
+                          onDeleteError: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Erro ao remover ingrediente. Tenta novamente.'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          },
                         ),
                       );
                     },
@@ -770,11 +780,17 @@ class _IngredientSheet extends StatelessWidget {
     required this.ingredient,
     required this.hasExpiry,
     required this.categoryLabel,
+    required this.foodId,
+    required this.userFoodsService,
+    required this.onDeleteError,
   });
 
   final Ingredient ingredient;
   final bool hasExpiry;
   final String? categoryLabel;
+  final String foodId;
+  final VoidCallback onDeleteError;
+  final UserFoodsService userFoodsService;
 
   @override
   Widget build(BuildContext context) {
@@ -919,6 +935,57 @@ class _IngredientSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 32),
+            FilledButton(
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Remover ingrediente?'),
+                    content: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: ingredient.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const TextSpan(text: ' será removido da tua pantry.'),
+                      ],
+                    ),
+                  ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        style: TextButton.styleFrom(foregroundColor: Colors.red),
+                        child: const Text('Remover'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  try {
+                    await userFoodsService.deleteFood(foodId);
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (_) {
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      onDeleteError();
+                    }
+                  }
+                }
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text('Remover', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 12),
             FilledButton(
               onPressed: () => Navigator.pop(context),
               style: FilledButton.styleFrom(
