@@ -105,6 +105,16 @@ class UserFoodsService {
     await _foodsCol(_currentUserId).doc(foodId).delete();
   }
 
+  /// Removes multiple pantry items in a single operation.
+  Future<void> deleteFoods(List<String> foodIds) async {
+    final batch = _firestore.batch();
+    final col = _foodsCol(_currentUserId);
+    for (final id in foodIds) {
+      batch.delete(col.doc(id));
+    }
+    await batch.commit();
+  }
+
   /// Stream of all foods in the user's pantry.
   ///
   /// No server-side [orderBy]: avoids composite-index delays, documents missing
