@@ -620,13 +620,13 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                       tagIds: _tagIdsSorted,
                       tagNameById: _tagNameById,
                       selectedTagId: _selectedTagId,
-                      onSelected: (id) => setState(() => _selectedTagId = id),
+                      onSelected: (id) => setState(() => _selectedTagId = id == _selectedTagId ? null : id),
                     ),
                     const SizedBox(height: 10),
                     _ExpiryFilterRow(
                       key: const ValueKey('expiryFilterRow'),
                       value: _expiryFilter,
-                      onSelected: (v) => setState(() => _expiryFilter = v),
+                      onSelected: (v) => setState(() => _expiryFilter = v == _expiryFilter ? PantryExpiryFilter.all : v),
                     ),
                   ],
                 ),
@@ -717,12 +717,20 @@ class _CategoryFilterRow extends StatelessWidget {
           clipBehavior: Clip.none,
           child: Row(
             children: [
-              _buildModernChip(context, 'All', selectedTagId == null, () => onSelected(null)),
-              const SizedBox(width: 8),
-              for (final id in tagIds)
+              if (selectedTagId == null)
+                _buildModernChip(context, 'All', true, () => onSelected(null))
+              else ...[
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: _buildModernChip(context, tagNameById[id] ?? 'Tag $id', selectedTagId == id, () => onSelected(id)),
+                  child: _buildModernChip(context, tagNameById[selectedTagId] ?? 'Tag $selectedTagId', true, () => onSelected(selectedTagId)),
+                ),
+                _buildModernChip(context, 'All', false, () => onSelected(null)),
+              ],
+              const SizedBox(width: 8),
+              for (final id in tagIds.where((id) => id != selectedTagId))
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _buildModernChip(context, tagNameById[id] ?? 'Tag $id', false, () => onSelected(id)),
                 ),
             ],
           ),
@@ -769,7 +777,10 @@ class _ExpiryFilterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final filters = PantryExpiryFilter.values;
+    final filters = [
+      value,
+      ...PantryExpiryFilter.values.where((f) => f != value),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
