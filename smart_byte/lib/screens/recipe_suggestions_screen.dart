@@ -281,7 +281,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
                       crossAxisCount: crossAxisCount,
                       mainAxisSpacing: 16,
                       crossAxisSpacing: 16,
-                      childAspectRatio: crossAxisCount >= 3 ? 0.82 : 0.74,
+                      childAspectRatio: crossAxisCount >= 3 ? 0.78 : 0.70,
                     ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {

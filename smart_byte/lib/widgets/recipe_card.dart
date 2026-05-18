@@ -90,18 +90,19 @@ class RecipeCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (matchScore != null && matchScore!.totalIngredients > 0) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                    const SizedBox(height: 6),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _MatchBadge(matchScore: matchScore!),
-                        if (matchScore!.expiringMatchCount > 0)
+                        if (matchScore!.expiringMatchCount > 0) ...[
+                          const SizedBox(height: 4),
                           _ExpiringBadge(count: matchScore!.expiringMatchCount),
+                        ],
                       ],
                     ),
                   ],
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       Expanded(
@@ -228,9 +229,10 @@ class _MatchBadge extends StatelessWidget {
     return _MetaPill(
       icon: Icons.inventory_2_outlined,
       label:
-          '${matchScore.matchedCount}/${matchScore.totalIngredients} ingredientes',
+          '${matchScore.matchedCount}/${matchScore.totalIngredients} ing.',
       backgroundColor: cs.secondaryContainer,
       foregroundColor: cs.onSecondaryContainer,
+      expandLabel: true,
     );
   }
 }
@@ -243,14 +245,13 @@ class _ExpiringBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final label = count == 1
-        ? 'Usa item a expirar'
-        : '$count a expirar';
+    final label = count == 1 ? 'A expirar' : '$count a expirar';
     return _MetaPill(
       icon: Icons.schedule,
       label: label,
       backgroundColor: cs.tertiaryContainer,
       foregroundColor: cs.onTertiaryContainer,
+      expandLabel: true,
     );
   }
 }
@@ -261,12 +262,14 @@ class _MetaPill extends StatelessWidget {
     required this.label,
     this.backgroundColor,
     this.foregroundColor,
+    this.expandLabel = false,
   });
 
   final IconData icon;
   final String label;
   final Color? backgroundColor;
   final Color? foregroundColor;
+  final bool expandLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -280,19 +283,34 @@ class _MetaPill extends StatelessWidget {
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: expandLabel ? MainAxisSize.max : MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: fg),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: fg,
-                  ),
-            ),
+            Icon(icon, size: 13, color: fg),
+            const SizedBox(width: 4),
+            if (expandLabel)
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: fg,
+                        height: 1.1,
+                      ),
+                ),
+              )
+            else
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                      height: 1.1,
+                    ),
+              ),
           ],
         ),
       ),
