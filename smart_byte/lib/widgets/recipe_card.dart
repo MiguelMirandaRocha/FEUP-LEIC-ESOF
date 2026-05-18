@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/recipe.dart';
+import '../utils/recipe_recommendation.dart';
 
 /// Compact recipe tile used in the catalog grid.
 ///
@@ -10,10 +11,12 @@ class RecipeCard extends StatelessWidget {
   const RecipeCard({
     super.key,
     required this.recipe,
+    this.matchScore,
     this.onTap,
   });
 
   final Recipe recipe;
+  final RecipeMatchScore? matchScore;
   final VoidCallback? onTap;
 
   @override
@@ -86,6 +89,18 @@ class RecipeCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (matchScore != null && matchScore!.totalIngredients > 0) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _MatchBadge(matchScore: matchScore!),
+                        if (matchScore!.expiringMatchCount > 0)
+                          _ExpiringBadge(count: matchScore!.expiringMatchCount),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -202,18 +217,65 @@ class _MetaLine extends StatelessWidget {
   }
 }
 
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({required this.icon, required this.label});
+class _MatchBadge extends StatelessWidget {
+  const _MatchBadge({required this.matchScore});
 
-  final IconData icon;
-  final String label;
+  final RecipeMatchScore matchScore;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    return _MetaPill(
+      icon: Icons.inventory_2_outlined,
+      label:
+          '${matchScore.matchedCount}/${matchScore.totalIngredients} ingredientes',
+      backgroundColor: cs.secondaryContainer,
+      foregroundColor: cs.onSecondaryContainer,
+    );
+  }
+}
+
+class _ExpiringBadge extends StatelessWidget {
+  const _ExpiringBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final label = count == 1
+        ? 'Usa item a expirar'
+        : '$count a expirar';
+    return _MetaPill(
+      icon: Icons.schedule,
+      label: label,
+      backgroundColor: cs.tertiaryContainer,
+      foregroundColor: cs.onTertiaryContainer,
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({
+    required this.icon,
+    required this.label,
+    this.backgroundColor,
+    this.foregroundColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final bg = backgroundColor ?? cs.surface.withValues(alpha: 0.92);
+    final fg = foregroundColor ?? cs.onSurfaceVariant;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: cs.surface.withValues(alpha: 0.92),
+        color: bg,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
       ),
@@ -222,13 +284,13 @@ class _MetaPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: cs.onSurfaceVariant),
+            Icon(icon, size: 14, color: fg),
             const SizedBox(width: 6),
             Text(
               label,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: cs.onSurfaceVariant,
+                    color: fg,
                   ),
             ),
           ],

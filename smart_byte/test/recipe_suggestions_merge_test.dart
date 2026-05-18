@@ -40,6 +40,7 @@ void main() {
         RecipeSuggestionsScreen(
           userIdStream: Stream<String?>.value('u1').asBroadcastStream(),
           recipesStream: (_) => Stream<List<Recipe>>.value(recipes),
+          pantryStream: (_) => Stream<List<Map<String, dynamic>>>.value(const []),
         ),
       ),
     );
