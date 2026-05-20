@@ -1,5 +1,5 @@
 id,name_pt,name_en,tag_id,units,image,suggested_shelf_life_days
-1,Picanha (Vaca),Beef Rump (Picanha),1,g,,5
+1,Picanha (Vaca),Beef Rump (Picanha),1,g,assets/images/catalog_placeholder.png,5
 2,Bife (Vaca),Beef Steak,1,g,,5
 3,Costeleta de Vaca,Beef Rib,1,g,,5
 4,Novilho,Young Beef,1,g,,5

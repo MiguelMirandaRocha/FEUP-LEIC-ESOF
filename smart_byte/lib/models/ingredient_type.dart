@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:csv/csv.dart';
 
+import '../constants/catalog_images.dart';
+
 /// Shared catalog row: `ingredient_types` in Firestore / CSV seed.
 class IngredientType {
   const IngredientType({
@@ -25,6 +27,13 @@ class IngredientType {
   final bool isCustom;
 
   String get displayLabel => namePt;
+
+  /// Curated catalog URL/asset, or the bundled neutral placeholder.
+  String get displayImage {
+    final v = image?.trim();
+    if (v != null && v.isNotEmpty) return v;
+    return CatalogImages.ingredientPlaceholderAsset;
+  }
 
   factory IngredientType.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
