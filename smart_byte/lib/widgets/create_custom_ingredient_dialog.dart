@@ -25,6 +25,7 @@ class _CreateCustomIngredientDialogState extends State<CreateCustomIngredientDia
   final TextEditingController _pt = TextEditingController();
   final TextEditingController _en = TextEditingController();
   final TextEditingController _units = TextEditingController(text: 'g');
+  final TextEditingController _image = TextEditingController();
 
   bool _saving = false;
 
@@ -33,6 +34,7 @@ class _CreateCustomIngredientDialogState extends State<CreateCustomIngredientDia
     _pt.dispose();
     _en.dispose();
     _units.dispose();
+    _image.dispose();
     super.dispose();
   }
 
@@ -58,6 +60,7 @@ class _CreateCustomIngredientDialogState extends State<CreateCustomIngredientDia
         nameEn: _en.text,
         tagId: kOtherTagId,
         units: _units.text,
+        imageUrl: _image.text.trim().isEmpty ? null : _image.text.trim(),
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -103,6 +106,16 @@ class _CreateCustomIngredientDialogState extends State<CreateCustomIngredientDia
                 labelText: 'Unidades (ex.: g, ml, un)',
                 border: OutlineInputBorder(),
               ),
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _image,
+              decoration: const InputDecoration(
+                labelText:
+                    'Imagem — URL ou asset (ex.: assets/…/foto.png) (opcional)',
+                border: OutlineInputBorder(),
+              ),
               textInputAction: TextInputAction.done,
             ),
           ],
@@ -121,4 +134,3 @@ class _CreateCustomIngredientDialogState extends State<CreateCustomIngredientDia
     );
   }
 }
-
