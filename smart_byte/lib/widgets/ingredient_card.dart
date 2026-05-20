@@ -135,11 +135,22 @@ class IngredientCard extends StatelessWidget {
   }
 
   Widget _buildImage(ColorScheme scheme) {
-    if (ingredient.imageUrl != null && ingredient.imageUrl!.isNotEmpty) {
-      return Image.network(
-        ingredient.imageUrl!,
+    final raw = ingredient.imageUrl;
+    if (raw != null && raw.trim().isNotEmpty) {
+      final url = raw.trim();
+      if (url.startsWith('http://') || url.startsWith('https://')) {
+        return Image.network(
+          url,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) =>
+              _PlaceholderImage(scheme: scheme),
+        );
+      }
+      return Image.asset(
+        url,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => _PlaceholderImage(scheme: scheme),
+        errorBuilder: (context, error, stackTrace) =>
+            _PlaceholderImage(scheme: scheme),
       );
     }
     return _PlaceholderImage(scheme: scheme);

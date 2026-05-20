@@ -180,7 +180,19 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
   }
 
   Ingredient _ingredientFromDoc(Map<String, dynamic> d) {
-    final base = Ingredient.fromMap(d);
+    final merged = Map<String, dynamic>.from(d);
+    final id = merged['ingredientTypeId']?.toString().trim();
+    if (id != null && id.isNotEmpty) {
+      final t = _ingredientTypeById[id];
+      if (t != null) {
+        merged['imageFrontUrl'] = t.displayImage;
+      } else {
+        merged.remove('imageFrontUrl');
+      }
+    } else {
+      merged.remove('imageFrontUrl');
+    }
+    final base = Ingredient.fromMap(merged);
     final expiry = _tryParseExpiry(d['expiryDate'] as String?);
     if (expiry != null) return base;
 
