@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/recipe.dart';
+import '../utils/recipe_recommendation.dart';
 
 /// Compact recipe tile used in the catalog grid.
 ///
@@ -10,10 +11,12 @@ class RecipeCard extends StatelessWidget {
   const RecipeCard({
     super.key,
     required this.recipe,
+    this.matchScore,
     this.onTap,
   });
 
   final Recipe recipe;
+  final RecipeMatchScore? matchScore;
   final VoidCallback? onTap;
 
   @override
@@ -86,7 +89,20 @@ class RecipeCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 8),
+                  if (matchScore != null && matchScore!.totalIngredients > 0) ...[
+                    const SizedBox(height: 6),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _MatchBadge(matchScore: matchScore!),
+                        if (matchScore!.expiringMatchCount > 0) ...[
+                          const SizedBox(height: 4),
+                          _ExpiringBadge(count: matchScore!.expiringMatchCount),
+                        ],
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       Expanded(
@@ -202,35 +218,99 @@ class _MetaLine extends StatelessWidget {
   }
 }
 
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({required this.icon, required this.label});
+class _MatchBadge extends StatelessWidget {
+  const _MatchBadge({required this.matchScore});
 
-  final IconData icon;
-  final String label;
+  final RecipeMatchScore matchScore;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    return _MetaPill(
+      icon: Icons.inventory_2_outlined,
+      label:
+          '${matchScore.matchedCount}/${matchScore.totalIngredients} ing.',
+      backgroundColor: cs.secondaryContainer,
+      foregroundColor: cs.onSecondaryContainer,
+      expandLabel: true,
+    );
+  }
+}
+
+class _ExpiringBadge extends StatelessWidget {
+  const _ExpiringBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final label = count == 1 ? 'A expirar' : '$count a expirar';
+    return _MetaPill(
+      icon: Icons.schedule,
+      label: label,
+      backgroundColor: cs.tertiaryContainer,
+      foregroundColor: cs.onTertiaryContainer,
+      expandLabel: true,
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({
+    required this.icon,
+    required this.label,
+    this.backgroundColor,
+    this.foregroundColor,
+    this.expandLabel = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+  final bool expandLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final bg = backgroundColor ?? cs.surface.withValues(alpha: 0.92);
+    final fg = foregroundColor ?? cs.onSurfaceVariant;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: cs.surface.withValues(alpha: 0.92),
+        color: bg,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: expandLabel ? MainAxisSize.max : MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: cs.onSurfaceVariant),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: cs.onSurfaceVariant,
-                  ),
-            ),
+            Icon(icon, size: 13, color: fg),
+            const SizedBox(width: 4),
+            if (expandLabel)
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: fg,
+                        height: 1.1,
+                      ),
+                ),
+              )
+            else
+              Text(
+                label,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                      height: 1.1,
+                    ),
+              ),
           ],
         ),
       ),
