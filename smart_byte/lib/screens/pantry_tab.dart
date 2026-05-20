@@ -418,6 +418,50 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     }
   }
 
+  Future<void> _deleteExpiredDocs(
+    BuildContext context,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> expiredDocs,
+  ) async {
+    final count = expiredDocs.length;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remover items expirados?'),
+        content: Text(
+          'Tem a certeza que quer remover os $count item${count == 1 ? '' : 's'} expirado${count == 1 ? '' : 's'} da sua despensa?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Remover'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      try {
+        await widget._userFoodsService.deleteFoods(
+          expiredDocs.map((d) => d.id).toList(),
+        );
+        if (mounted) setState(() => _expiryFilter = PantryExpiryFilter.all);
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Erro ao remover items. Tenta novamente.'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -471,6 +515,15 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           _normalizeLegacyDocs(rawAll);
         });
 
+        final expiredDocs = rawAll.where((doc) {
+          final expiry = _tryParseExpiry(doc.data()['expiryDate'] as String?);
+          if (expiry == null) return false;
+          final expiryOnly = DateTime(expiry.year, expiry.month, expiry.day);
+          final todayOnly = DateTime.now();
+          return DateTime(todayOnly.year, todayOnly.month, todayOnly.day)
+              .isAfter(expiryOnly);
+        }).toList();
+
         final filtered = _applyFilters(rawAll);
         final docs = _sortedWithNoExpiryLast(filtered);
 
@@ -510,6 +563,17 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                 ),
               ),
             ),
+            if (expiredDocs.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                sliver: SliverToBoxAdapter(
+                  child: _ExpiredBanner(
+                    count: expiredDocs.length,
+                    onView: () => setState(() => _expiryFilter = PantryExpiryFilter.expired),
+                    onRemove: () => _deleteExpiredDocs(context, expiredDocs),
+                  ),
+                ),
+              ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               sliver: SliverToBoxAdapter(
@@ -556,13 +620,13 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                       tagIds: _tagIdsSorted,
                       tagNameById: _tagNameById,
                       selectedTagId: _selectedTagId,
-                      onSelected: (id) => setState(() => _selectedTagId = id),
+                      onSelected: (id) => setState(() => _selectedTagId = id == _selectedTagId ? null : id),
                     ),
                     const SizedBox(height: 10),
                     _ExpiryFilterRow(
                       key: const ValueKey('expiryFilterRow'),
                       value: _expiryFilter,
-                      onSelected: (v) => setState(() => _expiryFilter = v),
+                      onSelected: (v) => setState(() => _expiryFilter = v == _expiryFilter ? PantryExpiryFilter.all : v),
                     ),
                   ],
                 ),
@@ -596,10 +660,20 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                         context: context,
                         isScrollControlled: true,
                         showDragHandle: true,
-                        builder: (context) => _IngredientSheet(
+                        builder: (sheetContext) => _IngredientSheet(
                           ingredient: ingredient,
                           hasExpiry: hasExpiry,
                           categoryLabel: categoryLabel,
+                          foodId: doc.id,
+                          userFoodsService: widget._userFoodsService,
+                          onDeleteError: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Erro ao remover ingrediente. Tenta novamente.'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          },
                         ),
                       );
                     },
@@ -643,12 +717,20 @@ class _CategoryFilterRow extends StatelessWidget {
           clipBehavior: Clip.none,
           child: Row(
             children: [
-              _buildModernChip(context, 'All', selectedTagId == null, () => onSelected(null)),
-              const SizedBox(width: 8),
-              for (final id in tagIds)
+              if (selectedTagId == null)
+                _buildModernChip(context, 'All', true, () => onSelected(null))
+              else ...[
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: _buildModernChip(context, tagNameById[id] ?? 'Tag $id', selectedTagId == id, () => onSelected(id)),
+                  child: _buildModernChip(context, tagNameById[selectedTagId] ?? 'Tag $selectedTagId', true, () => onSelected(selectedTagId)),
+                ),
+                _buildModernChip(context, 'All', false, () => onSelected(null)),
+              ],
+              const SizedBox(width: 8),
+              for (final id in tagIds.where((id) => id != selectedTagId))
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: _buildModernChip(context, tagNameById[id] ?? 'Tag $id', false, () => onSelected(id)),
                 ),
             ],
           ),
@@ -695,7 +777,10 @@ class _ExpiryFilterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final filters = PantryExpiryFilter.values;
+    final filters = [
+      value,
+      ...PantryExpiryFilter.values.where((f) => f != value),
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -770,11 +855,17 @@ class _IngredientSheet extends StatelessWidget {
     required this.ingredient,
     required this.hasExpiry,
     required this.categoryLabel,
+    required this.foodId,
+    required this.userFoodsService,
+    required this.onDeleteError,
   });
 
   final Ingredient ingredient;
   final bool hasExpiry;
   final String? categoryLabel;
+  final String foodId;
+  final VoidCallback onDeleteError;
+  final UserFoodsService userFoodsService;
 
   @override
   Widget build(BuildContext context) {
@@ -920,6 +1011,57 @@ class _IngredientSheet extends StatelessWidget {
             ),
             const SizedBox(height: 32),
             FilledButton(
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Remover ingrediente?'),
+                    content: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: ingredient.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const TextSpan(text: ' será removido da tua pantry.'),
+                      ],
+                    ),
+                  ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        style: TextButton.styleFrom(foregroundColor: Colors.red),
+                        child: const Text('Remover'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed == true) {
+                  try {
+                    await userFoodsService.deleteFood(foodId);
+                    if (context.mounted) Navigator.pop(context);
+                  } catch (_) {
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      onDeleteError();
+                    }
+                  }
+                }
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              ),
+              child: const Text('Remover', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
               onPressed: () => Navigator.pop(context),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 18),
@@ -931,6 +1073,81 @@ class _IngredientSheet extends StatelessWidget {
         ),
       ),
     ));
+  }
+}
+
+class _ExpiredBanner extends StatelessWidget {
+  const _ExpiredBanner({
+    required this.count,
+    required this.onView,
+    required this.onRemove,
+  });
+
+  final int count;
+  final VoidCallback onView;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.red.shade50,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.red.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: Colors.red.shade700, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Há items fora do prazo de validade!',
+                  style: TextStyle(
+                    color: Colors.red.shade800,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onView,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.red.shade700,
+                    side: BorderSide(color: Colors.red.shade300),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                  child: const Text('Ver items', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  onPressed: onRemove,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                  child: const Text('Remover', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
