@@ -39,10 +39,11 @@ void main() {
 
       expect(find.text('Scanner'), findsWidgets);
 
-      // Go to Search (Pesquisar) - Index 1.
-      await tester.tap(find.byType(Tab).at(1));
+      // Open manual entry form by clicking "Enter item Manually" on scanner screen.
+      final enterManuallyButton = find.widgetWithText(ElevatedButton, 'Enter item Manually');
+      expect(enterManuallyButton, findsOneWidget);
+      await tester.tap(enterManuallyButton);
       await tester.pumpAndSettle(const Duration(seconds: 1));
-      expect(find.text('Procurar ingrediente (PT ou EN)'), findsWidgets);
 
       // Open custom ingredient dialog.
       final openDialogButton =

@@ -38,15 +38,14 @@ void main() {
       // We should now be on HomeScreen with tabs.
       expect(find.text('Scanner'), findsWidgets);
 
-      // Navigate to Search tab (Index 1).
-      await tester.tap(find.byType(Tab).at(1));
+      // Open manual entry form by clicking "Enter item Manually" on scanner screen.
+      final enterManuallyButton = find.widgetWithText(ElevatedButton, 'Enter item Manually');
+      expect(enterManuallyButton, findsOneWidget);
+      await tester.tap(enterManuallyButton);
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
-      final searchField = find.byType(TextField).first;
-      expect(
-        find.widgetWithText(TextField, 'Procurar ingrediente (PT ou EN)'),
-        findsOneWidget,
-      );
+      final searchField = find.widgetWithText(TextField, 'Nome do Ingrediente');
+      expect(searchField, findsOneWidget);
 
       // Type a query that matches a known contiguous slice of the bundled CSV.
       await tester.enterText(searchField, 'porco');

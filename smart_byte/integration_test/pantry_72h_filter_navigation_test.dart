@@ -51,8 +51,8 @@ void main() {
         expect(find.text('Scanner'), findsWidgets,
             reason: 'Expected to be on HomeScreen after login');
 
-        // ── Navigate to Pantry tab (index 4) ─────────────────────────────────
-        await tester.tap(find.byType(Tab).at(4));
+        // ── Navigate to Pantry tab (index 3) ─────────────────────────────────
+        await tester.tap(find.byType(Tab).at(3));
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
         // ── Verify default state: "All" chip is selected ──────────────────────
@@ -88,7 +88,7 @@ void main() {
         await tester.pumpAndSettle(const Duration(seconds: 2));
 
         // ── Navigate to Pantry tab in the newly pushed HomeScreen ─────────────
-        await tester.tap(find.byType(Tab).at(4));
+        await tester.tap(find.byType(Tab).at(3));
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
         // ── Verify 72h chip is now selected ───────────────────────────────────

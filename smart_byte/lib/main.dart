@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'components/add_product_by_search.dart';
 import 'components/auth-page.dart';
 import 'components/barCodeScanner.dart';
 import 'firebase_options.dart';
@@ -171,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   late TabController _tabController;
 
   // Index of the Pantry tab inside the TabBar.
-  static const int _pantryTabIndex = 4;
+  static const int _pantryTabIndex = 3;
 
   @override
   void initState() {
@@ -180,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final startIndex = widget.initialPantryFilter != PantryExpiryFilter.all
         ? _pantryTabIndex
         : 0;
-    _tabController = TabController(length: 5, vsync: this, initialIndex: startIndex);
+    _tabController = TabController(length: 4, vsync: this, initialIndex: startIndex);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _setupNotifications();
@@ -231,41 +230,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
-  Future<void> _addIngredientTypeManual(
-    IngredientType type,
-    String? brand,
-    String expiryDate,
-    int quantity,
-    double? amount,
-  ) async {
-    try {
-      await _userFoodsService.addIngredientTypeFood(
-        type: type,
-        brand: brand,
-        expiryDate: expiryDate,
-        quantity: quantity,
-        amount: amount,
-        source: 'manual',
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Alimento adicionado com sucesso!'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erro ao adicionar: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
-  }
 
   Future<void> _addFoodFromScan(
     IngredientType ingredientType,
@@ -325,7 +289,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           controller: _tabController,
           tabs: const [
             Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
-            Tab(icon: Icon(Icons.search), text: 'Pesquisar'),
             Tab(icon: Icon(Icons.calendar_month), text: 'Calendar'),
             Tab(icon: Icon(Icons.restaurant_menu), text: 'Receitas'),
             Tab(icon: Icon(Icons.kitchen), text: 'Pantry'),
@@ -341,18 +304,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: BarCode(
                   ingredientTypesService: _ingredientTypesService,
+                  customIngredientTypesService: _userCustomIngredientTypesService,
                   onAddToMyFoods: _addFoodFromScan,
-                  onEnterManually: () {
-                    _tabController.animateTo(1);
-                  },
                 ),
-              ),
-            ),
-            SingleChildScrollView(
-              child:             AddProductBySearch(
-                ingredientTypesService: _ingredientTypesService,
-                customIngredientTypesService: _userCustomIngredientTypesService,
-                onAddIngredientType: _addIngredientTypeManual,
               ),
             ),
             const CalendarBody(),
