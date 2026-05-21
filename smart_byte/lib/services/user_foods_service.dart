@@ -5,6 +5,29 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../utils/generic_name.dart';
 import '../models/ingredient_type.dart';
 
+Map<String, dynamic>? _sourceProductDataWithoutImages(
+  Map<String, dynamic>? raw,
+) {
+  if (raw == null) return null;
+  final m = Map<String, dynamic>.from(raw);
+  const keys = <String>[
+    'image_url',
+    'imageUrl',
+    'image_front_url',
+    'imageFrontUrl',
+    'image_front_small_url',
+    'image_small_url',
+    'image_nutrition_url',
+    'image_packaging_url',
+    'image_ingredients_url',
+  ];
+  for (final k in keys) {
+    m.remove(k);
+  }
+  m.remove('images');
+  return m;
+}
+
 /// Service to add and list user foods in Firestore.
 /// Path: users/{userId}/foods/{docId}
 ///
@@ -27,6 +50,9 @@ class UserFoodsService {
       _firestore.collection('users').doc(userId).collection('foods');
 
   /// Pantry item tied to the shared `ingredient_types` catalog (Firestore / CSV).
+  ///
+  /// Persists only curated [IngredientType.image] as `imageFrontUrl` when set.
+  /// [sourceProductData] is stored without Open Food Facts image fields.
   Future<void> addIngredientTypeFood({
     required IngredientType type,
     String? brand,
@@ -34,7 +60,6 @@ class UserFoodsService {
     int quantity = 1,
     double? amount,
     String? barcode,
-    String? imageFrontUrl,
     Map<String, dynamic>? sourceProductData,
     required String source, // 'manual' | 'scan'
   }) async {
@@ -67,13 +92,18 @@ class UserFoodsService {
       'brand': (brand != null && brand.trim().isNotEmpty) ? brand.trim() : null,
       'expiryDate': expiryDate,
       'barcode': (barcode != null && barcode.trim().isNotEmpty) ? barcode.trim() : null,
-      'imageFrontUrl': (imageFrontUrl != null && imageFrontUrl.trim().isNotEmpty)
-          ? imageFrontUrl.trim()
-          : null,
+      ...?((type.image != null && type.image!.trim().isNotEmpty)
+          ? {'imageFrontUrl': type.image!.trim()}
+          : null),
       'source': source,
       'addedAt': FieldValue.serverTimestamp(),
       'tags': isExpired ? ['Expired'] : [],
-      ...?((sourceProductData != null) ? {'sourceProductData': sourceProductData} : null),
+      ...?((sourceProductData != null)
+          ? {
+              'sourceProductData':
+                  _sourceProductDataWithoutImages(sourceProductData),
+            }
+          : null),
     };
 
     final batch = _firestore.batch();
@@ -93,7 +123,6 @@ class UserFoodsService {
       'brand': brand?.isNotEmpty == true ? brand : null,
       'barcode': barcode.isNotEmpty ? barcode : null,
       'productName': product.productName,
-      'imageFrontUrl': product.imageFrontUrl,
       'expiryDate': expiryDate ?? product.expirationDate,
       'addedAt': FieldValue.serverTimestamp(),
     };

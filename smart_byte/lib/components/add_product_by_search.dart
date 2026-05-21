@@ -705,7 +705,8 @@ class _CreateCustomIngredientDialogState extends State<_CreateCustomIngredientDi
               TextFormField(
                 controller: _image,
                 decoration: const InputDecoration(
-                  labelText: 'URL da imagem (opcional)',
+                  labelText:
+                      'Imagem — URL ou asset (ex.: assets/…/foto.png) (opcional)',
                   border: OutlineInputBorder(),
                 ),
               ),

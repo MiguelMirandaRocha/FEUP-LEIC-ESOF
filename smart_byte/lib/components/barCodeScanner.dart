@@ -31,7 +31,6 @@ class BarCode extends StatefulWidget {
     int quantity,
     double? amount,
     String? barcode,
-    String? imageUrl,
     Map<String, dynamic>? sourceProductData,
   )? onAddToMyFoods;
 
@@ -621,7 +620,6 @@ class _BarCodeState extends State<BarCode> {
                                       _quantity,
                                       _parseAmount(),
                                       _scanResult,
-                                      _product!.imageFrontUrl,
                                       _product!.toJson(),
                                     );
                                     if (mounted) {

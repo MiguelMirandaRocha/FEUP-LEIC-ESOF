@@ -26,6 +26,7 @@ void main() {
     int tagId = 1,
     String units = 'ml',
     int? suggestedShelfLifeDays,
+    String? image,
   }) =>
       IngredientType(
         id: id,
@@ -34,6 +35,7 @@ void main() {
         tagId: tagId,
         units: units,
         suggestedShelfLifeDays: suggestedShelfLifeDays,
+        image: image,
       );
 
   CollectionReference foods() =>
@@ -130,6 +132,48 @@ void main() {
 
       final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
       expect(data.containsKey('suggestedShelfLifeDays'), isFalse);
+    });
+
+    test('stores imageFrontUrl from curated ingredient type image only', () async {
+      await svc.addIngredientTypeFood(
+        type: _type(image: 'https://cdn.example.com/milk.png'),
+        expiryDate: '01/01/2099',
+        source: 'scan',
+      );
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['imageFrontUrl'], 'https://cdn.example.com/milk.png');
+    });
+
+    test('omits imageFrontUrl when type has no curated image', () async {
+      await svc.addIngredientTypeFood(
+        type: _type(),
+        expiryDate: '01/01/2099',
+        source: 'manual',
+      );
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data.containsKey('imageFrontUrl'), isFalse);
+    });
+
+    test('strips image fields from sourceProductData', () async {
+      await svc.addIngredientTypeFood(
+        type: _type(),
+        expiryDate: '01/01/2099',
+        source: 'scan',
+        sourceProductData: {
+          'product_name': 'X',
+          'imageFrontUrl': 'https://off.example/pack.jpg',
+          'images': {'1': {}},
+        },
+      );
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      final meta = data['sourceProductData'] as Map<String, dynamic>?;
+      expect(meta, isNotNull);
+      expect(meta!['product_name'], 'X');
+      expect(meta.containsKey('imageFrontUrl'), isFalse);
+      expect(meta.containsKey('images'), isFalse);
     });
   });
 
