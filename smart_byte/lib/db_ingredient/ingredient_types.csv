@@ -1,187 +1,187 @@
 id,name_pt,name_en,tag_id,units,image,suggested_shelf_life_days
-1,Picanha (Vaca),Beef Rump (Picanha),1,g,assets/images/catalog_placeholder.png,5
-2,Bife (Vaca),Beef Steak,1,g,,5
-3,Costeleta de Vaca,Beef Rib,1,g,,5
-4,Novilho,Young Beef,1,g,,5
-5,Hambúrguer (Vaca),Beef Burger,1,g,,5
-6,Carne Picada (Vaca),Ground Beef,1,g,,5
-7,Entrecosto (Porco),Pork Ribs,1,g,,5
-8,Lombo de Porco,Pork Loin,1,g,,5
-9,Costeleta de Porco,Pork Chop,1,g,,5
-10,Febras de Porco,Pork Slices,1,g,,5
-11,Carne Picada (Porco),Ground Pork,1,g,,5
-12,Peito de Frango,Chicken Breast,1,g,,5
-13,Coxa de Frango,Chicken Thigh,1,g,,5
-14,Asa de Frango,Chicken Wing,1,g,,5
-15,Frango Inteiro,Whole Chicken,1,un,,5
-16,Peito de Peru,Turkey Breast,1,g,,5
-17,Pato,Duck,1,g,,5
-18,Borrego,Lamb,1,g,,5
-19,Vitela,Veal,1,g,,5
-20,Fiambre,Ham,1,g,,14
-21,Presunto,Cured Ham,1,g,,14
-22,Chouriço,Chorizo,1,un,,14
-23,Linguiça,Portuguese Sausage,1,un,,14
-24,Salame,Salami,1,g,,14
-25,Bacon,Bacon,1,g,,14
-26,Mortadela,Mortadella,1,g,,14
-27,Bacalhau,Codfish,2,g,,5
-28,Salmão,Salmon,2,g,,5
-29,Atum Fresco,Fresh Tuna,2,g,,5
-30,Sardinha,Sardine,2,g,,5
-31,Carapau,Atlantic Horse Mackerel,2,g,,5
-32,Robalo,Sea Bass,2,g,,5
-33,Dourada,Sea Bream,2,g,,5
-34,Peixe-Espada,Black Scabbardfish,2,g,,5
-35,Truta,Trout,2,g,,5
-36,Polvo,Octopus,2,g,,5
-37,Lulas,Squid,2,g,,5
-38,Gambas,Prawns,2,g,,5
-39,Camarão,Shrimp,2,g,,5
-40,Amêijoas,Clams,2,g,,5
-41,Mexilhão,Mussels,2,g,,5
-42,Maçã,Apple,3,un,,7
-43,Banana,Banana,3,un,,7
-44,Laranja,Orange,3,un,,7
-45,Pera,Pear,3,un,,7
-46,Uva,Grapes,3,g,,7
-47,Morango,Strawberry,3,g,,7
-48,Melão,Melon,3,un,,7
-49,Melancia,Watermelon,3,un,,365
-50,Ananás,Pineapple,3,un,,7
-51,Manga,Mango,3,un,,7
-52,Kiwi,Kiwi,3,un,,7
-53,Pêssego,Peach,3,un,,7
-54,Ameixa,Plum,3,un,,7
-55,Cereja,Cherry,3,g,,7
-56,Framboesa,Raspberry,3,g,,7
-57,Mirtilo,Blueberry,3,g,,7
-58,Abacate,Avocado,3,un,,7
-59,Limão,Lemon,3,un,,7
-60,Lima,Lime,3,un,,7
-61,Figo,Fig,3,un,,7
-62,Tomate,Tomato,4,un,,7
-63,Tomate Cherry,Cherry Tomato,4,g,,7
-64,Alface,Lettuce,4,g,,7
-65,Cebola,Onion,4,un,,7
-66,Cenoura,Carrot,4,un,,7
-67,Batata,Potato,4,un,,7
-68,Batata Doce,Sweet Potato,4,un,,7
-69,Courgette,Zucchini,4,un,,7
-70,Beringela,Eggplant,4,un,,7
-71,Pimento Vermelho,Red Bell Pepper,4,un,,7
-72,Pimento Verde,Green Bell Pepper,4,un,,7
-73,Pimento Amarelo,Yellow Bell Pepper,4,un,,7
-74,Pepino,Cucumber,4,un,,7
-75,Brócolos,Broccoli,4,g,,7
-76,Couve-Flor,Cauliflower,4,un,,7
-77,Couve,Cabbage,4,g,,7
-78,Espinafres,Spinach,4,g,,7
-79,Alho,Garlic,4,un,,7
-80,Alho Francês,Leek,4,un,,7
-81,Cogumelos,Mushrooms,4,g,,7
-82,Ervilhas,Peas,4,g,,7
-83,Feijão Verde,Green Beans,4,g,,365
-84,Milho,Corn,4,un,,7
-85,Abóbora,Pumpkin,4,un,,7
-86,Beterraba,Beetroot,4,un,,7
-87,Espargo,Asparagus,4,g,,7
-88,Nabo,Turnip,4,un,,7
-89,Aipo,Celery,4,un,,7
-90,Bolachas,Cookies,5,g,,120
-91,Chocolate Negro,Dark Chocolate,5,g,,180
-92,Chocolate de Leite,Milk Chocolate,5,g,,180
-93,Chocolate Branco,White Chocolate,5,g,,180
-94,Gomas,Gummy Candy,5,g,,120
-95,Batatas Fritas (Snack),Crisps,5,g,,120
-96,Pipocas,Popcorn,5,g,,120
-97,Barras de Cereal,Cereal Bar,5,un,,180
-98,Amendoim,Peanuts,5,g,,120
-99,Amêndoa,Almonds,5,g,,120
-100,Noz,Walnuts,5,g,,120
-101,Castanha de Caju,Cashews,5,g,,120
-102,Mel,Honey,5,g,,120
-103,Compota,Jam,5,g,,120
-104,Água,Water,6,mL,,365
-105,Água com Gás,Sparkling Water,6,mL,,365
-106,Sumo de Laranja,Orange Juice,6,mL,,45
-107,Sumo de Maçã,Apple Juice,6,mL,,45
-108,Sumo de Manga,Mango Juice,6,mL,,45
-109,Refrigerante Cola,Cola,6,mL,,180
-110,Refrigerante Laranja,Orange Soda,6,mL,,180
-111,Café,Coffee,6,mL,,7
-112,Café Descafeinado,Decaf Coffee,6,mL,,7
-113,Chá Verde,Green Tea,6,mL,,30
-114,Chá Preto,Black Tea,6,mL,,30
-115,Infusão,Herbal Tea,6,mL,,30
-116,Cerveja,Beer,6,mL,,120
-117,Vinho Tinto,Red Wine,6,mL,,180
-118,Vinho Branco,White Wine,6,mL,,180
-119,Vinho Verde,Vinho Verde,6,mL,,180
-120,Bebida Energética,Energy Drink,6,mL,,180
-121,Azeite,Olive Oil,7,mL,,365
-122,Óleo Vegetal,Vegetable Oil,7,mL,,365
-123,Óleo de Girassol,Sunflower Oil,7,mL,,365
-124,Óleo de Coco,Coconut Oil,7,mL,,365
-125,Molho de Tomate,Tomato Sauce,7,mL,,14
-126,Ketchup,Ketchup,7,g,,180
-127,Maionese,Mayonnaise,7,g,,90
-128,Mostarda,Mustard,7,g,,365
-129,Molho de Soja,Soy Sauce,7,mL,,730
-130,Molho Inglês,Worcestershire Sauce,7,mL,,730
-131,Vinagre,Vinegar,7,mL,,730
-132,Molho Piri-Piri,Piri-Piri Sauce,7,mL,,365
-133,Pesto,Pesto,7,g,,14
-134,Sopa de Legumes,Vegetable Soup,7,mL,,7
-135,Sopa de Tomate,Tomato Soup,7,mL,,7
-136,Caldo de Carne,Beef Broth,7,mL,,7
-137,Leite Gordo,Whole Milk,8,L,,7
-138,Leite Meio-Gordo,Semi-Skimmed Milk,8,L,,7
-139,Leite Magro,Skimmed Milk,8,L,,7
-140,Leite sem Lactose,Lactose-Free Milk,8,L,,7
-141,Iogurte Natural,Plain Yogurt,8,un,,7
-142,Iogurte Grego,Greek Yogurt,8,un,,7
-143,Iogurte de Fruta,Fruit Yogurt,8,un,,7
-144,Queijo Flamengo,Edam Cheese,8,g,,21
-145,Queijo Mozzarella,Mozzarella,8,g,,21
-146,Queijo Parmesão,Parmesan,8,g,,21
-147,Queijo Brie,Brie,8,g,,21
-148,Queijo Cheddar,Cheddar,8,g,,21
-149,Queijo Fresco,Fresh Cheese,8,un,,21
-150,Requeijão,Ricotta,8,un,,7
-151,Manteiga,Butter,8,g,,60
-152,Natas,Cream,8,mL,,7
-153,Ovos,Eggs,9,un,,21
-154,Pão de Forma,Sandwich Bread,9,un,,5
-155,Pão de Mistura,Mixed Bread,9,un,,5
-156,Pão de Centeio,Rye Bread,9,un,,5
-157,Pão Integral,Wholemeal Bread,9,un,,5
-158,Baguete,Baguette,9,un,,5
-159,Croissant,Croissant,9,un,,5
-160,Pão de Leite,Milk Bread,9,un,,7
-161,Carcaça,Portuguese Roll,9,un,,5
-162,Broa,Cornbread,9,un,,5
-163,Arroz Branco,White Rice,9,g,,365
-164,Arroz Integral,Brown Rice,9,g,,365
-165,Arroz Basmati,Basmati Rice,9,g,,365
-166,Esparguete,Spaghetti,9,g,,365
-167,Penne,Penne,9,g,,365
-168,Fusilli,Fusilli,9,g,,365
-169,Massa Lasanha,Lasagna Sheets,9,g,,365
-170,Aveia,Oats,9,g,,180
-171,Quinoa,Quinoa,9,g,,365
-172,Cuscuz,Couscous,9,g,,365
-173,Lentilhas,Lentils,9,g,,365
-174,Grão de Bico,Chickpeas,9,g,,365
-175,Feijão Preto,Black Beans,9,g,,365
-176,Feijão Encarnado,Red Kidney Beans,9,g,,365
-177,Conserva de Atum,Canned Tuna,9,un,,365
-178,Conserva de Sardinha,Canned Sardines,9,un,,365
-179,Conserva de Feijão,Canned Beans,9,un,,365
-180,Conserva de Milho,Canned Corn,9,un,,365
-181,Farinha de Trigo,Wheat Flour,9,g,,365
-182,Farinha Integral,Wholemeal Flour,9,g,,5
-183,Açúcar,Sugar,9,g,,730
-184,Açúcar Mascavado,Brown Sugar,9,g,,730
-185,Sal,Salt,9,g,,730
-186,Cereais de Pequeno-Almoço,Breakfast Cereal,9,g,,180
+1,Picanha (Vaca),Beef Rump (Picanha),1,g,https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80,5
+2,Bife (Vaca),Beef Steak,1,g,https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=600&q=80,5
+3,Costeleta de Vaca,Beef Rib,1,g,https://images.unsplash.com/photo-1546964124-0cce460f38ef?auto=format&fit=crop&w=600&q=80,5
+4,Novilho,Young Beef,1,g,https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=600&q=80,5
+5,Hambúrguer (Vaca),Beef Burger,1,g,https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80,5
+6,Carne Picada (Vaca),Ground Beef,1,g,https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=600&q=80,5
+7,Entrecosto (Porco),Pork Ribs,1,g,https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80,5
+8,Lombo de Porco,Pork Loin,1,g,https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=600&q=80,5
+9,Costeleta de Porco,Pork Chop,1,g,https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80,5
+10,Febras de Porco,Pork Slices,1,g,https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=600&q=80,5
+11,Carne Picada (Porco),Ground Pork,1,g,https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=600&q=80,5
+12,Peito de Frango,Chicken Breast,1,g,https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=600&q=80,5
+13,Coxa de Frango,Chicken Thigh,1,g,https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=600&q=80,5
+14,Asa de Frango,Chicken Wing,1,g,https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=600&q=80,5
+15,Frango Inteiro,Whole Chicken,1,un,https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80,5
+16,Peito de Peru,Turkey Breast,1,g,https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=600&q=80,5
+17,Pato,Duck,1,g,https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=600&q=80,5
+18,Borrego,Lamb,1,g,https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=600&q=80,5
+19,Vitela,Veal,1,g,https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80,5
+20,Fiambre,Ham,1,g,https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80,14
+21,Presunto,Cured Ham,1,g,https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80,14
+22,Chouriço,Chorizo,1,un,https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80,14
+23,Linguiça,Portuguese Sausage,1,un,https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80,14
+24,Salame,Salami,1,g,https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80,14
+25,Bacon,Bacon,1,g,https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80,14
+26,Mortadela,Mortadella,1,g,https://images.unsplash.com/photo-1624462966581-bc6d768cbce5?auto=format&fit=crop&w=600&q=80,14
+27,Bacalhau,Codfish,2,g,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,5
+28,Salmão,Salmon,2,g,https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80,5
+29,Atum Fresco,Fresh Tuna,2,g,https://images.unsplash.com/photo-1534604973900-c43ab4c2e0ab?auto=format&fit=crop&w=600&q=80,5
+30,Sardinha,Sardine,2,g,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,5
+31,Carapau,Atlantic Horse Mackerel,2,g,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,5
+32,Robalo,Sea Bass,2,g,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,5
+33,Dourada,Sea Bream,2,g,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,5
+34,Peixe-Espada,Black Scabbardfish,2,g,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,5
+35,Truta,Trout,2,g,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,5
+36,Polvo,Octopus,2,g,https://images.unsplash.com/photo-1545671913-b89ac1b4ac10?auto=format&fit=crop&w=600&q=80,5
+37,Lulas,Squid,2,g,https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=600&q=80,5
+38,Gambas,Prawns,2,g,https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80,5
+39,Camarão,Shrimp,2,g,https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=600&q=80,5
+40,Amêijoas,Clams,2,g,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,5
+41,Mexilhão,Mussels,2,g,https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=600&q=80,5
+42,Maçã,Apple,3,un,https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=600&q=80,7
+43,Banana,Banana,3,un,https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=80,7
+44,Laranja,Orange,3,un,https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=600&q=80,7
+45,Pera,Pear,3,un,https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=600&q=80,7
+46,Uva,Grapes,3,g,https://images.unsplash.com/photo-1537640538966-79f369143f8f?auto=format&fit=crop&w=600&q=80,7
+47,Morango,Strawberry,3,g,https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=600&q=80,7
+48,Melão,Melon,3,un,https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=600&q=80,7
+49,Melancia,Watermelon,3,un,https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80,365
+50,Ananás,Pineapple,3,un,https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=600&q=80,7
+51,Manga,Mango,3,un,https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80,7
+52,Kiwi,Kiwi,3,un,https://images.unsplash.com/photo-1585059895524-72359e06133a?auto=format&fit=crop&w=600&q=80,7
+53,Pêssego,Peach,3,un,https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80,7
+54,Ameixa,Plum,3,un,https://images.unsplash.com/photo-1603052875302-d376b7c0638a?auto=format&fit=crop&w=600&q=80,7
+55,Cereja,Cherry,3,g,https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=600&q=80,7
+56,Framboesa,Raspberry,3,g,https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=600&q=80,7
+57,Mirtilo,Blueberry,3,g,https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?auto=format&fit=crop&w=600&q=80,7
+58,Abacate,Avocado,3,un,https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80,7
+59,Limão,Lemon,3,un,https://images.unsplash.com/photo-1590502593747-42a996133562?auto=format&fit=crop&w=600&q=80,7
+60,Lima,Lime,3,un,https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=600&q=80,7
+61,Figo,Fig,3,un,https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=600&q=80,7
+62,Tomate,Tomato,4,un,https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&w=600&q=80,7
+63,Tomate Cherry,Cherry Tomato,4,g,https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&w=600&q=80,7
+64,Alface,Lettuce,4,g,https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?auto=format&fit=crop&w=600&q=80,7
+65,Cebola,Onion,4,un,https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=600&q=80,7
+66,Cenoura,Carrot,4,un,https://images.unsplash.com/photo-1453227588063-bb302b62f50b?auto=format&fit=crop&w=600&q=80,7
+67,Batata,Potato,4,un,https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=600&q=80,7
+68,Batata Doce,Sweet Potato,4,un,https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80,7
+69,Courgette,Zucchini,4,un,https://images.unsplash.com/photo-1506815444479-bfdb1e96c566?auto=format&fit=crop&w=600&q=80,7
+70,Beringela,Eggplant,4,un,https://images.unsplash.com/photo-1624462966581-bc6d768cbce5?auto=format&fit=crop&w=600&q=80,7
+71,Pimento Vermelho,Red Bell Pepper,4,un,https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&w=600&q=80,7
+72,Pimento Verde,Green Bell Pepper,4,un,https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80,7
+73,Pimento Amarelo,Yellow Bell Pepper,4,un,https://images.unsplash.com/photo-1584269600464-37b1b58a9fe7?auto=format&fit=crop&w=600&q=80,7
+74,Pepino,Cucumber,4,un,https://images.unsplash.com/photo-1610970881699-44a5587cabec?auto=format&fit=crop&w=600&q=80,7
+75,Brócolos,Broccoli,4,g,https://images.unsplash.com/photo-1453227588063-bb302b62f50b?auto=format&fit=crop&w=600&q=80,7
+76,Couve-Flor,Cauliflower,4,un,https://images.unsplash.com/photo-1568584711271-6c929fb49b60?auto=format&fit=crop&w=600&q=80,7
+77,Couve,Cabbage,4,g,https://images.unsplash.com/photo-1453227588063-bb302b62f50b?auto=format&fit=crop&w=600&q=80,7
+78,Espinafres,Spinach,4,g,https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=600&q=80,7
+79,Alho,Garlic,4,un,https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=600&q=80,7
+80,Alho Francês,Leek,4,un,https://images.unsplash.com/photo-1515471209610-dae1c92d8777?auto=format&fit=crop&w=600&q=80,7
+81,Cogumelos,Mushrooms,4,g,https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&w=600&q=80,7
+82,Ervilhas,Peas,4,g,https://images.unsplash.com/photo-1444492417251-9c84a5fa18e0?auto=format&fit=crop&w=600&q=80,7
+83,Feijão Verde,Green Beans,4,g,https://images.unsplash.com/photo-1444492417251-9c84a5fa18e0?auto=format&fit=crop&w=600&q=80,365
+84,Milho,Corn,4,un,https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80,7
+85,Abóbora,Pumpkin,4,un,https://images.unsplash.com/photo-1506815444479-bfdb1e96c566?auto=format&fit=crop&w=600&q=80,7
+86,Beterraba,Beetroot,4,un,https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80,7
+87,Espargo,Asparagus,4,g,https://images.unsplash.com/photo-1515471209610-dae1c92d8777?auto=format&fit=crop&w=600&q=80,7
+88,Nabo,Turnip,4,un,https://images.unsplash.com/photo-1506815444479-bfdb1e96c566?auto=format&fit=crop&w=600&q=80,7
+89,Aipo,Celery,4,un,https://images.unsplash.com/photo-1610970881699-44a5587cabec?auto=format&fit=crop&w=600&q=80,7
+90,Bolachas,Cookies,5,g,https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80,120
+91,Chocolate Negro,Dark Chocolate,5,g,https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=600&q=80,180
+92,Chocolate de Leite,Milk Chocolate,5,g,https://images.unsplash.com/photo-1511381939415-e44015466834?auto=format&fit=crop&w=600&q=80,180
+93,Chocolate Branco,White Chocolate,5,g,https://images.unsplash.com/photo-1587132137056-bfbf0166836e?auto=format&fit=crop&w=600&q=80,180
+94,Gomas,Gummy Candy,5,g,https://images.unsplash.com/photo-1581798459219-318e76aecc7b?auto=format&fit=crop&w=600&q=80,120
+95,Batatas Fritas (Snack),Crisps,5,g,https://images.unsplash.com/photo-1578849278619-e73505e9610f?auto=format&fit=crop&w=600&q=80,120
+96,Pipocas,Popcorn,5,g,https://images.unsplash.com/photo-1578849278619-e73505e9610f?auto=format&fit=crop&w=600&q=80,120
+97,Barras de Cereal,Cereal Bar,5,un,https://images.unsplash.com/photo-1568254183919-78a4f43a2877?auto=format&fit=crop&w=600&q=80,180
+98,Amendoim,Peanuts,5,g,https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=600&q=80,120
+99,Amêndoa,Almonds,5,g,https://images.unsplash.com/photo-1606923829579-0cb981a83e2e?auto=format&fit=crop&w=600&q=80,120
+100,Noz,Walnuts,5,g,https://images.unsplash.com/photo-1606923829579-0cb981a83e2e?auto=format&fit=crop&w=600&q=80,120
+101,Castanha de Caju,Cashews,5,g,https://images.unsplash.com/photo-1606923829579-0cb981a83e2e?auto=format&fit=crop&w=600&q=80,120
+102,Mel,Honey,5,g,https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=600&q=80,120
+103,Compota,Jam,5,g,https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?auto=format&fit=crop&w=600&q=80,120
+104,Água,Water,6,mL,https://images.unsplash.com/photo-1488415032361-b7e238421f1b?auto=format&fit=crop&w=600&q=80,365
+105,Água com Gás,Sparkling Water,6,mL,https://images.unsplash.com/photo-1551632436-cbf8dd35adfa?auto=format&fit=crop&w=600&q=80,365
+106,Sumo de Laranja,Orange Juice,6,mL,https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80,45
+107,Sumo de Maçã,Apple Juice,6,mL,https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80,45
+108,Sumo de Manga,Mango Juice,6,mL,https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&w=600&q=80,45
+109,Refrigerante Cola,Cola,6,mL,https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80,180
+110,Refrigerante Laranja,Orange Soda,6,mL,https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=600&q=80,180
+111,Café,Coffee,6,mL,https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80,7
+112,Café Descafeinado,Decaf Coffee,6,mL,https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80,7
+113,Chá Verde,Green Tea,6,mL,https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=600&q=80,30
+114,Chá Preto,Black Tea,6,mL,https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80,30
+115,Infusão,Herbal Tea,6,mL,https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80,30
+116,Cerveja,Beer,6,mL,https://images.unsplash.com/photo-1532634922-8fe0b757fb13?auto=format&fit=crop&w=600&q=80,120
+117,Vinho Tinto,Red Wine,6,mL,https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=600&q=80,180
+118,Vinho Branco,White Wine,6,mL,https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=600&q=80,180
+119,Vinho Verde,Vinho Verde,6,mL,https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=600&q=80,180
+120,Bebida Energética,Energy Drink,6,mL,https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80,180
+121,Azeite,Olive Oil,7,mL,https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80,365
+122,Óleo Vegetal,Vegetable Oil,7,mL,https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80,365
+123,Óleo de Girassol,Sunflower Oil,7,mL,https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80,365
+124,Óleo de Coco,Coconut Oil,7,mL,https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80,365
+125,Molho de Tomate,Tomato Sauce,7,mL,https://images.unsplash.com/photo-1607532941433-304659e8198a?auto=format&fit=crop&w=600&q=80,14
+126,Ketchup,Ketchup,7,g,https://images.unsplash.com/photo-1607349913338-fca6f7fc42d0?auto=format&fit=crop&w=600&q=80,180
+127,Maionese,Mayonnaise,7,g,https://images.unsplash.com/photo-1553456558-aff63285bdd1?auto=format&fit=crop&w=600&q=80,90
+128,Mostarda,Mustard,7,g,https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=600&q=80,365
+129,Molho de Soja,Soy Sauce,7,mL,https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80,730
+130,Molho Inglês,Worcestershire Sauce,7,mL,https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80,730
+131,Vinagre,Vinegar,7,mL,https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80,730
+132,Molho Piri-Piri,Piri-Piri Sauce,7,mL,https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=600&q=80,365
+133,Pesto,Pesto,7,g,https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=600&q=80,14
+134,Sopa de Legumes,Vegetable Soup,7,mL,https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80,7
+135,Sopa de Tomate,Tomato Soup,7,mL,https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80,7
+136,Caldo de Carne,Beef Broth,7,mL,https://images.unsplash.com/photo-1607532941433-304659e8198a?auto=format&fit=crop&w=600&q=80,7
+137,Leite Gordo,Whole Milk,8,L,https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=600&q=80,7
+138,Leite Meio-Gordo,Semi-Skimmed Milk,8,L,https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80,7
+139,Leite Magro,Skimmed Milk,8,L,https://images.unsplash.com/photo-1559561853-08451507cbe7?auto=format&fit=crop&w=600&q=80,7
+140,Leite sem Lactose,Lactose-Free Milk,8,L,https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80,7
+141,Iogurte Natural,Plain Yogurt,8,un,https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80,7
+142,Iogurte Grego,Greek Yogurt,8,un,https://images.unsplash.com/photo-1553456558-aff63285bdd1?auto=format&fit=crop&w=600&q=80,7
+143,Iogurte de Fruta,Fruit Yogurt,8,un,https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80,7
+144,Queijo Flamengo,Edam Cheese,8,g,https://images.unsplash.com/photo-1559561853-08451507cbe7?auto=format&fit=crop&w=600&q=80,21
+145,Queijo Mozzarella,Mozzarella,8,g,https://images.unsplash.com/photo-1559561853-08451507cbe7?auto=format&fit=crop&w=600&q=80,21
+146,Queijo Parmesão,Parmesan,8,g,https://images.unsplash.com/photo-1608686207856-001b95cf60ca?auto=format&fit=crop&w=600&q=80,21
+147,Queijo Brie,Brie,8,g,https://images.unsplash.com/photo-1626804475315-9644b37a2fe4?auto=format&fit=crop&w=600&q=80,21
+148,Queijo Cheddar,Cheddar,8,g,https://images.unsplash.com/photo-1626804475315-9644b37a2fe4?auto=format&fit=crop&w=600&q=80,21
+149,Queijo Fresco,Fresh Cheese,8,un,https://images.unsplash.com/photo-1559561853-08451507cbe7?auto=format&fit=crop&w=600&q=80,21
+150,Requeijão,Ricotta,8,un,https://images.unsplash.com/photo-1559561853-08451507cbe7?auto=format&fit=crop&w=600&q=80,7
+151,Manteiga,Butter,8,g,https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=600&q=80,60
+152,Natas,Cream,8,mL,https://images.unsplash.com/photo-1553456558-aff63285bdd1?auto=format&fit=crop&w=600&q=80,7
+153,Ovos,Eggs,9,un,https://images.unsplash.com/photo-1516448620398-c5f44bf9f441?auto=format&fit=crop&w=600&q=80,21
+154,Pão de Forma,Sandwich Bread,9,un,https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80,5
+155,Pão de Mistura,Mixed Bread,9,un,https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80,5
+156,Pão de Centeio,Rye Bread,9,un,https://images.unsplash.com/photo-1534620808146-d33bb39128b2?auto=format&fit=crop&w=600&q=80,5
+157,Pão Integral,Wholemeal Bread,9,un,https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=80,5
+158,Baguete,Baguette,9,un,https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=600&q=80,5
+159,Croissant,Croissant,9,un,https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80,5
+160,Pão de Leite,Milk Bread,9,un,https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80,7
+161,Carcaça,Portuguese Roll,9,un,https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80,5
+162,Broa,Cornbread,9,un,https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80,5
+163,Arroz Branco,White Rice,9,g,https://images.unsplash.com/photo-1743674452796-ad8d0cf38005?auto=format&fit=crop&w=600&q=80,365
+164,Arroz Integral,Brown Rice,9,g,https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&q=80,365
+165,Arroz Basmati,Basmati Rice,9,g,https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&q=80,365
+166,Esparguete,Spaghetti,9,g,https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=600&q=80,365
+167,Penne,Penne,9,g,https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=600&q=80,365
+168,Fusilli,Fusilli,9,g,https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=600&q=80,365
+169,Massa Lasanha,Lasagna Sheets,9,g,https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80,365
+170,Aveia,Oats,9,g,https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=80,180
+171,Quinoa,Quinoa,9,g,https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=80,365
+172,Cuscuz,Couscous,9,g,https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=600&q=80,365
+173,Lentilhas,Lentils,9,g,https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&q=80,365
+174,Grão de Bico,Chickpeas,9,g,https://images.unsplash.com/photo-1515471209610-dae1c92d8777?auto=format&fit=crop&w=600&q=80,365
+175,Feijão Preto,Black Beans,9,g,https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&q=80,365
+176,Feijão Encarnado,Red Kidney Beans,9,g,https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&q=80,365
+177,Conserva de Atum,Canned Tuna,9,un,https://images.unsplash.com/photo-1534604973900-c43ab4c2e0ab?auto=format&fit=crop&w=600&q=80,365
+178,Conserva de Sardinha,Canned Sardines,9,un,https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80,365
+179,Conserva de Feijão,Canned Beans,9,un,https://images.unsplash.com/photo-1516685018646-549198525c1b?auto=format&fit=crop&w=600&q=80,365
+180,Conserva de Milho,Canned Corn,9,un,https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80,365
+181,Farinha de Trigo,Wheat Flour,9,g,https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80,365
+182,Farinha Integral,Wholemeal Flour,9,g,https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80,5
+183,Açúcar,Sugar,9,g,https://images.unsplash.com/photo-1581798459219-318e76aecc7b?auto=format&fit=crop&w=600&q=80,730
+184,Açúcar Mascavado,Brown Sugar,9,g,https://images.unsplash.com/photo-1581798459219-318e76aecc7b?auto=format&fit=crop&w=600&q=80,730
+185,Sal,Salt,9,g,https://images.unsplash.com/photo-1769259398041-516cd768c62d?auto=format&fit=crop&w=600&q=80,730
+186,Cereais de Pequeno-Almoço,Breakfast Cereal,9,g,https://images.unsplash.com/photo-1568254183919-78a4f43a2877?auto=format&fit=crop&w=600&q=80,180
