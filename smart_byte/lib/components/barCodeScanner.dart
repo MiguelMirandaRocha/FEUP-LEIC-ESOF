@@ -419,55 +419,107 @@ class _BarCodeState extends State<BarCode> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ElevatedButton.icon(
-                      onPressed: () => _scanBarcode(catalog),
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: const Text('Open Scanner'),
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        textStyle: const TextStyle(fontSize: 18),
+                    Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Column(
+                          children: [
+                            // Main Scanner Button
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton.icon(
+                                onPressed: () => _scanBarcode(catalog),
+                                icon: const Icon(Icons.qr_code_scanner, size: 28),
+                                label: const Text('Scan Barcode'),
+                                style: FilledButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 20),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            
+                            // Manual Input Row
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: _manualInputController,
+                                    decoration: InputDecoration(
+                                      labelText: 'Enter barcode',
+                                      prefixIcon: const Icon(Icons.numbers),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                                    ),
+                                    keyboardType: TextInputType.number,
+                                    onSubmitted: (val) {
+                                      if (val.isNotEmpty) _processBarcode(val, catalog);
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                FilledButton.tonal(
+                                  onPressed: () {
+                                    if (_manualInputController.text.isNotEmpty) {
+                                      _processBarcode(_manualInputController.text, catalog);
+                                    }
+                                  },
+                                  style: FilledButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  ),
+                                  child: const Text('Search', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ),
+                              ],
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16.0),
+                              child: Row(
+                                children: [
+                                  Expanded(child: Divider()),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: 16.0),
+                                    child: Text('OR', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+                                  ),
+                                  Expanded(child: Divider()),
+                                ],
+                              ),
+                            ),
+                            
+                            // Manual Item Entry
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: _enterItemManually,
+                                icon: const Icon(Icons.edit_note),
+                                label: const Text('Enter item manually without barcode'),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 30),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _manualInputController,
-                            decoration: const InputDecoration(
-                              labelText: 'Or enter barcode manually',
-                              border: OutlineInputBorder(),
-                            ),
-                            keyboardType: TextInputType.number,
-                            onSubmitted: (val) {
-                              if (val.isNotEmpty) _processBarcode(val, catalog);
-                            },
-                          ),
+                    const SizedBox(height: 24),
+                    if (_scanResult != 'Unknown' && _scanResult != 'Manual') ...[
+                      Text(
+                        'Scanned: $_scanResult',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).primaryColor,
                         ),
-                        const SizedBox(width: 10),
-                        ElevatedButton(
-                          onPressed: () {
-                            if (_manualInputController.text.isNotEmpty) {
-                              _processBarcode(_manualInputController.text, catalog);
-                            }
-                          },
-                          child: const Text('Search'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton.icon(
-                      onPressed: _enterItemManually,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Enter item Manually'),
-                    ),
-                    const SizedBox(height: 30),
-                    Text(
-                      'Scan Result: $_scanResult',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 20),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     if (_isLoading) const Center(child: CircularProgressIndicator()),
                     if (_errorMessage != null) ...[
                       Text(
@@ -755,8 +807,7 @@ class _BarCodeState extends State<BarCode> {
                                               _quantity,
                                               _parseAmount(),
                                               _scanResult,
-                                              _product!.imageFrontUrl,
-                                              _product!.toJson(),
+                                              _product != null ? _product!.toJson() : null,
                                             );
                                             if (mounted) {
                                               ScaffoldMessenger.of(context).showSnackBar(
@@ -837,6 +888,7 @@ class _CreateCustomIngredientDialogState extends State<_CreateCustomIngredientDi
   final _shelf = TextEditingController();
   final _image = TextEditingController();
   bool _saving = false;
+  String? _submitError;
 
   List<IngredientTag>? _tags;
   List<String>? _unitsList;
@@ -941,7 +993,10 @@ class _CreateCustomIngredientDialogState extends State<_CreateCustomIngredientDi
     final tag = _selectedTagId!;
     final shelf = _parseOptionalPositiveInt(_shelf.text);
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _submitError = null;
+    });
     try {
       final catalog = await widget.ingredientTypesService
           .loadCatalogForCustomIngredientUniqueness(widget.userId);
@@ -962,9 +1017,7 @@ class _CreateCustomIngredientDialogState extends State<_CreateCustomIngredientDi
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e')),
-      );
+      setState(() => _submitError = e.toString());
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -985,6 +1038,28 @@ class _CreateCustomIngredientDialogState extends State<_CreateCustomIngredientDi
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (_submitError != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.error_outline, color: Theme.of(context).colorScheme.onErrorContainer),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _submitError!.replaceAll('Bad state: ', ''),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (_pickerLoadError != null) ...[
                 Text(
                   'Aviso: não foi possível carregar categorias do servidor; a usar valores locais. ($_pickerLoadError)',
