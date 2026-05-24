@@ -238,7 +238,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     int quantity,
     double? amount,
     String? barcode,
-    String? imageUrl,
     Map<String, dynamic>? sourceProductData,
   ) async {
     try {
@@ -249,7 +248,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         quantity: quantity,
         amount: amount,
         barcode: barcode,
-        imageFrontUrl: imageUrl,
         sourceProductData: sourceProductData,
         source: 'scan',
       );

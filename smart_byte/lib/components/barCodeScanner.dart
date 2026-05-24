@@ -38,7 +38,6 @@ class BarCode extends StatefulWidget {
     int quantity,
     double? amount,
     String? barcode,
-    String? imageUrl,
     Map<String, dynamic>? sourceProductData,
   )? onAddToMyFoods;
 
