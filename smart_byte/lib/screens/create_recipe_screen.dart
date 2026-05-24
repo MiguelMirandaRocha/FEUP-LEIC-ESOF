@@ -53,6 +53,15 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   final TextEditingController _image = TextEditingController();
   late final TextEditingController _portionsController;
 
+  // Macro controllers
+  final TextEditingController _calories = TextEditingController();
+  final TextEditingController _protein = TextEditingController();
+  final TextEditingController _carbs = TextEditingController();
+  final TextEditingController _fat = TextEditingController();
+  final TextEditingController _fiber = TextEditingController();
+  final TextEditingController _sugar = TextEditingController();
+  final TextEditingController _sodium = TextEditingController();
+
   String _difficulty = 'medio';
   int _portions = 1;
 
@@ -94,6 +103,17 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
         (r.steps.isEmpty ? [''] : r.steps)
             .map((s) => TextEditingController(text: s)),
       );
+
+    if (r.macros != null) {
+      final m = r.macros!;
+      if (m.caloriesK != null) _calories.text = _fmt(m.caloriesK!);
+      if (m.proteinG != null) _protein.text = _fmt(m.proteinG!);
+      if (m.carbsG != null)   _carbs.text   = _fmt(m.carbsG!);
+      if (m.fatG != null)     _fat.text     = _fmt(m.fatG!);
+      if (m.fiberG != null)   _fiber.text   = _fmt(m.fiberG!);
+      if (m.sugarG != null)   _sugar.text   = _fmt(m.sugarG!);
+      if (m.saltMg != null) _sodium.text  = _fmt(m.saltMg!);
+    }
   }
 
   @override
@@ -103,6 +123,13 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     _estimatedTime.dispose();
     _image.dispose();
     _portionsController.dispose();
+    _calories.dispose();
+    _protein.dispose();
+    _carbs.dispose();
+    _fat.dispose();
+    _fiber.dispose();
+    _sugar.dispose();
+    _sodium.dispose();
     for (final c in _steps) {
       c.dispose();
     }
@@ -286,6 +313,16 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     return null;
   }
 
+  double? _parseField(TextEditingController c) {
+    final s = c.text.trim().replaceAll(',', '.');
+    if (s.isEmpty) return null;
+    final v = double.tryParse(s);
+    return (v != null && v >= 0) ? v : null;
+  }
+
+  String _fmt(double v) =>
+      (v % 1 == 0) ? v.toInt().toString() : v.toStringAsFixed(1);
+
   Future<void> _save(List<IngredientType> catalog) async {
     if (_saving) return;
     final uid = widget.userIdOverride ?? FirebaseAuth.instance.currentUser?.uid;
@@ -303,6 +340,16 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       final steps =
           _steps.map((c) => c.text.trim()).where((s) => s.isNotEmpty).toList();
 
+      final macrosMap = <String, dynamic>{
+        if (_parseField(_calories) != null) 'calories': _parseField(_calories),
+        if (_parseField(_protein)  != null) 'proteinG': _parseField(_protein),
+        if (_parseField(_carbs)    != null) 'carbsG':   _parseField(_carbs),
+        if (_parseField(_fat)      != null) 'fatG':     _parseField(_fat),
+        if (_parseField(_fiber)    != null) 'fiberG':   _parseField(_fiber),
+        if (_parseField(_sugar)    != null) 'sugarG':   _parseField(_sugar),
+        if (_parseField(_sodium)   != null) 'sodiumMg': _parseField(_sodium),
+      };
+
       final recipeJson = <String, dynamic>{
         'title': _title.text.trim(),
         'description': _description.text.trim(),
@@ -311,7 +358,8 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
         'portions': _portions,
         'ingredients': _ingredients.map((e) => e.toJson()).toList(),
         'steps': steps,
-        ...?(_image.text.trim().isNotEmpty ? {'image': _image.text.trim()} : null),
+        if (_image.text.trim().isNotEmpty) 'image': _image.text.trim(),
+        if (macrosMap.isNotEmpty) 'macros': macrosMap,
       };
 
       if (widget.onSaveRecipe != null) {
@@ -539,6 +587,49 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                 ),
               ),
               const SizedBox(height: 20),
+              Text(
+                'Informação Nutricional (por porção, opcional)',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    children: [
+                      _macroField(_calories, 'Calorias', 'kcal'),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: _macroField(_protein, 'Proteína', 'g')),
+                          const SizedBox(width: 10),
+                          Expanded(child: _macroField(_carbs, 'Hidratos', 'g')),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: _macroField(_fat, 'Gordura', 'g')),
+                          const SizedBox(width: 10),
+                          Expanded(child: _macroField(_fiber, 'Fibra', 'g')),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(child: _macroField(_sugar, 'Açúcar', 'g')),
+                          const SizedBox(width: 10),
+                          Expanded(child: _macroField(_sodium, 'Sódio', 'mg')),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
               FilledButton(
                 onPressed: _saving ? null : () => _save(catalog),
                 child: Text(
@@ -550,6 +641,22 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _macroField(
+    TextEditingController controller,
+    String label,
+    String unit,
+  ) {
+    return TextField(
+      controller: controller,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixText: unit,
+        border: const OutlineInputBorder(),
       ),
     );
   }
@@ -572,5 +679,3 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     return parts.isEmpty ? '—' : parts.join(' · ');
   }
 }
-
-

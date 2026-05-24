@@ -18,6 +18,15 @@
       "Deita os ovos e, quando começarem a firmar, junta o queijo fresco em pedaços.",
       "Dobra a omelete e cozinha mais 1–2 minutos. Serve de imediato."
     ],
+    "macros": {
+      "calories": 280,
+      "proteinG": 18,
+      "carbsG": 2,
+      "fatG": 22,
+      "fiberG": 0,
+      "sugarG": 1,
+      "sodiumMg": 380
+    },
     "image": null
   },
   {
@@ -40,6 +49,15 @@
       "Bate os ovos e deita na frigideira.",
       "Cozinha em lume médio até firmar e dobra para servir."
     ],
+    "macros": {
+      "calories": 220,
+      "proteinG": 15,
+      "carbsG": 6,
+      "fatG": 15,
+      "fiberG": 2,
+      "sugarG": 3,
+      "sodiumMg": 320
+    },
     "image": null
   },
   {
@@ -60,6 +78,15 @@
       "Coloca fiambre e queijo entre duas fatias.",
       "Tosta numa sanduicheira/frigideira até dourar e o queijo derreter."
     ],
+    "macros": {
+      "calories": 380,
+      "proteinG": 20,
+      "carbsG": 30,
+      "fatG": 18,
+      "fiberG": 1,
+      "sugarG": 3,
+      "sodiumMg": 750
+    },
     "image": null
   },
   {
@@ -81,6 +108,15 @@
       "Tempera com sal, azeite e sumo de limão.",
       "Mistura e deixa repousar 2 minutos antes de servir."
     ],
+    "macros": {
+      "calories": 90,
+      "proteinG": 2,
+      "carbsG": 10,
+      "fatG": 6,
+      "fiberG": 2,
+      "sugarG": 6,
+      "sodiumMg": 180
+    },
     "image": null
   },
   {
@@ -105,6 +141,15 @@
       "Junta o molho de tomate e o atum escorrido, e deixa apurar 5 minutos.",
       "Envolve a massa no molho e serve."
     ],
+    "macros": {
+      "calories": 420,
+      "proteinG": 28,
+      "carbsG": 52,
+      "fatG": 9,
+      "fiberG": 3,
+      "sugarG": 5,
+      "sodiumMg": 480
+    },
     "image": null
   },
   {
@@ -126,6 +171,15 @@
       "Escorre e envolve com pesto.",
       "Finaliza com parmesão ralado e um fio de azeite."
     ],
+    "macros": {
+      "calories": 480,
+      "proteinG": 14,
+      "carbsG": 55,
+      "fatG": 23,
+      "fiberG": 3,
+      "sugarG": 3,
+      "sodiumMg": 420
+    },
     "image": null
   },
   {
@@ -151,6 +205,15 @@
       "Junta cenoura, pimento e courgette e cozinha até ficar tenro.",
       "Envolve a massa, ajusta o sal e serve."
     ],
+    "macros": {
+      "calories": 380,
+      "proteinG": 12,
+      "carbsG": 62,
+      "fatG": 9,
+      "fiberG": 5,
+      "sugarG": 7,
+      "sodiumMg": 280
+    },
     "image": null
   },
   {
@@ -175,6 +238,15 @@
       "Adiciona a cenoura em cubos e o arroz; envolve 1 minuto.",
       "Cobre com água, tempera com sal e cozinha até o arroz estar no ponto."
     ],
+    "macros": {
+      "calories": 420,
+      "proteinG": 30,
+      "carbsG": 52,
+      "fatG": 8,
+      "fiberG": 2,
+      "sugarG": 2,
+      "sodiumMg": 350
+    },
     "image": null
   },
   {
@@ -198,6 +270,15 @@
       "Fazer a salada com alface e tomate e temperar com azeite e limão.",
       "Servir o frango com a salada."
     ],
+    "macros": {
+      "calories": 280,
+      "proteinG": 36,
+      "carbsG": 6,
+      "fatG": 12,
+      "fiberG": 2,
+      "sugarG": 4,
+      "sodiumMg": 320
+    },
     "image": null
   },
   {
@@ -220,6 +301,15 @@
       "Junta o salmão, tempera com sal e sumo de limão.",
       "Assa mais 12–15 minutos e serve."
     ],
+    "macros": {
+      "calories": 480,
+      "proteinG": 34,
+      "carbsG": 38,
+      "fatG": 18,
+      "fiberG": 3,
+      "sugarG": 2,
+      "sodiumMg": 380
+    },
     "image": null
   },
   {
@@ -242,6 +332,15 @@
       "Coloca o bacalhau por cima.",
       "Leva ao forno 30–35 minutos até dourar e cozinhar."
     ],
+    "macros": {
+      "calories": 380,
+      "proteinG": 32,
+      "carbsG": 38,
+      "fatG": 10,
+      "fiberG": 3,
+      "sugarG": 3,
+      "sodiumMg": 820
+    },
     "image": null
   },
   {
@@ -266,6 +365,15 @@
       "Junta batata, cenoura e courgette; cobre com água e tempera com sal.",
       "Cozinha até ficar macio e tritura. Ajusta o tempero."
     ],
+    "macros": {
+      "calories": 160,
+      "proteinG": 3,
+      "carbsG": 28,
+      "fatG": 5,
+      "fiberG": 4,
+      "sugarG": 5,
+      "sodiumMg": 280
+    },
     "image": null
   },
   {
@@ -288,6 +396,15 @@
       "Pica tomate e cebola.",
       "Mistura tudo e tempera com azeite, limão e sal."
     ],
+    "macros": {
+      "calories": 280,
+      "proteinG": 11,
+      "carbsG": 32,
+      "fatG": 12,
+      "fiberG": 8,
+      "sugarG": 6,
+      "sodiumMg": 320
+    },
     "image": null
   },
   {
@@ -311,6 +428,15 @@
       "Adiciona os espinafres e deixa murchar.",
       "Ajusta o sal e serve (podes juntar água se quiseres mais molho)."
     ],
+    "macros": {
+      "calories": 260,
+      "proteinG": 12,
+      "carbsG": 30,
+      "fatG": 10,
+      "fiberG": 8,
+      "sugarG": 4,
+      "sodiumMg": 340
+    },
     "image": null
   },
   {
@@ -333,6 +459,15 @@
       "Aquece uma frigideira e unge com um pouco de manteiga.",
       "Cozinha pequenas porções de massa 1–2 minutos por lado."
     ],
+    "macros": {
+      "calories": 420,
+      "proteinG": 14,
+      "carbsG": 62,
+      "fatG": 12,
+      "fiberG": 2,
+      "sugarG": 8,
+      "sodiumMg": 220
+    },
     "image": null
   },
   {
@@ -353,6 +488,15 @@
       "Junta a fruta cortada.",
       "Finaliza com um fio de mel."
     ],
+    "macros": {
+      "calories": 220,
+      "proteinG": 6,
+      "carbsG": 42,
+      "fatG": 3,
+      "fiberG": 3,
+      "sugarG": 32,
+      "sodiumMg": 80
+    },
     "image": null
   },
   {
@@ -372,6 +516,15 @@
       "Barra com um pouco de manteiga (opcional).",
       "Junta compota e serve."
     ],
+    "macros": {
+      "calories": 280,
+      "proteinG": 6,
+      "carbsG": 48,
+      "fatG": 8,
+      "fiberG": 2,
+      "sugarG": 18,
+      "sodiumMg": 320
+    },
     "image": null
   },
   {
@@ -395,6 +548,15 @@
       "Adiciona água e sal e cozinha até o arroz estar quase pronto.",
       "Junta o feijão e termina a cozedura por mais 5 minutos."
     ],
+    "macros": {
+      "calories": 360,
+      "proteinG": 12,
+      "carbsG": 64,
+      "fatG": 6,
+      "fiberG": 6,
+      "sugarG": 2,
+      "sodiumMg": 280
+    },
     "image": null
   },
   {
@@ -418,6 +580,15 @@
       "Escorre o atum e junta à salada.",
       "Tempera com azeite, limão e sal e serve."
     ],
+    "macros": {
+      "calories": 220,
+      "proteinG": 22,
+      "carbsG": 8,
+      "fatG": 10,
+      "fiberG": 2,
+      "sugarG": 4,
+      "sodiumMg": 420
+    },
     "image": null
   },
   {
@@ -444,7 +615,15 @@
       "Num tabuleiro, alterna camadas de lasanha, molho e mozzarella.",
       "Leva ao forno 25–30 minutos até borbulhar e dourar."
     ],
+    "macros": {
+      "calories": 580,
+      "proteinG": 36,
+      "carbsG": 42,
+      "fatG": 28,
+      "fiberG": 3,
+      "sugarG": 6,
+      "sodiumMg": 620
+    },
     "image": null
   }
 ]
-

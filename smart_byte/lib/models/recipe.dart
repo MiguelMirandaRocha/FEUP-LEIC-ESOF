@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:smart_byte/models/macros.dart';
 
 class RecipeIngredient {
   const RecipeIngredient({
@@ -36,6 +37,7 @@ class RecipeIngredient {
       };
 }
 
+
 /// Global recipe document: `recipes/{recipeId}`.
 ///
 /// This model is intentionally simple: it stores only foreign keys to
@@ -56,6 +58,7 @@ class Recipe {
     this.ownerId,
     this.createdAt,
     this.updatedAt,
+    this.macros,
   });
 
   final String id;
@@ -77,6 +80,8 @@ class Recipe {
 
   final DateTime? createdAt;
   final DateTime? updatedAt;
+
+  final RecipeMacros? macros;
 
   bool get isCustom => (source ?? '').toLowerCase() == 'custom';
 
@@ -123,6 +128,11 @@ class Recipe {
         ? stepsRaw.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
         : const <String>[];
 
+    final macrosRaw = d['macros'];
+    final macros = (macrosRaw is Map)
+        ? RecipeMacros.fromJson(macrosRaw.cast<String, dynamic>())
+        : null;
+
     return Recipe(
       id: doc.id,
       title: (d['title'] as String?)?.trim().isNotEmpty == true
@@ -134,6 +144,7 @@ class Recipe {
       portions: (d['portions'] as num?)?.toInt() ?? 0,
       ingredients: resolvedIngredients,
       steps: steps,
+      macros: macros,
       image: (d['image'] as String?)?.trim().isNotEmpty == true
           ? (d['image'] as String).trim()
           : null,
