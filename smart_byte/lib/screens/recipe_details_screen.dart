@@ -192,6 +192,22 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                       ? r.macros!.scaled(r.portions)
                       : r.macros!,
                 ),
+              ] else ...[
+                const SizedBox(height: 20),
+                Text(
+                  'Informação Nutricional',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Nutritional information is currently unavailable for this recipe.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontStyle: FontStyle.italic,
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                ),
               ],
 
               const SizedBox(height: 20),
