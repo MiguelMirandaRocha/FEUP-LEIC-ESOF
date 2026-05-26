@@ -283,17 +283,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             onPressed: () => FirebaseAuth.instance.signOut(),
           ),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
-            Tab(icon: Icon(Icons.calendar_month), text: 'Calendar'),
-            Tab(icon: Icon(Icons.restaurant_menu), text: 'Receitas'),
-            Tab(icon: Icon(Icons.kitchen), text: 'Pantry'),
-          ],
-        ),
       ),
       body: SafeArea(
+        bottom: false,
         child: TabBarView(
           controller: _tabController,
           children: [
@@ -311,6 +303,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             const RecipeSuggestionsScreen(),
             PantryTab(userFoodsService: _userFoodsService, initialExpiryFilter: widget.initialPantryFilter),
           ],
+        ),
+      ),
+      bottomNavigationBar: ColoredBox(
+        color: Theme.of(context).colorScheme.inversePrimary,
+        child: SafeArea(
+          top: false,
+          child: TabBar(
+            controller: _tabController,
+            tabs: const [
+              Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
+              Tab(icon: Icon(Icons.calendar_month), text: 'Calendar'),
+              Tab(icon: Icon(Icons.restaurant_menu), text: 'Receitas'),
+              Tab(icon: Icon(Icons.kitchen), text: 'Pantry'),
+            ],
+          ),
         ),
       ),
     );
