@@ -13,6 +13,7 @@ import '../utils/ingredient_type_matcher.dart';
 import '../services/ingredient_types_service.dart';
 import '../services/barcode_api_service.dart';
 import '../services/user_custom_ingredient_types_service.dart';
+import '../theme/app_theme.dart';
 
 class BarCode extends StatefulWidget {
   const BarCode({
@@ -56,7 +57,10 @@ class _BarCodeState extends State<BarCode> {
   int _quantity = 1;
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _brandController = TextEditingController();
-  final TextEditingController _manualInputController = TextEditingController();
+  final TextEditingController _ingredientSearchController = TextEditingController();
+  final TextEditingController _barcodeEntryController = TextEditingController();
+  final FocusNode _ingredientSearchFocus = FocusNode();
+  final FocusNode _barcodeEntryFocus = FocusNode();
 
   void _showPermissionDialog() {
     showDialog(
@@ -78,7 +82,9 @@ class _BarCodeState extends State<BarCode> {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              _focusManualInput();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _ingredientSearchFocus.requestFocus();
+              });
             },
             child: const Text('Add manually'),
           ),
@@ -86,13 +92,6 @@ class _BarCodeState extends State<BarCode> {
       ),
     );
   }
-  void _focusManualInput() {
-    FocusScope.of(context).unfocus();
-
-    //havia some coisa que alguém estava a fazer de mudar onde é que se adicionava or something
-    //se não suponho que isto n tem de fazer mais nada já que a parte de adicionar está ali
-  }
-
   Future<bool> _handleCameraPermission() async {
   final status = await Permission.camera.status;
 
@@ -169,7 +168,7 @@ class _BarCodeState extends State<BarCode> {
       _quantity = 1;
       _amountController.clear();
       _brandController.clear();
-      _userPickedExpiry = null;
+      _ingredientSearchController.clear();
     });
     _fetchProductInfo(barcode, catalog);
   }
@@ -183,24 +182,9 @@ class _BarCodeState extends State<BarCode> {
       _amountController.clear();
       _brandController.clear();
       _errorMessage = null;
-    });
-  }
-
-  void _enterItemManually() {
-    setState(() {
-      _scanResult = 'Manual';
-      _product = Product()
-        ..barcode = ''
-        ..productName = ''
-        ..brands = ''
-        ..expirationDate = '';
-      _matchedIngredient = null;
-      _errorMessage = null;
-      _isLoading = false;
-      _brandController.clear();
-      _amountController.clear();
-      _quantity = 1;
-      _userPickedExpiry = null;
+      _ingredientSearchController.clear();
+      _barcodeEntryController.clear();
+      _scanResult = 'Unknown';
     });
   }
 
@@ -254,11 +238,16 @@ class _BarCodeState extends State<BarCode> {
     });
 
     if (picked.isBefore(today)) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar(); 
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      final cs = Theme.of(context).colorScheme;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Aviso: A data selecionada já passou!'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: Text(
+            'Aviso: A data selecionada já passou!',
+            style: TextStyle(color: cs.onTertiaryContainer),
+          ),
+          backgroundColor: cs.tertiaryContainer,
+          behavior: SnackBarBehavior.floating,
         ),
       );
     }
@@ -302,10 +291,16 @@ class _BarCodeState extends State<BarCode> {
           _matchedIngredient = ing;
           _userPickedExpiry = defaultExpiry;
           _isLoading = false;
-          
+
           if (p != null) {
             _brandController.text = (p.brands ?? '').trim();
-            
+            if (ing != null) {
+              _ingredientSearchController.text =
+                  '${ing.namePt} — ${ing.nameEn} (${ing.units})';
+            } else {
+              _ingredientSearchController.text = (p.productName ?? '').trim();
+            }
+
             // Pre-fill expiry suggestion if no API date provided
             if (p.expirationDate == null || p.expirationDate!.isEmpty) {
               if (ing != null) {
@@ -315,24 +310,26 @@ class _BarCodeState extends State<BarCode> {
                 }
               }
             }
+          } else {
+            _ingredientSearchController.clear();
           }
         });
         _prefillAmountFromProduct();
       } else {
         setState(() {
-          _errorMessage = 'Unrecognized Barcode';
+          _errorMessage = 'Código de barras não reconhecido';
           _isLoading = false;
         });
       }
     } catch (e) {
-      String errorMessage = 'An unexpected error occurred.';
+      String errorMessage = 'Ocorreu um erro inesperado.';
       final eStr = e.toString();
       if (eStr.contains('SocketException') || eStr.contains('Failed host lookup')) {
-        errorMessage = 'No internet connection.';
+        errorMessage = 'Sem ligação à internet.';
       } else if (eStr.contains('TimeoutException')) {
-        errorMessage = 'Connection Error';
+        errorMessage = 'Erro de ligação.';
       } else if (eStr.contains('FormatException')) {
-        errorMessage = 'Invalid data received.';
+        errorMessage = 'Dados inválidos.';
       }
 
       setState(() {
@@ -344,13 +341,35 @@ class _BarCodeState extends State<BarCode> {
 
   @override
   void dispose() {
-    _manualInputController.dispose();
+    _ingredientSearchFocus.dispose();
+    _barcodeEntryFocus.dispose();
+    _ingredientSearchController.dispose();
+    _barcodeEntryController.dispose();
     _amountController.dispose();
     _brandController.dispose();
     super.dispose();
   }
 
   bool get _canAddToPantry => _matchedIngredient != null && _userPickedExpiry != null;
+
+  bool get _hasResolvedExpiry {
+    final api = _product?.expirationDate?.trim();
+    if (api != null && api.isNotEmpty) return true;
+    return _userPickedExpiry != null;
+  }
+
+  String _resolvedExpiryForSubmit() {
+    final api = _product?.expirationDate?.trim();
+    if (api != null && api.isNotEmpty) return api;
+    return _formatExpiry(_userPickedExpiry!);
+  }
+
+  String get _expiryDisplayLabel {
+    final api = _product?.expirationDate?.trim();
+    if (api != null && api.isNotEmpty) return api;
+    if (_userPickedExpiry != null) return _formatExpiry(_userPickedExpiry!);
+    return 'Definir validade';
+  }
 
   double? _parseAmount() {
     final raw = _amountController.text.trim();
@@ -398,11 +417,219 @@ class _BarCodeState extends State<BarCode> {
     _amountController.text = converted.toString().replaceFirst(RegExp(r'\.0+$'), '');
   }
 
+  Widget _buildIngredientNameSearch(BuildContext context, List<IngredientType> catalog) {
+    final cs = Theme.of(context).colorScheme;
+    final opts = _filterOptions(_ingredientSearchController.text, catalog).take(40).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: const ValueKey('ingredient_search_field'),
+          controller: _ingredientSearchController,
+          focusNode: _ingredientSearchFocus,
+          readOnly: _matchedIngredient != null,
+          onChanged: (_) {
+            if (_matchedIngredient != null) return;
+            setState(() {});
+          },
+          decoration: InputDecoration(
+            labelText: 'Nome do ingrediente',
+            hintText: 'Pesquisa na base de dados (PT ou EN)',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _matchedIngredient != null
+                ? IconButton(
+                    icon: const Icon(Icons.clear),
+                    tooltip: 'Limpar seleção',
+                    onPressed: () {
+                      setState(() {
+                        _clearSelection();
+                        _ingredientSearchController.clear();
+                        if (_product != null) {
+                          _ingredientSearchController.text =
+                              (_product!.productName ?? '').trim();
+                        }
+                      });
+                    },
+                  )
+                : null,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadii.md),
+            ),
+          ),
+        ),
+        if (_matchedIngredient == null &&
+            _ingredientSearchController.text.trim().isNotEmpty &&
+            !_isLoading &&
+            opts.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Material(
+            elevation: 1,
+            borderRadius: BorderRadius.circular(AppRadii.sm),
+            color: cs.surfaceContainerLow,
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 220),
+              child: ListView.builder(
+                shrinkWrap: true,
+                physics: const ClampingScrollPhysics(),
+                itemCount: opts.length,
+                itemBuilder: (context, index) {
+                  final opt = opts[index];
+                  return ListTile(
+                    title: Text(opt.namePt),
+                    subtitle: Text(
+                      '${opt.nameEn} · ${opt.units}'
+                      '${opt.isCustom ? ' · personalizado' : ''}',
+                    ),
+                    onTap: () {
+                      FocusScope.of(context).unfocus();
+                      setState(() {
+                        _matchedIngredient = opt;
+                        final suggestedDays =
+                            suggestExpiryDaysForIngredientType(opt) ?? 7;
+                        _userPickedExpiry =
+                            DateTime.now().add(Duration(days: suggestedDays));
+                        _ingredientSearchController.text =
+                            '${opt.namePt} — ${opt.nameEn} (${opt.units})';
+                      });
+                      _prefillAmountFromProduct();
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildScanHeroTile(BuildContext context, List<IngredientType> catalog) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.primaryContainer,
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _scanBarcode(catalog),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.qr_code_scanner_rounded, size: 40, color: cs.onPrimaryContainer),
+              const SizedBox(height: 8),
+              Text(
+                'Ler código de barras',
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  height: 1.15,
+                  color: cs.onPrimaryContainer,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Abre a câmara',
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onPrimaryContainer.withValues(alpha: 0.82),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCustomIngredientTile(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.tertiaryContainer,
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: _openCreateCustomDialog,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.tune, size: 34, color: cs.onTertiaryContainer),
+              const SizedBox(height: 8),
+              Text(
+                'Customizado',
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                  height: 1.15,
+                  color: cs.onTertiaryContainer,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Novo ingrediente',
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: cs.onTertiaryContainer.withValues(alpha: 0.88),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBarcodeLookupBar(BuildContext context, List<IngredientType> catalog) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(AppRadii.md),
+      clipBehavior: Clip.antiAlias,
+      child: TextField(
+        key: const ValueKey('barcode_entry_field'),
+        controller: _barcodeEntryController,
+        focusNode: _barcodeEntryFocus,
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: Colors.transparent,
+          isDense: true,
+          labelText: 'Código de barras',
+          hintText: 'Escreve o número e consulta (Open Food Facts)',
+          floatingLabelBehavior: FloatingLabelBehavior.auto,
+          prefixIcon: const Icon(Icons.numbers_outlined),
+          suffixIcon: IconButton(
+            key: const ValueKey('barcode_lookup_submit'),
+            tooltip: 'Consultar',
+            icon: const Icon(Icons.arrow_forward),
+            onPressed: () {
+              final c = _barcodeEntryController.text.trim();
+              if (c.isNotEmpty) _processBarcode(c, catalog);
+            },
+          ),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+        ),
+        keyboardType: TextInputType.text,
+        textInputAction: TextInputAction.search,
+        onSubmitted: (v) {
+          final c = v.trim();
+          if (c.isNotEmpty) _processBarcode(c, catalog);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    
     return StreamBuilder<User?>(
       stream: (widget.firebaseAuth ?? FirebaseAuth.instance).authStateChanges(),
       builder: (context, authSnap) {
@@ -414,93 +641,40 @@ class _BarCodeState extends State<BarCode> {
             
             return SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.fromLTRB(12, 8, 16, 24),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       child: Padding(
-                        padding: const EdgeInsets.all(24.0),
+                        padding: const EdgeInsets.fromLTRB(16, 14, 20, 18),
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // Main Scanner Button
-                            SizedBox(
-                              width: double.infinity,
-                              child: FilledButton.icon(
-                                onPressed: () => _scanBarcode(catalog),
-                                icon: const Icon(Icons.qr_code_scanner, size: 28),
-                                label: const Text('Scan Barcode'),
-                                style: FilledButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 20),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 24),
-                            
-                            // Manual Input Row
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextField(
-                                    controller: _manualInputController,
-                                    decoration: InputDecoration(
-                                      labelText: 'Enter barcode',
-                                      prefixIcon: const Icon(Icons.numbers),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                            _buildIngredientNameSearch(context, catalog),
+                            const SizedBox(height: 16),
+                            AnimatedOpacity(
+                              opacity: catalog.isEmpty ? 0.55 : 1,
+                              duration: const Duration(milliseconds: 280),
+                              curve: Curves.easeOut,
+                              child: IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(
+                                      flex: 11,
+                                      child: _buildScanHeroTile(context, catalog),
                                     ),
-                                    keyboardType: TextInputType.number,
-                                    onSubmitted: (val) {
-                                      if (val.isNotEmpty) _processBarcode(val, catalog);
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                FilledButton.tonal(
-                                  onPressed: () {
-                                    if (_manualInputController.text.isNotEmpty) {
-                                      _processBarcode(_manualInputController.text, catalog);
-                                    }
-                                  },
-                                  style: FilledButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                  ),
-                                  child: const Text('Search', style: TextStyle(fontWeight: FontWeight.bold)),
-                                ),
-                              ],
-                            ),
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16.0),
-                              child: Row(
-                                children: [
-                                  Expanded(child: Divider()),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 16.0),
-                                    child: Text('OR', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
-                                  ),
-                                  Expanded(child: Divider()),
-                                ],
-                              ),
-                            ),
-                            
-                            // Manual Item Entry
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: _enterItemManually,
-                                icon: const Icon(Icons.edit_note),
-                                label: const Text('Enter item manually without barcode'),
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    if (widget.customIngredientTypesService != null) ...[
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        flex: 9,
+                                        child: _buildCustomIngredientTile(context),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
                             ),
@@ -508,148 +682,84 @@ class _BarCodeState extends State<BarCode> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    if (_scanResult != 'Unknown' && _scanResult != 'Manual') ...[
-                      Text(
-                        'Scanned: $_scanResult',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: Theme.of(context).primaryColor,
+                    const SizedBox(height: 12),
+                    _buildBarcodeLookupBar(context, catalog),
+                    const SizedBox(height: 20),
+                    if (_isLoading)
+                      const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 4, top: 4, bottom: 4),
+                          child: CircularProgressIndicator(),
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 16),
-                    ],
-                    if (_isLoading) const Center(child: CircularProgressIndicator()),
                     if (_errorMessage != null) ...[
                       Text(
                         _errorMessage!,
-                        style: const TextStyle(color: Colors.red),
-                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Theme.of(context).colorScheme.error),
+                        textAlign: TextAlign.start,
                       ),
                     ],
-                    if (_product != null) ...[
-                      Card(
-                        elevation: 4,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(20.0),
-                          child: Column(
+                    if (_matchedIngredient != null || (_product != null && !_isLoading)) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                        child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Review Product',
-                                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                                fontWeight: FontWeight.bold,
-                                                color: Theme.of(context).primaryColor,
-                                              ),
-                                        ),
-                                      ],
+                                    child: Text(
+                                      _product != null && _matchedIngredient == null
+                                          ? 'Código reconhecido'
+                                          : 'Detalhes para a despensa',
+                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                   ),
                                   IconButton(
                                     onPressed: _resetForm,
-                                    icon: const Icon(Icons.close, color: Colors.grey),
-                                    tooltip: 'Dismiss',
+                                    icon: Icon(Icons.close, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                                    tooltip: 'Limpar',
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 16),
-                              if (widget.customIngredientTypesService != null) ...[
-                                OutlinedButton.icon(
-                                  onPressed: _openCreateCustomDialog,
-                                  icon: const Icon(Icons.add_circle_outline),
-                                  label: const Text('Criar ingrediente personalizado'),
-                                ),
-                                const SizedBox(height: 12),
-                              ],
-                              
-                              // Autocomplete ingredient name field
-                              Autocomplete<IngredientType>(
-                                key: ValueKey(_product?.barcode ?? 'none'),
-                                initialValue: TextEditingValue(
-                                  text: _matchedIngredient != null
-                                      ? '${_matchedIngredient!.namePt} — ${_matchedIngredient!.nameEn} (${_matchedIngredient!.units})'
-                                      : '',
-                                ),
-                                optionsBuilder: (text) => _filterOptions(text.text, catalog),
-                                displayStringForOption: (o) => '${o.namePt} — ${o.nameEn} (${o.units})',
-                                onSelected: (selection) {
-                                  setState(() {
-                                    _matchedIngredient = selection;
-                                    final suggestedDays = suggestExpiryDaysForIngredientType(selection) ?? 7;
-                                    _userPickedExpiry = DateTime.now().add(Duration(days: suggestedDays));
-                                  });
-                                  FocusScope.of(context).unfocus();
-                                },
-                                fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                                  return TextField(
-                                    controller: controller,
-                                    focusNode: focusNode,
-                                    readOnly: _matchedIngredient != null,
-                                    decoration: InputDecoration(
-                                      labelText: 'Nome do Ingrediente',
-                                      hintText: 'Ex: leite, rice, iogurte',
-                                      prefixIcon: const Icon(Icons.search),
-                                      border: const OutlineInputBorder(),
-                                      suffixIcon: IconButton(
-                                        icon: Icon(_matchedIngredient == null ? Icons.clear : Icons.edit),
-                                        onPressed: () {
-                                          if (_matchedIngredient != null) {
-                                            _clearSelection();
-                                            controller.clear();
-                                            FocusScope.of(context).requestFocus(focusNode);
-                                          } else {
-                                            controller.clear();
-                                            _clearSelection();
-                                          }
-                                        },
-                                      ),
+                              if (_product != null) ...[
+                                const SizedBox(height: 8),
+                                if ((_product!.productName ?? '').trim().isNotEmpty)
+                                  Text(
+                                    _product!.productName!.trim(),
+                                    style: Theme.of(context).textTheme.bodyLarge,
+                                  ),
+                                if ((_product!.brands ?? '').trim().isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Text(
+                                      'Marca (produto): ${_product!.brands}',
+                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                          ),
                                     ),
-                                  );
-                                },
-                                optionsViewBuilder: (context, onSelected, options) {
-                                  return Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Material(
-                                      elevation: 4,
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: ConstrainedBox(
-                                        constraints: const BoxConstraints(maxHeight: 280),
-                                        child: ListView.builder(
-                                          padding: const EdgeInsets.all(8),
-                                          itemCount: options.length,
-                                          itemBuilder: (context, index) {
-                                            final opt = options.elementAt(index);
-                                            return ListTile(
-                                              title: Text(opt.namePt),
-                                              subtitle: Text(
-                                                '${opt.nameEn} · ${opt.units}'
-                                                '${opt.isCustom ? ' · personalizado' : ''}',
-                                              ),
-                                              onTap: () => onSelected(opt),
-                                            );
-                                          },
+                                  ),
+                                if (_matchedIngredient == null) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Escolhe o ingrediente na pesquisa no topo ou ajusta o texto para filtrar.',
+                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                          fontStyle: FontStyle.italic,
+                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                                         ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 16),
+                                  ),
+                                ],
+                              ],
+                              const SizedBox(height: 12),
                               if (_matchedIngredient != null) ...[
                                 Text(
                                   'Unidade: ${_matchedIngredient!.units}',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey.shade600,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                                 const Divider(height: 32),
@@ -658,7 +768,7 @@ class _BarCodeState extends State<BarCode> {
                                 TextField(
                                   controller: _brandController,
                                   decoration: const InputDecoration(
-                                    labelText: 'Brand',
+                                    labelText: 'Marca',
                                     prefixIcon: Icon(Icons.branding_watermark_outlined),
                                     border: OutlineInputBorder(),
                                   ),
@@ -676,7 +786,7 @@ class _BarCodeState extends State<BarCode> {
                                         controller: _amountController,
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                         decoration: InputDecoration(
-                                          labelText: 'Package Size',
+                                          labelText: 'Qtd. na embalagem',
                                           hintText: 'Ex: 250',
                                           suffixText: _matchedIngredient!.units,
                                           border: const OutlineInputBorder(),
@@ -691,7 +801,7 @@ class _BarCodeState extends State<BarCode> {
                                         crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
                                           const Text(
-                                            'Units',
+                                            'Unidades',
                                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                                           ),
                                           FittedBox(
@@ -741,14 +851,10 @@ class _BarCodeState extends State<BarCode> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            _product!.expirationDate != null && _product!.expirationDate!.isNotEmpty
-                                                ? _product!.expirationDate!
-                                                : _userPickedExpiry != null
-                                                    ? _formatExpiry(_userPickedExpiry!)
-                                                    : 'Definir validade',
+                                            _expiryDisplayLabel,
                                             style: TextStyle(
-                                              color: (_product!.expirationDate == null || _product!.expirationDate!.isEmpty) && _userPickedExpiry == null
-                                                  ? Colors.red
+                                              color: !_hasResolvedExpiry
+                                                  ? Theme.of(context).colorScheme.error
                                                   : null,
                                             ),
                                             overflow: TextOverflow.ellipsis,
@@ -766,7 +872,7 @@ class _BarCodeState extends State<BarCode> {
                                   onPressed: (_adding ||
                                           widget.onAddToMyFoods == null ||
                                           !_canAddToPantry ||
-                                          ((_product!.expirationDate == null || _product!.expirationDate!.isEmpty) && _userPickedExpiry == null))
+                                          !_hasResolvedExpiry)
                                       ? null
                                       : () async {
                                           final now = DateTime.now();
@@ -797,28 +903,49 @@ class _BarCodeState extends State<BarCode> {
                                            }
                                            setState(() => _adding = true);
                                           try {
-                                            final expiry = _product!.expirationDate != null && _product!.expirationDate!.isNotEmpty
-                                                ? _product!.expirationDate!
-                                                : _formatExpiry(_userPickedExpiry!);
+                                            final expiry = _resolvedExpiryForSubmit();
+                                            final String? barcodeOut =
+                                                (_product?.barcode != null &&
+                                                        _product!.barcode!.trim().isNotEmpty)
+                                                    ? _product!.barcode
+                                                    : (_scanResult != 'Unknown' && _scanResult.isNotEmpty
+                                                        ? _scanResult
+                                                        : null);
                                             await widget.onAddToMyFoods!(
                                               _matchedIngredient!,
                                               _brandController.text,
                                               expiry,
                                               _quantity,
                                               _parseAmount(),
-                                              _scanResult,
+                                              barcodeOut,
                                               _product != null ? _product!.toJson() : null,
                                             );
                                             if (mounted) {
+                                              final s = AppSemantics.of(context);
                                               ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(content: Text(_quantity > 1 ? 'Itens adicionados!' : 'Item adicionado!')),
+                                                SnackBar(
+                                                  content: Text(
+                                                    _quantity > 1 ? 'Itens adicionados!' : 'Item adicionado!',
+                                                    style: TextStyle(color: s.onSuccess),
+                                                  ),
+                                                  backgroundColor: s.success,
+                                                  behavior: SnackBarBehavior.floating,
+                                                ),
                                               );
                                               _resetForm();
                                             }
                                           } catch (e) {
                                             if (mounted) {
+                                              final cs = Theme.of(context).colorScheme;
                                               ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(content: Text('Error adding product: $e')),
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Erro ao adicionar produto: $e',
+                                                    style: TextStyle(color: cs.onError),
+                                                  ),
+                                                  backgroundColor: cs.error,
+                                                  behavior: SnackBarBehavior.floating,
+                                                ),
                                               );
                                             }
                                           } finally {
@@ -827,30 +954,28 @@ class _BarCodeState extends State<BarCode> {
                                         },
                                   style: ElevatedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(vertical: 16),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(AppRadii.md),
+                                    ),
                                   ),
                                   child: _adding
-                                      ? const SizedBox(
+                                      ? SizedBox(
                                           width: 20,
                                           height: 20,
-                                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Theme.of(context).colorScheme.onPrimary,
+                                          ),
                                         )
                                       : const Text(
-                                          'Add to Pantry',
+                                          'Adicionar à despensa',
                                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                                         ),
-                                ),
-                              ] else ...[
-                                const SizedBox(height: 12),
-                                const Text(
-                                  'Por favor, selecione um ingrediente para continuar.',
-                                  style: TextStyle(color: Colors.red, fontStyle: FontStyle.italic),
                                 ),
                               ],
                             ],
                           ),
                         ),
-                      ),
                     ],
                   ],
                 ),
