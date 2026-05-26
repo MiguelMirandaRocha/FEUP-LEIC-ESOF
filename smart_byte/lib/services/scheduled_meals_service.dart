@@ -111,6 +111,23 @@ class ScheduledMealsService {
         .toList(growable: false);
   }
 
+  /// Real-time stream of meals on or after [minDate] (local calendar day).
+  ///
+  /// [isDone] is filtered client-side to avoid extra Firestore composite indexes.
+  /// Callers should sort and pick the next slot they care about.
+  Stream<List<ScheduledMeal>> watchMealsFromDate(DateTime minDate) {
+    final start = dateToString(
+      DateTime(minDate.year, minDate.month, minDate.day),
+    );
+    return _col(_uid)
+        .where('scheduledDate', isGreaterThanOrEqualTo: start)
+        .snapshots()
+        .map((snap) => snap.docs
+            .map(ScheduledMeal.fromFirestore)
+            .where((m) => !m.isDone)
+            .toList(growable: false));
+  }
+
   // ── Pantry subtraction ───────────────────────────────────────────────────
 
   /// Subtract pantry items matching the recipe's ingredient list.
