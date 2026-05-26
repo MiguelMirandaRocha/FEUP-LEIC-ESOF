@@ -37,8 +37,8 @@ void main() {
 
       expect(FirebaseAuth.instance.currentUser, isNotNull);
 
-      // Go to Receitas tab (index 3).
-      await tester.tap(find.byType(Tab).at(3));
+      // Go to Receitas tab (index 2).
+      await tester.tap(find.byType(Tab).at(2));
       await tester.pumpAndSettle();
 
       // Open create recipe.

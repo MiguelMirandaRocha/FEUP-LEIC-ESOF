@@ -42,8 +42,8 @@ void main() {
 
       expect(find.text('Scanner'), findsWidgets);
 
-      // Receitas tab is index 3.
-      await tester.tap(find.byType(Tab).at(3));
+      // Receitas tab is index 2.
+      await tester.tap(find.byType(Tab).at(2));
       await tester.pumpAndSettle();
 
       // Search bar from the recipes screen must be visible.
@@ -104,8 +104,8 @@ void main() {
 
       await _maybeLogin(tester);
 
-      // Receitas tab is index 3.
-      await tester.tap(find.byType(Tab).at(3));
+      // Receitas tab is index 2.
+      await tester.tap(find.byType(Tab).at(2));
       await tester.pumpAndSettle();
 
       // Wait for at least one card to render before typing.

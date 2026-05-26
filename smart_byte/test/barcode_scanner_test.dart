@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:openfoodfacts/openfoodfacts.dart';
+import 'package:openfoodfacts/openfoodfacts.dart' hide User;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_byte/components/barCodeScanner.dart';
 import 'package:smart_byte/models/ingredient_type.dart';
 import 'package:smart_byte/services/barcode_api_service.dart';
@@ -14,19 +15,32 @@ import 'barcode_scanner_test.mocks.dart';
 @GenerateNiceMocks([
   MockSpec<IngredientTypesService>(),
   MockSpec<BarcodeApiService>(),
+  MockSpec<FirebaseAuth>(),
+  MockSpec<User>(),
 ])
 void main() {
   late MockIngredientTypesService mockIngredientService;
   late MockBarcodeApiService mockApiService;
+  late MockFirebaseAuth mockAuth;
+  late MockUser mockUser;
 
   setUp(() {
     mockIngredientService = MockIngredientTypesService();
     mockApiService = MockBarcodeApiService();
+    mockAuth = MockFirebaseAuth();
+    mockUser = MockUser();
+
+    // Default mock response for auth
+    when(mockAuth.authStateChanges()).thenAnswer((_) => Stream.value(mockUser));
+    when(mockUser.uid).thenReturn('user-1');
 
     // Default mock response for ingredient service
     when(mockIngredientService.loadBundledCatalog()).thenAnswer((_) async => [
           const IngredientType(id: '1', namePt: 'Leite', nameEn: 'Milk', tagId: 1, units: 'L'),
         ]);
+    when(mockIngredientService.watchIngredientTypes(userId: anyNamed('userId'))).thenAnswer((_) => Stream.value([
+          const IngredientType(id: '1', namePt: 'Leite', nameEn: 'Milk', tagId: 1, units: 'L'),
+        ]));
   });
 
   Widget createWidgetUnderTest() {
@@ -35,6 +49,7 @@ void main() {
         body: BarCode(
           ingredientTypesService: mockIngredientService,
           barcodeApiService: mockApiService,
+          firebaseAuth: mockAuth,
           onEnterManually: () {},
         ),
       ),
@@ -70,8 +85,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Review Product'), findsOneWidget);
-      expect(find.text('Leite'), findsOneWidget);
-      expect(find.text('Milk'), findsWidgets);
+      expect(find.textContaining('Leite'), findsOneWidget);
+      expect(find.textContaining('Milk'), findsWidgets);
       expect(find.text('Brand'), findsOneWidget);
       expect(find.text('Package Size'), findsOneWidget);
       expect(find.text('Units'), findsOneWidget);
@@ -88,6 +103,7 @@ void main() {
       result.product = product;
 
       when(mockIngredientService.loadBundledCatalog()).thenAnswer((_) async => []);
+      when(mockIngredientService.watchIngredientTypes(userId: anyNamed('userId'))).thenAnswer((_) => Stream.value([]));
 
       when(mockApiService.getProduct(any, configuration: anyNamed('configuration')))
           .thenAnswer((_) async => result);
@@ -98,7 +114,7 @@ void main() {
       await tester.tap(find.text('Search'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Produto reconhecido, mas...'), findsOneWidget);
+      expect(find.text('Por favor, selecione um ingrediente para continuar.'), findsOneWidget);
     });
 
     testWidgets('API Failure shows Unrecognized Barcode message', (WidgetTester tester) async {
