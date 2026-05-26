@@ -9,6 +9,7 @@ import 'package:smart_byte/components/barCodeScanner.dart';
 import 'package:smart_byte/models/ingredient_type.dart';
 import 'package:smart_byte/services/barcode_api_service.dart';
 import 'package:smart_byte/services/ingredient_types_service.dart';
+import 'package:smart_byte/theme/app_theme.dart';
 
 import 'barcode_scanner_test.mocks.dart';
 
@@ -45,6 +46,7 @@ void main() {
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
+      theme: buildLightTheme(),
       home: Scaffold(
         body: BarCode(
           ingredientTypesService: mockIngredientService,
@@ -57,11 +59,12 @@ void main() {
   }
 
   group('BarCode Scanner Tests', () {
-    testWidgets('Initial state displays Open Scanner button and manual input', (WidgetTester tester) async {
+    testWidgets('Initial state shows scan tile and ingredient search', (WidgetTester tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
 
-      expect(find.text('Open Scanner'), findsOneWidget);
-      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Ler código de barras'), findsOneWidget);
+      expect(find.byKey(const ValueKey('ingredient_search_field')), findsOneWidget);
+      expect(find.byKey(const ValueKey('barcode_entry_field')), findsOneWidget);
     });
 
     testWidgets('API Success with Match shows product details and allows adding', (WidgetTester tester) async {
@@ -80,16 +83,15 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      await tester.enterText(find.byType(TextField).first, '123');
-      await tester.tap(find.text('Search'));
+      await tester.enterText(find.byKey(const ValueKey('barcode_entry_field')), '123');
+      await tester.tap(find.byKey(const ValueKey('barcode_lookup_submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Review Product'), findsOneWidget);
-      expect(find.textContaining('Leite'), findsOneWidget);
+      expect(find.textContaining('Leite'), findsWidgets);
       expect(find.textContaining('Milk'), findsWidgets);
-      expect(find.text('Brand'), findsOneWidget);
-      expect(find.text('Package Size'), findsOneWidget);
-      expect(find.text('Units'), findsOneWidget);
+      expect(find.text('Marca'), findsOneWidget);
+      expect(find.text('Qtd. na embalagem'), findsOneWidget);
+      expect(find.text('Unidades'), findsOneWidget);
       expect(find.text('12/12/2024'), findsOneWidget);
     });
 
@@ -110,11 +112,11 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      await tester.enterText(find.byType(TextField).first, '999');
-      await tester.tap(find.text('Search'));
+      await tester.enterText(find.byKey(const ValueKey('barcode_entry_field')), '999');
+      await tester.tap(find.byKey(const ValueKey('barcode_lookup_submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Por favor, selecione um ingrediente para continuar.'), findsOneWidget);
+      expect(find.textContaining('Escolhe o ingrediente na pesquisa no topo'), findsOneWidget);
     });
 
     testWidgets('API Failure shows Unrecognized Barcode message', (WidgetTester tester) async {
@@ -126,12 +128,11 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      await tester.enterText(find.byType(TextField).first, '000');
-      await tester.tap(find.text('Search'));
+      await tester.enterText(find.byKey(const ValueKey('barcode_entry_field')), '000');
+      await tester.tap(find.byKey(const ValueKey('barcode_lookup_submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Unrecognized Barcode'), findsOneWidget);
-      expect(find.text('Enter item Manually'), findsOneWidget);
+      expect(find.text('Código de barras não reconhecido'), findsOneWidget);
     });
 
     testWidgets('Network Error shows Error Message', (WidgetTester tester) async {
@@ -140,11 +141,11 @@ void main() {
 
       await tester.pumpWidget(createWidgetUnderTest());
 
-      await tester.enterText(find.byType(TextField).first, '000');
-      await tester.tap(find.text('Search'));
+      await tester.enterText(find.byKey(const ValueKey('barcode_entry_field')), '000');
+      await tester.tap(find.byKey(const ValueKey('barcode_lookup_submit')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Connection Error'), findsOneWidget);
+      expect(find.text('Erro de ligação.'), findsOneWidget);
     });
   });
 }

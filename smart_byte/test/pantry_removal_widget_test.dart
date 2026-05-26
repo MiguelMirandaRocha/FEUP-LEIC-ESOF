@@ -12,6 +12,7 @@ import 'package:smart_byte/screens/pantry_tab.dart';
 import 'package:smart_byte/widgets/ingredient_card.dart';
 import 'package:smart_byte/services/ingredient_types_service.dart';
 import 'package:smart_byte/services/user_foods_service.dart';
+import 'package:smart_byte/theme/app_theme.dart';
 
 import 'pantry_removal_widget_test.mocks.dart';
 
@@ -97,6 +98,7 @@ void main() {
   }
 
   Widget buildPantryTab() => MaterialApp(
+        theme: buildLightTheme(),
         home: Scaffold(
           body: PantryTab(
             userFoodsService: svc,
@@ -420,26 +422,41 @@ void main() {
       await tester.pumpWidget(buildPantryTab());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Expired'));
+      final expiryRow = find.byKey(const ValueKey('expiryFilterRow'));
+      final expiredChip = find.descendant(
+        of: expiryRow,
+        matching: find.text('Expirado'),
+      ).first;
+      await tester.tap(expiredChip);
       await tester.pumpAndSettle();
 
       // "24h" is unique to the expiry row — compare against it to verify reorder
-      final expiredPos = tester.getTopLeft(find.text('Expired'));
-      final nextPos = tester.getTopLeft(find.text('24h'));
+      final expiredPos = tester.getTopLeft(expiredChip);
+      final nextChip = find.descendant(
+        of: expiryRow,
+        matching: find.text('24h'),
+      ).first;
+      final nextPos = tester.getTopLeft(nextChip);
       expect(expiredPos.dx, lessThan(nextPos.dx));
     });
 
-    testWidgets('tapping selected filter deselects back to All', (tester) async {
+    testWidgets('tapping selected filter deselects back to Tudo', (tester) async {
       await seedFood(namePt: 'Leite', expiryDate: yesterdayStr());
       await seedFood(namePt: 'Arroz', expiryDate: '01/01/2099');
       await tester.pumpWidget(buildPantryTab());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Expired'));
+      final expiryRow = find.byKey(const ValueKey('expiryFilterRow'));
+      final expiredChip = find.descendant(
+        of: expiryRow,
+        matching: find.text('Expirado'),
+      ).first;
+
+      await tester.tap(expiredChip);
       await tester.pumpAndSettle();
       expect(find.text('Arroz'), findsNothing);
 
-      await tester.tap(find.text('Expired'));
+      await tester.tap(expiredChip);
       await tester.pumpAndSettle();
       expect(find.text('Arroz'), findsOneWidget);
       expect(find.text('Leite'), findsOneWidget);
@@ -459,6 +476,7 @@ void main() {
     });
 
     Widget buildThrowingPantryTab() => MaterialApp(
+          theme: buildLightTheme(),
           home: Scaffold(
             body: PantryTab(
               userFoodsService: throwingSvc,
@@ -581,7 +599,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // App is still interactive — pantry is visible and responsive
-      expect(find.text('Pantry'), findsOneWidget);
+      expect(find.text('Despensa'), findsOneWidget);
       expect(find.byType(IngredientCard), findsOneWidget);
     });
   });
