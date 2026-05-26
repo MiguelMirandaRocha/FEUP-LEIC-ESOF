@@ -15,6 +15,7 @@ import 'services/user_custom_ingredient_types_service.dart';
 import 'services/user_foods_service.dart';
 import 'screens/recipe_suggestions_screen.dart';
 import 'services/local_notification_service.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 
 import 'services/background_service.dart';
 
@@ -26,6 +27,8 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 
 Future<void> main() async {
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   print("-----------------------------------------------------------------------------");
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,6 +65,7 @@ Future<void> main() async {
     // Pass a pending payload to MyApp so it can navigate after the first frame.
     pendingPayload: launchPayload,
   ));
+  FlutterNativeSplash.remove();
 }
 
 /// Central navigation handler – safe to call from any context.
