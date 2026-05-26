@@ -27,6 +27,25 @@ environment:
 # dependencies can be manually updated by changing the version numbers below to
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  adaptive_icon_foreground: "assets/icon/icon.png"  
+  image_path: "assets/icon/icon.png"
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+  windows:
+    generate: true
+    image_path: "assets/icon/icon.png"
+flutter_native_splash:
+  image_full_screen: false
+  fullscreen: false
+  color: "#FFFFFF"
+  image: "assets/icon/icon.png"
+  android_12:
+    color: "#FFFFFF"
+    image: "assets/icon/icon.png"
 dependencies:
   flutter:
     sdk: flutter
@@ -56,8 +75,10 @@ dependency_overrides:
     path: packages/simple_barcode_scanner
 
 dev_dependencies:
+  flutter_native_splash: ^2.4.1
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.4
   integration_test:
     sdk: flutter
   mockito: ^5.4.4

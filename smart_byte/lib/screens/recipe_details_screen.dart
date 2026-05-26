@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_byte/models/macros.dart';
 
 import '../models/ingredient_type.dart';
 import '../models/recipe.dart';
@@ -34,6 +35,7 @@ class RecipeDetailsScreen extends StatefulWidget {
 
 class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   late final Future<List<IngredientType>> _catalogFuture;
+  bool _showTotal = false;
   late final Stream<List<Map<String, dynamic>>> _pantryStream;
   UserFoodsService? _foodsService;
   UserFoodsService get _foodsSvc => _foodsService ??= UserFoodsService();
@@ -169,6 +171,64 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                 ],
               ),
 
+              if (r.macros != null && r.macros!.hasData) ...[
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Text(
+                      'Informação Nutricional',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      'Por porção',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    Switch(
+                      value: _showTotal,
+                      onChanged: (v) => setState(() => _showTotal = v),
+                    ),
+                    Text(
+                      'Total',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _showTotal
+                      ? '${r.portions} porções no total'
+                      : 'por porção individual',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                _MacrosTable(
+                  macros: _showTotal
+                      ? r.macros!.scaled(r.portions)
+                      : r.macros!,
+                ),
+              ] else ...[
+                const SizedBox(height: 20),
+                Text(
+                  'Informação Nutricional',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Nutritional information is currently unavailable for this recipe.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontStyle: FontStyle.italic,
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
+                ),
+              ],
+
               const SizedBox(height: 20),
 
               Text(
@@ -279,7 +339,13 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
     Map<String, IngredientType> byId,
   ) {
     final id = ing.ingredientTypeId;
-    return byId[id]?.displayLabel ?? id;
+    final t = byId[id];
+    final name = t?.displayLabel ?? id;
+    final qty = _formatQty(ing.amount, ing.unit);
+    final note = (ing.note != null && ing.note!.trim().isNotEmpty)
+        ? ' — ${ing.note}'
+        : '';
+    return '- $qty$name$note';
   }
 
   String _formatQty(double? amount, String? unit) {
@@ -290,3 +356,75 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   }
 }
 
+class _MacrosTable extends StatelessWidget {
+  const _MacrosTable({required this.macros});
+
+  final RecipeMacros macros;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <({String label, double? value, String unit})>[
+      (label: 'Calorias', value: macros.caloriesK, unit: 'kcal'),
+      (label: 'Proteína', value: macros.proteinG,  unit: 'g'),
+      (label: 'Hidratos', value: macros.carbsG,    unit: 'g'),
+      (label: 'Gordura',  value: macros.fatG,      unit: 'g'),
+      (label: 'Fibra',    value: macros.fiberG,    unit: 'g'),
+      (label: 'Açúcar',   value: macros.sugarG,    unit: 'g'),
+      (label: 'Sódio',    value: macros.saltMg,    unit: 'mg'),
+    ].where((r) => r.value != null).toList();
+
+    return Table(
+      border: TableBorder.all(
+        color: Theme.of(context).dividerColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      columnWidths: const {
+        0: FlexColumnWidth(2),
+        1: FlexColumnWidth(1),
+      },
+      children: [
+        TableRow(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          ),
+          children: [
+            _cell('Nutriente', context, isHeader: true),
+            _cell('Quantidade', context, isHeader: true),
+          ],
+        ),
+        for (var i = 0; i < rows.length; i++)
+          TableRow(
+            decoration: BoxDecoration(
+              color: i.isOdd
+                  ? Theme.of(context).colorScheme.surface
+                  : Theme.of(context).colorScheme.surfaceContainerLowest,
+            ),
+            children: [
+              _cell(rows[i].label, context),
+              _cell(_formatMacroValue(rows[i].value!, rows[i].unit), context),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _cell(String text, BuildContext context, {bool isHeader = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Text(
+        text,
+        style: isHeader
+            ? Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                )
+            : Theme.of(context).textTheme.bodyMedium,
+      ),
+    );
+  }
+
+  String _formatMacroValue(double v, String unit) {
+    final formatted =
+        (v % 1 == 0) ? v.toInt().toString() : v.toStringAsFixed(1);
+    return '$formatted $unit';
+  }
+}
