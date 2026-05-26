@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_byte/screens/pantry_tab.dart';
 
-/// Unit tests for the [PantryExpiryFilter.within72h] filter.
+/// Unit tests for the [PantryExpiryFilter.within72h] contract used by pantry
+/// grouping, notifications, and UI labels (e.g. "72h" summary).
 ///
-/// These tests verify the pure filter logic by exercising the enum values
-/// and the [matchesExpiry] behaviour indirectly through the label contract.
-/// The full filter integration is covered by the widget test below.
+/// Boundary rules mirror validity grouping for the 72h bucket in
+/// [PantryTab]. Full flow is covered by `pantry_removal_widget_test` and
+/// `integration_test/pantry_72h_filter_navigation_test.dart`.
 void main() {
   group('PantryExpiryFilter.within72h — enum contract', () {
     test('label is "72h"', () {
@@ -23,8 +24,8 @@ void main() {
   });
 
   // ── matchesExpiry boundary tests ─────────────────────────────────────────
-  // We test the pure boolean logic by replicating the same boundary conditions
-  // checked inside pantry_tab.dart _applyFilters, without needing Firestore.
+  // Replicate the same day-window used for the `e:within72h` bucket in
+  // pantry_tab.dart, without Firestore.
 
   group('within72h boundary — days-left logic', () {
     /// Mirrors the matchesExpiry logic for within72h:

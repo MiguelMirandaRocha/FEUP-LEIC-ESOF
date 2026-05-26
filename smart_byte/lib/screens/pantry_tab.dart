@@ -7,6 +7,9 @@ import '../models/ingredient.dart';
 import '../services/user_foods_service.dart';
 import '../widgets/ingredient_card.dart';
 import '../widgets/create_custom_ingredient_dialog.dart' show kOtherTagId;
+import '../widgets/catalog_center_dialog.dart';
+import '../theme/app_theme.dart';
+import '../utils/food_expiry_date.dart';
 
 enum PantrySortMode { expiry, alphabetical, dateAdded }
 
@@ -18,15 +21,22 @@ extension PantrySortModeExt on PantrySortMode {
       };
 
   String get label => switch (this) {
-        PantrySortMode.expiry => 'Expiry Date',
+        PantrySortMode.expiry => 'Validade',
         PantrySortMode.alphabetical => 'A–Z',
-        PantrySortMode.dateAdded => 'Recent',
+        PantrySortMode.dateAdded => 'Recentes',
       };
 
   IconData get icon => switch (this) {
         PantrySortMode.expiry => Icons.calendar_today_outlined,
         PantrySortMode.alphabetical => Icons.sort_by_alpha,
         PantrySortMode.dateAdded => Icons.access_time,
+      };
+
+  /// Short hint under the sort option title (pantry catalog dialog).
+  String? get sortDialogSubtitle => switch (this) {
+        PantrySortMode.expiry => 'Primeiro a expirar',
+        PantrySortMode.alphabetical => 'Nome A–Z',
+        PantrySortMode.dateAdded => 'Mais recentes primeiro',
       };
 }
 
@@ -42,15 +52,47 @@ enum PantryExpiryFilter {
 }
 
 extension PantryExpiryFilterExt on PantryExpiryFilter {
+  IconData get icon => switch (this) {
+        PantryExpiryFilter.all => Icons.filter_alt_off_outlined,
+        PantryExpiryFilter.within24h => Icons.timer_outlined,
+        PantryExpiryFilter.within48h => Icons.timer_outlined,
+        PantryExpiryFilter.within72h => Icons.timer_outlined,
+        PantryExpiryFilter.within7d => Icons.date_range_outlined,
+        PantryExpiryFilter.within14d => Icons.date_range_outlined,
+        PantryExpiryFilter.expired => Icons.warning_amber_outlined,
+        PantryExpiryFilter.noExpiry => Icons.event_busy_outlined,
+      };
+
   String get label => switch (this) {
-        PantryExpiryFilter.all => 'All',
+        PantryExpiryFilter.all => 'Tudo',
         PantryExpiryFilter.within24h => '24h',
         PantryExpiryFilter.within48h => '48h',
         PantryExpiryFilter.within72h => '72h',
-        PantryExpiryFilter.within7d => '7 days',
-        PantryExpiryFilter.within14d => '14 days',
-        PantryExpiryFilter.expired => 'Expired',
-        PantryExpiryFilter.noExpiry => 'No expiry',
+        PantryExpiryFilter.within7d => '7 dias',
+        PantryExpiryFilter.within14d => '14 dias',
+        PantryExpiryFilter.expired => 'Expirado',
+        PantryExpiryFilter.noExpiry => 'Sem validade',
+      };
+}
+
+/// How pantry items are grouped (same interaction pattern as [RecipeGroupMode] on recipes).
+enum PantryGroupMode {
+  none,
+  category,
+  validity,
+}
+
+extension PantryGroupModeExt on PantryGroupMode {
+  String get label => switch (this) {
+        PantryGroupMode.none => 'Sem agrupamento',
+        PantryGroupMode.category => 'Por categoria',
+        PantryGroupMode.validity => 'Por validade',
+      };
+
+  IconData get dialogIcon => switch (this) {
+        PantryGroupMode.none => Icons.grid_view,
+        PantryGroupMode.category => Icons.category_outlined,
+        PantryGroupMode.validity => Icons.calendar_today_outlined,
       };
 }
 
@@ -77,13 +119,14 @@ class PantryTab extends StatefulWidget {
 class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixin {
   PantrySortMode _sortMode = PantrySortMode.expiry;
   Map<int, String> _tagNameById = const {};
-  List<int> _tagIdsSorted = const [];
   Map<String, IngredientType> _ingredientTypeById = const {};
 
   final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
-  int? _selectedTagId; // null => all categories
-  PantryExpiryFilter _expiryFilter = PantryExpiryFilter.all;
+  bool _isSearching = false;
+  PantryGroupMode _groupMode = PantryGroupMode.none;
+  /// When [PantryGroupMode] is not [none]: `null` = browsing group cards; non-null = drilled into a bucket.
+  /// Keys: `c:<tagId>` (int), `c:other`, or `e:<PantryExpiryFilter.name>` / `e:far` (expiry > 14 days).
+  String? _openPantryGroupKey;
 
   bool _normalizing = false;
   DateTime? _lastNormalizeAttempt;
@@ -91,13 +134,19 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
   @override
   void initState() {
     super.initState();
-    _expiryFilter = widget.initialExpiryFilter;
+    if (widget.initialExpiryFilter != PantryExpiryFilter.all) {
+      _groupMode = PantryGroupMode.validity;
+      _openPantryGroupKey = 'e:${widget.initialExpiryFilter.name}';
+    }
     _loadTagCatalog();
     _loadIngredientTypesIndex();
-    _searchController.addListener(() {
-      final next = _searchController.text;
-      if (next == _searchQuery) return;
-      setState(() => _searchQuery = next);
+  }
+
+  void _performSearch(String query) {
+    final q = query.trim();
+    setState(() {
+      _isSearching = q.isNotEmpty;
+      if (q.isNotEmpty) _openPantryGroupKey = null;
     });
   }
 
@@ -107,14 +156,12 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
       if (!mounted) return;
       setState(() {
         _tagNameById = {for (final t in tags) t.id: t.name};
-        _tagIdsSorted = tags.map((t) => t.id).toList()..sort();
       });
     } catch (_) {
       // Silent fallback: category will render as "Other" when unknown.
       if (!mounted) return;
       setState(() {
         _tagNameById = const {};
-        _tagIdsSorted = const [];
       });
     }
   }
@@ -146,6 +193,175 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     super.dispose();
   }
 
+  Future<void> _showSortDialog(BuildContext context) async {
+    final picked = await showDialog<PantrySortMode>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => CatalogCenterDialog<PantrySortMode>(
+        title: 'Ordenar',
+        options: PantrySortMode.values,
+        isSelected: (m) => m == _sortMode,
+        icon: (m) => m.icon,
+        label: (m) => m.label,
+        subtitle: (m) => m.sortDialogSubtitle,
+        optionKey: (m) => Key('pantrySortOption_${m.name}'),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _sortMode = picked);
+  }
+
+  Future<void> _showPantryGroupDialog(BuildContext context) async {
+    final picked = await showDialog<PantryGroupMode>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => CatalogCenterDialog<PantryGroupMode>(
+        title: 'Agrupar',
+        options: PantryGroupMode.values,
+        isSelected: (m) => m == _groupMode,
+        icon: (m) => m.dialogIcon,
+        label: (m) => m.label,
+        subtitle: (_) => null,
+        optionKey: (m) => Key('pantryGroupOption_${m.name}'),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _groupMode = picked;
+      _openPantryGroupKey = null;
+    });
+  }
+
+  int? _docTagId(Map<String, dynamic> d) {
+    final raw = d['tag_id'];
+    final tagId =
+        (raw is num) ? raw.toInt() : int.tryParse(raw?.toString() ?? '');
+    if (tagId == null || tagId <= 0) return null;
+    return tagId;
+  }
+
+  int? _daysLeft(Map<String, dynamic> d) {
+    final expiry = parseFoodExpiryDate(d['expiryDate'] as String?);
+    if (expiry == null) return null;
+    final now = DateTime.now();
+    final todayOnly = DateTime(now.year, now.month, now.day);
+    final expiryOnly = DateTime(expiry.year, expiry.month, expiry.day);
+    return expiryOnly.difference(todayOnly).inDays;
+  }
+
+  bool _matchesExpiryFilter(Map<String, dynamic> d, PantryExpiryFilter filter) {
+    final dl = _daysLeft(d);
+    switch (filter) {
+      case PantryExpiryFilter.all:
+        return true;
+      case PantryExpiryFilter.noExpiry:
+        return dl == null;
+      case PantryExpiryFilter.expired:
+        return dl != null && dl < 0;
+      case PantryExpiryFilter.within24h:
+        return dl != null && dl >= 0 && dl <= 1;
+      case PantryExpiryFilter.within48h:
+        return dl != null && dl >= 0 && dl <= 2;
+      case PantryExpiryFilter.within72h:
+        return dl != null && dl >= 0 && dl <= 3;
+      case PantryExpiryFilter.within7d:
+        return dl != null && dl >= 0 && dl <= 7;
+      case PantryExpiryFilter.within14d:
+        return dl != null && dl >= 0 && dl <= 14;
+    }
+  }
+
+  /// First matching validity bucket (same ordering as filter chips) plus `e:far` for dated items beyond 14d.
+  String _validityGroupKeyForDoc(Map<String, dynamic> d) {
+    const order = <PantryExpiryFilter>[
+      PantryExpiryFilter.expired,
+      PantryExpiryFilter.within24h,
+      PantryExpiryFilter.within48h,
+      PantryExpiryFilter.within72h,
+      PantryExpiryFilter.within7d,
+      PantryExpiryFilter.within14d,
+    ];
+    for (final f in order) {
+      if (_matchesExpiryFilter(d, f)) return 'e:${f.name}';
+    }
+    if (_daysLeft(d) == null) return 'e:${PantryExpiryFilter.noExpiry.name}';
+    return 'e:far';
+  }
+
+  String _categoryGroupKeyForDoc(Map<String, dynamic> d) {
+    final id = _docTagId(d);
+    if (id == null) return 'c:other';
+    return 'c:$id';
+  }
+
+  String _titleForPantryGroupKey(String key) {
+    if (key.startsWith('c:other')) return 'Sem categoria';
+    if (key.startsWith('c:')) {
+      final id = int.tryParse(key.substring(2));
+      if (id != null) return _tagNameById[id] ?? 'Tag $id';
+    }
+    if (key.startsWith('e:far')) return '15+ dias';
+    if (key.startsWith('e:')) {
+      final name = key.substring(2);
+      for (final f in PantryExpiryFilter.values) {
+        if (f.name == name) return f.label;
+      }
+    }
+    return key;
+  }
+
+  IconData _iconForPantryGroupKey(String key) {
+    if (key.startsWith('c:')) return PantryGroupMode.category.dialogIcon;
+    if (key.startsWith('e:far')) return Icons.event_outlined;
+    if (key.startsWith('e:')) {
+      final name = key.substring(2);
+      for (final f in PantryExpiryFilter.values) {
+        if (f.name == name) return f.icon;
+      }
+    }
+    return PantryGroupMode.validity.dialogIcon;
+  }
+
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _searchOnlyDocs(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return List.of(docs);
+    return docs
+        .where((doc) => Ingredient.fromMap(doc.data()).name.toLowerCase().contains(query))
+        .toList(growable: false);
+  }
+
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _docsForOpenGroup(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> searched,
+    String openKey,
+  ) {
+    return searched.where((doc) {
+      final d = doc.data();
+      if (openKey.startsWith('c:')) {
+        if (openKey == 'c:other') return _categoryGroupKeyForDoc(d) == 'c:other';
+        final want = int.tryParse(openKey.substring(2));
+        return _docTagId(d) == want;
+      }
+      if (openKey.startsWith('e:')) {
+        return _validityGroupKeyForDoc(d) == openKey;
+      }
+      return false;
+    }).toList(growable: false);
+  }
+
+  Map<String, List<QueryDocumentSnapshot<Map<String, dynamic>>>> _groupDocsByKey(
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> searched,
+    String Function(Map<String, dynamic> d) keyFn,
+  ) {
+    final map = <String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>{};
+    for (final doc in searched) {
+      final k = keyFn(doc.data());
+      map.putIfAbsent(k, () => []).add(doc);
+    }
+    return map;
+  }
+
   @override
   bool get wantKeepAlive => true;
 
@@ -156,8 +372,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     switch (_sortMode) {
       case PantrySortMode.expiry:
         copy.sort((a, b) {
-          final ea = _tryParseExpiry(a.data()['expiryDate'] as String?);
-          final eb = _tryParseExpiry(b.data()['expiryDate'] as String?);
+          final ea = parseFoodExpiryDate(a.data()['expiryDate'] as String?);
+          final eb = parseFoodExpiryDate(b.data()['expiryDate'] as String?);
           if (ea == null && eb == null) return 0;
           if (ea == null) return 1;
           if (eb == null) return -1;
@@ -193,7 +409,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
       merged.remove('imageFrontUrl');
     }
     final base = Ingredient.fromMap(merged);
-    final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+    final expiry = parseFoodExpiryDate(d['expiryDate'] as String?);
     if (expiry != null) return base;
 
     // Preserve the "no expiry" state for filtering/sorting by using a far-future date,
@@ -212,70 +428,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
   }
 
   bool _hasExpiry(Map<String, dynamic> d) =>
-      _tryParseExpiry(d['expiryDate'] as String?) != null;
-
-  List<QueryDocumentSnapshot<Map<String, dynamic>>> _applyFilters(
-    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
-  ) {
-    final query = _searchQuery.trim().toLowerCase();
-    final selectedTag = _selectedTagId;
-    final filter = _expiryFilter;
-
-    final now = DateTime.now();
-    final todayOnly = DateTime(now.year, now.month, now.day);
-
-    bool matchesName(Map<String, dynamic> d) {
-      if (query.isEmpty) return true;
-      return Ingredient.fromMap(d).name.toLowerCase().contains(query);
-    }
-
-    bool matchesCategory(Map<String, dynamic> d) {
-      if (selectedTag == null) return true;
-      final raw = d['tag_id'];
-      final tagId =
-          (raw is num) ? raw.toInt() : int.tryParse(raw?.toString() ?? '');
-      return tagId == selectedTag;
-    }
-
-    int? daysLeft(Map<String, dynamic> d) {
-      final expiry = _tryParseExpiry(d['expiryDate'] as String?);
-      if (expiry == null) return null;
-      final expiryOnly = DateTime(expiry.year, expiry.month, expiry.day);
-      return expiryOnly.difference(todayOnly).inDays;
-    }
-
-    bool matchesExpiry(Map<String, dynamic> d) {
-      final dl = daysLeft(d);
-      switch (filter) {
-        case PantryExpiryFilter.all:
-          return true;
-        case PantryExpiryFilter.noExpiry:
-          return dl == null;
-        case PantryExpiryFilter.expired:
-          return dl != null && dl < 0;
-        case PantryExpiryFilter.within24h:
-          return dl != null && dl >= 0 && dl <= 1;
-        case PantryExpiryFilter.within48h:
-          return dl != null && dl >= 0 && dl <= 2;
-        case PantryExpiryFilter.within72h:
-          return dl != null && dl >= 0 && dl <= 3;
-        case PantryExpiryFilter.within7d:
-          return dl != null && dl >= 0 && dl <= 7;
-        case PantryExpiryFilter.within14d:
-          return dl != null && dl >= 0 && dl <= 14;
-      }
-    }
-
-    final out = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
-    for (final doc in docs) {
-      final d = doc.data();
-      if (!matchesName(d)) continue;
-      if (!matchesCategory(d)) continue;
-      if (!matchesExpiry(d)) continue;
-      out.add(doc);
-    }
-    return out;
-  }
+      parseFoodExpiryDate(d['expiryDate'] as String?) != null;
 
   List<QueryDocumentSnapshot<Map<String, dynamic>>> _sortedWithNoExpiryLast(
     List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
@@ -285,8 +438,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     copy.sort((a, b) {
       final da = a.data();
       final db = b.data();
-      final ea = _tryParseExpiry(da['expiryDate'] as String?);
-      final eb = _tryParseExpiry(db['expiryDate'] as String?);
+      final ea = parseFoodExpiryDate(da['expiryDate'] as String?);
+      final eb = parseFoodExpiryDate(db['expiryDate'] as String?);
       if (ea == null && eb == null) return 0;
       if (ea == null) return 1; // no expiry last
       if (eb == null) return -1;
@@ -364,7 +517,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           ? rawTag.toInt()
           : int.tryParse(rawTag?.toString() ?? '');
 
-      final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+      final expiry = parseFoodExpiryDate(d['expiryDate'] as String?);
       final needsTag = tagId == null || tagId <= 0;
       final needsExpiry = expiry == null;
 
@@ -389,7 +542,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
             : int.tryParse(rawTag?.toString() ?? '');
         final hasValidTag = tagId != null && tagId > 0;
 
-        final expiry = _tryParseExpiry(d['expiryDate'] as String?);
+        final expiry = parseFoodExpiryDate(d['expiryDate'] as String?);
         final hasValidExpiry = expiry != null;
 
         IngredientType? type;
@@ -449,7 +602,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
             child: const Text('Remover'),
           ),
         ],
@@ -460,13 +613,22 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
         await widget._userFoodsService.deleteFoods(
           expiredDocs.map((d) => d.id).toList(),
         );
-        if (mounted) setState(() => _expiryFilter = PantryExpiryFilter.all);
+        if (mounted) {
+          setState(() {
+            _groupMode = PantryGroupMode.none;
+            _openPantryGroupKey = null;
+          });
+        }
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Erro ao remover items. Tenta novamente.'),
-              backgroundColor: Colors.red,
+            SnackBar(
+              content: Text(
+                'Erro ao remover items. Tenta novamente.',
+                style: TextStyle(color: Theme.of(context).colorScheme.onError),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.error,
+              behavior: SnackBarBehavior.floating,
             ),
           );
         }
@@ -492,32 +654,54 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
 
         final rawAll = snapshot.data?.docs ?? const [];
         if (rawAll.isEmpty) {
+          final emptyBody = Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.kitchen_outlined,
+                  size: 80,
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Despensa vazia',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Ainda não tens alimentos.\nUsa o Scanner ou Pesquisar para adicionar.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          );
+          if (MediaQuery.disableAnimationsOf(context)) {
+            return Center(child: emptyBody);
+          }
           return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.kitchen_outlined,
-                    size: 80,
-                    color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+            child: TweenAnimationBuilder<double>(
+              key: const ValueKey<String>('pantry_empty'),
+              tween: Tween(begin: 0, end: 1),
+              duration: AppMotion.listReveal,
+              curve: Curves.easeOutCubic,
+              builder: (context, t, child) {
+                return Opacity(
+                  opacity: t,
+                  child: Transform.translate(
+                    offset: Offset(0, 12 * (1 - t)),
+                    child: child,
                   ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Pantry Vazia',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Ainda não tens alimentos.\nUsa o Scanner ou Pesquisar para adicionar.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 16),
-                  ),
-                ],
-              ),
+                );
+              },
+              child: emptyBody,
             ),
           );
         }
@@ -528,7 +712,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
         });
 
         final expiredDocs = rawAll.where((doc) {
-          final expiry = _tryParseExpiry(doc.data()['expiryDate'] as String?);
+          final expiry = parseFoodExpiryDate(doc.data()['expiryDate'] as String?);
           if (expiry == null) return false;
           final expiryOnly = DateTime(expiry.year, expiry.month, expiry.day);
           final todayOnly = DateTime.now();
@@ -536,163 +720,333 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               .isAfter(expiryOnly);
         }).toList();
 
-        final filtered = _applyFilters(rawAll);
-        final docs = _sortedWithNoExpiryLast(filtered);
+        final searched = _searchOnlyDocs(rawAll);
+        final grouped = _groupMode != PantryGroupMode.none;
+        final groupPicker = grouped && _openPantryGroupKey == null;
+        final groupDrill = grouped && _openPantryGroupKey != null;
+
+        List<QueryDocumentSnapshot<Map<String, dynamic>>> docs;
+        if (!grouped) {
+          docs = _sortedWithNoExpiryLast(searched);
+        } else if (groupDrill) {
+          docs = _sortedWithNoExpiryLast(
+            _docsForOpenGroup(searched, _openPantryGroupKey!),
+          );
+        } else {
+          docs = const [];
+        }
+
+        final headerItemCount = groupPicker ? searched.length : docs.length;
+
+        if (groupDrill &&
+            _openPantryGroupKey != null &&
+            _docsForOpenGroup(searched, _openPantryGroupKey!).isEmpty) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) setState(() => _openPantryGroupKey = null);
+          });
+        }
+
+        List<MapEntry<String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>> orderedGroupEntries() {
+          final map = _groupMode == PantryGroupMode.category
+              ? _groupDocsByKey(searched, _categoryGroupKeyForDoc)
+              : _groupDocsByKey(searched, _validityGroupKeyForDoc);
+          final keys = map.keys.toList();
+          if (_groupMode == PantryGroupMode.validity) {
+            const order = <String>[
+              'e:expired',
+              'e:within24h',
+              'e:within48h',
+              'e:within72h',
+              'e:within7d',
+              'e:within14d',
+              'e:noExpiry',
+              'e:far',
+            ];
+            keys.sort((a, b) {
+              final ia = order.indexOf(a);
+              final ib = order.indexOf(b);
+              if (ia >= 0 && ib >= 0) return ia.compareTo(ib);
+              if (ia >= 0) return -1;
+              if (ib >= 0) return 1;
+              return a.compareTo(b);
+            });
+          } else {
+            keys.sort((a, b) {
+              if (a == 'c:other') return 1;
+              if (b == 'c:other') return -1;
+              return _titleForPantryGroupKey(a).toLowerCase().compareTo(
+                    _titleForPantryGroupKey(b).toLowerCase(),
+                  );
+            });
+          }
+          return [for (final k in keys) MapEntry(k, map[k]!)];
+        }
+
+        final visibleGroupEntries = groupPicker
+            ? orderedGroupEntries().where((e) => e.value.isNotEmpty).toList(growable: false)
+            : const <MapEntry<String, List<QueryDocumentSnapshot<Map<String, dynamic>>>>>[];
+
+        Widget ingredientTile(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+          final d = doc.data();
+          final ingredient = _ingredientFromDoc(d);
+          final rawTagId = d['tag_id'];
+          final tagId =
+              (rawTagId is num) ? rawTagId.toInt() : int.tryParse('$rawTagId');
+          final categoryLabel = (tagId != null && tagId > 0)
+              ? (_tagNameById[tagId] ?? (tagId == kOtherTagId ? 'Other' : null))
+              : null;
+          final hasExpiry = _hasExpiry(d);
+          return IngredientCard(
+            ingredient: ingredient,
+            onTap: () {
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                showDragHandle: true,
+                builder: (sheetContext) => _IngredientSheet(
+                  ingredient: ingredient,
+                  hasExpiry: hasExpiry,
+                  categoryLabel: categoryLabel,
+                  foodId: doc.id,
+                  userFoodsService: widget._userFoodsService,
+                  onDeleteError: () {
+                    final cs = Theme.of(context).colorScheme;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Erro ao remover ingrediente. Tenta novamente.',
+                          style: TextStyle(color: cs.onError),
+                        ),
+                        backgroundColor: cs.error,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          );
+        }
 
         return CustomScrollView(
           slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-              sliver: SliverToBoxAdapter(
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: SearchBar(
+                  controller: _searchController,
+                  leading: const Icon(Icons.search),
+                  hintText: 'Procurar ingrediente…',
+                  onChanged: _performSearch,
+                  onSubmitted: _performSearch,
+                  trailing: [
+                    if (_isSearching)
+                      IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _isSearching = false);
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Pantry',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -1,
-                            color: Theme.of(context).colorScheme.onSurface,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Despensa',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                ),
                           ),
-                    ),
-                    const SizedBox(width: 12),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        '${docs.length} item${docs.length == 1 ? '' : 's'}',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.w600,
+                          const SizedBox(height: 2),
+                          Text(
+                            '$headerItemCount item${headerItemCount == 1 ? '' : 's'}',
+                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                          ),
+                          if (groupDrill &&
+                              _openPantryGroupKey != null &&
+                              _openPantryGroupKey!.startsWith('e:'))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                _titleForPantryGroupKey(_openPantryGroupKey!),
+                                key: const Key('pantryExpiryFilterSummary'),
+                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                      color: Theme.of(context).colorScheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
                             ),
+                          if (groupDrill &&
+                              _openPantryGroupKey != null &&
+                              _openPantryGroupKey!.startsWith('c:'))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                _titleForPantryGroupKey(_openPantryGroupKey!),
+                                key: const Key('pantryCategoryFilterSummary'),
+                                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                      color: Theme.of(context).colorScheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    const Spacer(),
-                    _SortChip(
-                      mode: _sortMode,
-                      onTap: () => setState(() => _sortMode = _sortMode.next),
+                    IconButton(
+                      key: const Key('pantrySortButton'),
+                      tooltip: 'Ordenar',
+                      onPressed: () => _showSortDialog(context),
+                      icon: Icon(
+                        Icons.sort,
+                        color: _sortMode == PantrySortMode.expiry
+                            ? null
+                            : Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('pantryGroupButton'),
+                      tooltip: 'Agrupar',
+                      onPressed: () => _showPantryGroupDialog(context),
+                      icon: Icon(
+                        Icons.dashboard_customize_outlined,
+                        color: _groupMode == PantryGroupMode.none
+                            ? null
+                            : Theme.of(context).colorScheme.primary,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
+            if (_isSearching)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        child: Text(
+                          'a pesquisar: "${_searchController.text.trim()}"',
+                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             if (expiredDocs.isNotEmpty)
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                 sliver: SliverToBoxAdapter(
                   child: _ExpiredBanner(
                     count: expiredDocs.length,
-                    onView: () => setState(() => _expiryFilter = PantryExpiryFilter.expired),
+                    onView: () => setState(() {
+                      _groupMode = PantryGroupMode.validity;
+                      _openPantryGroupKey = 'e:${PantryExpiryFilter.expired.name}';
+                    }),
                     onRemove: () => _deleteExpiredDocs(context, expiredDocs),
                   ),
                 ),
               ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+            if (groupDrill && _openPantryGroupKey != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 16, 8),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: 'Voltar aos grupos',
+                        onPressed: () => setState(() => _openPantryGroupKey = null),
+                        icon: const Icon(Icons.arrow_back),
                       ),
-                      child: TextField(
-                        controller: _searchController,
-                        decoration: InputDecoration(
-                          hintText: 'Search ingredient...',
-                          hintStyle: TextStyle(color: Colors.grey[500]),
-                          prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide.none,
-                          ),
-                          filled: true,
-                          fillColor: Theme.of(context).colorScheme.surface,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                          suffixIcon: _searchQuery.trim().isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: 'Clear',
-                                  onPressed: () => _searchController.clear(),
-                                  icon: const Icon(Icons.close),
-                                ),
+                      Expanded(
+                        child: Text(
+                          _titleForPantryGroupKey(_openPantryGroupKey!),
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    _CategoryFilterRow(
-                      tagIds: _tagIdsSorted,
-                      tagNameById: _tagNameById,
-                      selectedTagId: _selectedTagId,
-                      onSelected: (id) => setState(() => _selectedTagId = id == _selectedTagId ? null : id),
-                    ),
-                    const SizedBox(height: 10),
-                    _ExpiryFilterRow(
-                      key: const ValueKey('expiryFilterRow'),
-                      value: _expiryFilter,
-                      onSelected: (v) => setState(() => _expiryFilter = v == _expiryFilter ? PantryExpiryFilter.all : v),
-                    ),
-                  ],
+                      Text(
+                        '${docs.length}',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
-              sliver: SliverGrid.builder(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 16,
-                  crossAxisSpacing: 16,
-                  childAspectRatio: 0.65,
-                ),
-                itemCount: docs.length,
-                itemBuilder: (context, index) {
-                  final doc = docs[index];
-                  final d = doc.data();
-                  final ingredient = _ingredientFromDoc(d);
-                  final rawTagId = d['tag_id'];
-                  final tagId =
-                      (rawTagId is num) ? rawTagId.toInt() : int.tryParse('$rawTagId');
-                  final categoryLabel = (tagId != null && tagId > 0)
-                      ? (_tagNameById[tagId] ?? (tagId == kOtherTagId ? 'Other' : null))
-                      : null;
-                  final hasExpiry = _hasExpiry(d);
-                  return IngredientCard(
-                    ingredient: ingredient,
-                    onTap: () {
-                      showModalBottomSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        showDragHandle: true,
-                        builder: (sheetContext) => _IngredientSheet(
-                          ingredient: ingredient,
-                          hasExpiry: hasExpiry,
-                          categoryLabel: categoryLabel,
-                          foodId: doc.id,
-                          userFoodsService: widget._userFoodsService,
-                          onDeleteError: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Erro ao remover ingrediente. Tenta novamente.'),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          },
-                        ),
+            if (groupPicker)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: MediaQuery.sizeOf(context).width >= 900 ? 3 : 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio:
+                        MediaQuery.sizeOf(context).width >= 900 ? 1.35 : 1.25,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final e = visibleGroupEntries[index];
+                      final preview = _ingredientFromDoc(e.value.first.data());
+                      final cardKey = e.key.replaceAll(':', '_');
+                      return _PantryGroupCard(
+                        key: Key('pantryGroupCard_$cardKey'),
+                        title: _titleForPantryGroupKey(e.key),
+                        itemCount: e.value.length,
+                        groupIcon: _iconForPantryGroupKey(e.key),
+                        previewName: preview.name,
+                        onTap: () => setState(() => _openPantryGroupKey = e.key),
                       );
                     },
-                  );
-                },
+                    childCount: visibleGroupEntries.length,
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
+                sliver: SliverGrid.builder(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 0.65,
+                  ),
+                  itemCount: docs.length,
+                  itemBuilder: (context, index) => ingredientTile(docs[index]),
+                ),
               ),
-            ),
           ],
         );
       },
@@ -700,164 +1054,79 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
   }
 }
 
-class _CategoryFilterRow extends StatelessWidget {
-  const _CategoryFilterRow({
-    required this.tagIds,
-    required this.tagNameById,
-    required this.selectedTagId,
-    required this.onSelected,
-  });
-
-  final List<int> tagIds;
-  final Map<int, String> tagNameById;
-  final int? selectedTagId;
-  final ValueChanged<int?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Category',
-          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            children: [
-              if (selectedTagId == null)
-                _buildModernChip(context, 'All', true, () => onSelected(null))
-              else ...[
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _buildModernChip(context, tagNameById[selectedTagId] ?? 'Tag $selectedTagId', true, () => onSelected(selectedTagId)),
-                ),
-                _buildModernChip(context, 'All', false, () => onSelected(null)),
-              ],
-              const SizedBox(width: 8),
-              for (final id in tagIds.where((id) => id != selectedTagId))
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _buildModernChip(context, tagNameById[id] ?? 'Tag $id', false, () => onSelected(id)),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildModernChip(BuildContext context, String label, bool isSelected, VoidCallback onTap) {
-    final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.transparent),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ExpiryFilterRow extends StatelessWidget {
-  const _ExpiryFilterRow({
+class _PantryGroupCard extends StatelessWidget {
+  const _PantryGroupCard({
     super.key,
-    required this.value,
-    required this.onSelected,
+    required this.title,
+    required this.itemCount,
+    required this.groupIcon,
+    required this.previewName,
+    required this.onTap,
   });
 
-  final PantryExpiryFilter value;
-  final ValueChanged<PantryExpiryFilter> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final filters = [
-      value,
-      ...PantryExpiryFilter.values.where((f) => f != value),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Expires in',
-          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
-          child: Row(
-            children: [
-              for (final f in filters)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _buildModernChip(context, f.label, value == f, () => onSelected(f)),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildModernChip(BuildContext context, String label, bool isSelected, VoidCallback onTap) {
-    final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHighest.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.transparent),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SortChip extends StatelessWidget {
-  const _SortChip({required this.mode, required this.onTap});
-
-  final PantrySortMode mode;
+  final String title;
+  final int itemCount;
+  final IconData groupIcon;
+  final String previewName;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ActionChip(
-      avatar: Icon(mode.icon, size: 16),
-      label: Text(mode.label),
-      onPressed: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      visualDensity: VisualDensity.compact,
-      labelStyle: Theme.of(context).textTheme.labelSmall,
+    final cs = Theme.of(context).colorScheme;
+    final countLabel =
+        itemCount == 1 ? '1 item' : '$itemCount items';
+
+    return Material(
+      color: cs.surfaceContainerLow,
+      elevation: 1,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(groupIcon, size: 22, color: cs.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            height: 1.15,
+                          ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                countLabel,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                previewName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -884,11 +1153,7 @@ class _IngredientSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final daysLeft = ingredient.daysLeft;
 
-    final daysText = (daysLeft < 0)
-        ? 'Expirado há ${-daysLeft} dia(s)'
-        : daysLeft == 0
-            ? 'Expira hoje'
-            : 'Faltam $daysLeft dia(s)';
+    final daysText = describePantryExpiryDaysLeftPt(daysLeft);
 
     final expiryText = hasExpiry
         ? 'Validade: ${ingredient.expirationDate.day.toString().padLeft(2, '0')}/${ingredient.expirationDate.month.toString().padLeft(2, '0')}/${ingredient.expirationDate.year}'
@@ -951,7 +1216,7 @@ class _IngredientSheet extends StatelessWidget {
               ingredient.brand ?? 'Sem marca',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(
-                color: Colors.grey[600],
+                color: theme.colorScheme.onSurfaceVariant,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -991,10 +1256,16 @@ class _IngredientSheet extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: daysLeft < 0 ? Colors.red.withOpacity(0.1) : theme.colorScheme.primary.withOpacity(0.1),
+                          color: daysLeft < 0
+                              ? theme.colorScheme.error.withOpacity(0.12)
+                              : theme.colorScheme.primary.withOpacity(0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.calendar_today, size: 22, color: daysLeft < 0 ? Colors.red : theme.colorScheme.primary),
+                        child: Icon(
+                          Icons.calendar_today,
+                          size: 22,
+                          color: daysLeft < 0 ? theme.colorScheme.error : theme.colorScheme.primary,
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -1009,7 +1280,9 @@ class _IngredientSheet extends StatelessWidget {
                             Text(
                               daysText,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                color: daysLeft < 0 ? Colors.red : Colors.grey[700],
+                                color: daysLeft < 0
+                                    ? theme.colorScheme.error
+                                    : theme.colorScheme.onSurfaceVariant,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -1029,16 +1302,16 @@ class _IngredientSheet extends StatelessWidget {
                   builder: (context) => AlertDialog(
                     title: const Text('Remover ingrediente?'),
                     content: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: ingredient.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: ' será removido da tua pantry.'),
-                      ],
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: ingredient.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const TextSpan(text: ' será removido da tua despensa.'),
+                        ],
+                      ),
                     ),
-                  ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
@@ -1046,7 +1319,9 @@ class _IngredientSheet extends StatelessWidget {
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
-                        style: TextButton.styleFrom(foregroundColor: Colors.red),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.error,
+                        ),
                         child: const Text('Remover'),
                       ),
                     ],
@@ -1065,8 +1340,8 @@ class _IngredientSheet extends StatelessWidget {
                 }
               },
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
+                backgroundColor: theme.colorScheme.error,
+                foregroundColor: theme.colorScheme.onError,
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
@@ -1101,25 +1376,26 @@ class _ExpiredBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.red.shade50,
+        color: cs.errorContainer,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.red.shade200),
+        border: Border.all(color: cs.error.withOpacity(0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: Colors.red.shade700, size: 20),
+              Icon(Icons.warning_amber_rounded, color: cs.onErrorContainer, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Há items fora do prazo de validade!',
                   style: TextStyle(
-                    color: Colors.red.shade800,
+                    color: cs.onErrorContainer,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -1134,8 +1410,8 @@ class _ExpiredBanner extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onView,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red.shade700,
-                    side: BorderSide(color: Colors.red.shade300),
+                    foregroundColor: cs.error,
+                    side: BorderSide(color: cs.error.withOpacity(0.5)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
@@ -1147,8 +1423,8 @@ class _ExpiredBanner extends StatelessWidget {
                 child: FilledButton(
                   onPressed: onRemove,
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
+                    backgroundColor: cs.error,
+                    foregroundColor: cs.onError,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
@@ -1161,22 +1437,4 @@ class _ExpiredBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-DateTime? _tryParseExpiry(String? raw) {
-  if (raw == null) return null;
-  final s = raw.trim();
-  if (s.isEmpty) return null;
-
-  final parts = s.split('/');
-  if (parts.length == 3) {
-    final d = int.tryParse(parts[0]);
-    final m = int.tryParse(parts[1]);
-    final y = int.tryParse(parts[2]);
-    if (d != null && m != null && y != null) {
-      return DateTime(y, m, d);
-    }
-  }
-
-  return DateTime.tryParse(s);
 }

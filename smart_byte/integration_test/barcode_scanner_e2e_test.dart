@@ -19,40 +19,41 @@ void main() {
         final emailField = emailFields.at(0);
         final passField = emailFields.at(1);
         final loginButtonFinder = find.descendant(
-          of: find.byType(ElevatedButton), 
-          matching: find.text('Login')
+          of: find.byType(ElevatedButton),
+          matching: find.text('Entrar'),
         );
 
         final testEmail = dotenv.env['TEST_EMAIL'] ?? 'fallback@example.com';
         final testPassword = dotenv.env['TEST_PASSWORD'] ?? 'fallback_pass';
-        
+
         await tester.enterText(emailField, testEmail);
         await tester.enterText(passField, testPassword);
-        
+
         await tester.tap(loginButtonFinder.first);
         await tester.pumpAndSettle(const Duration(seconds: 4));
       }
 
-      expect(find.text('Open Scanner'), findsOneWidget);
+      expect(find.text('Ler código de barras'), findsOneWidget);
 
       final textFieldFinder = find.byType(TextField);
       expect(textFieldFinder, findsOneWidget);
 
       await tester.enterText(textFieldFinder, '0000000000000');
-      await tester.tap(find.text('Search'));
+      await tester.tap(find.text('Procurar'));
       await tester.pump();
 
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
-      expect(find.text('Unrecognized Barcode'), findsOneWidget);
-      
-      final manualEntryButtonFinder = find.text('Enter item Manually');
+      expect(find.text('Código de barras não reconhecido'), findsOneWidget);
+
+      final manualEntryButtonFinder =
+          find.widgetWithText(OutlinedButton, 'Introduzir item manualmente (sem código)');
       expect(manualEntryButtonFinder, findsOneWidget);
 
       await tester.tap(manualEntryButtonFinder);
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
-      expect(find.text('Procurar ingrediente (PT ou EN)'), findsWidgets);
+      expect(find.text('Nome do Ingrediente'), findsWidgets);
     });
   });
 }

@@ -16,7 +16,7 @@ Future<void> _maybeLogin(WidgetTester tester) async {
 
   final loginButton = find.descendant(
     of: find.byType(ElevatedButton),
-    matching: find.text('Login'),
+    matching: find.text('Entrar'),
   );
 
   final email = dotenv.env['TEST_EMAIL'] ?? 'fallback@example.com';
@@ -47,7 +47,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Search bar from the recipes screen must be visible.
-      expect(find.text('Search for recipes...'), findsOneWidget);
+      expect(find.text('Procurar receitas…'), findsOneWidget);
 
       // Wait for the Firestore stream to deliver its first snapshot. We poll
       // for up to ~12s before failing, so flaky CI networks have time to load.
@@ -94,7 +94,7 @@ void main() {
       }
       await tester.pumpAndSettle();
 
-      expect(find.text('Search for recipes...'), findsOneWidget);
+      expect(find.text('Procurar receitas…'), findsOneWidget);
     });
 
     testWidgets('Live search filters recipes as the user types',

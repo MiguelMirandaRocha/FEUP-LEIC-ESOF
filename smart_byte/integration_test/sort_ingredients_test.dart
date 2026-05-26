@@ -20,7 +20,7 @@ void main() {
       final authFields = find.byType(TextFormField);
       final loginButtonFinder = find.descendant(
         of: find.byType(ElevatedButton),
-        matching: find.text('Login'),
+        matching: find.text('Entrar'),
       );
 
       if (authFields.evaluate().isNotEmpty) {
@@ -38,8 +38,9 @@ void main() {
       // We should now be on HomeScreen with tabs.
       expect(find.text('Scanner'), findsWidgets);
 
-      // Open manual entry form by clicking "Enter item Manually" on scanner screen.
-      final enterManuallyButton = find.widgetWithText(ElevatedButton, 'Enter item Manually');
+      // Abre o formulário manual (OutlinedButton no ecrã do scanner).
+      final enterManuallyButton =
+          find.widgetWithText(OutlinedButton, 'Introduzir item manualmente (sem código)');
       expect(enterManuallyButton, findsOneWidget);
       await tester.tap(enterManuallyButton);
       await tester.pumpAndSettle(const Duration(seconds: 1));

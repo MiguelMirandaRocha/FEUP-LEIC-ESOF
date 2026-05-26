@@ -16,16 +16,16 @@ void main() {
     await tester.enterText(authFields.at(1), dotenv.env['TEST_PASSWORD'] ?? '');
     await tester.tap(find.descendant(
       of: find.byType(ElevatedButton),
-      matching: find.text('Login'),
+      matching: find.text('Entrar'),
     ).first);
     await tester.pumpAndSettle(const Duration(seconds: 4));
   }
 
   Future<void> navigateToPantry(WidgetTester tester) async {
-    // Pantry is the first tab (index 0)
+    // Despensa é o quarto tab (índice 3).
     final tabs = find.byType(Tab);
     if (tabs.evaluate().isNotEmpty) {
-      await tester.tap(tabs.at(0));
+      await tester.tap(tabs.at(3));
       await tester.pumpAndSettle(const Duration(seconds: 1));
     }
   }
@@ -39,7 +39,7 @@ void main() {
 
       // The banner may or may not appear depending on the test account's data.
       // This test just verifies the app doesn't crash and the pantry loads.
-      expect(find.text('Pantry'), findsOneWidget);
+      expect(find.text('Despensa'), findsWidgets);
     });
 
     testWidgets('tapping ingredient card opens detail sheet', (tester) async {

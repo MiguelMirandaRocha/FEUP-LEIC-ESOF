@@ -18,6 +18,7 @@ import 'services/local_notification_service.dart';
 import 'services/background_service.dart';
 
 import 'utils/expiring_food_notification_service.dart';
+import 'theme/app_theme.dart';
 
 /// Global navigator key so that [LocalNotificationService] tap callbacks can
 /// trigger navigation without needing a [BuildContext].
@@ -95,10 +96,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Smart Byte',
       navigatorKey: navigatorKey,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      theme: buildLightTheme(),
       home: _AppRoot(pendingPayload: pendingPayload),
     );
   }
@@ -252,19 +250,29 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         source: 'scan',
       );
       if (mounted) {
+        final s = AppSemantics.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Alimento adicionado com sucesso!'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: Text(
+              'Alimento adicionado com sucesso!',
+              style: TextStyle(color: s.onSuccess),
+            ),
+            backgroundColor: s.success,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
+        final cs = Theme.of(context).colorScheme;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erro ao adicionar: $e'),
-            backgroundColor: Colors.red,
+            content: Text(
+              'Erro ao adicionar: $e',
+              style: TextStyle(color: cs.onError),
+            ),
+            backgroundColor: cs.error,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
@@ -276,41 +284,83 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return Scaffold(
       appBar: AppBar(
         title: const Text('Smart Byte'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => FirebaseAuth.instance.signOut(),
           ),
         ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
-            Tab(icon: Icon(Icons.calendar_month), text: 'Calendar'),
-            Tab(icon: Icon(Icons.restaurant_menu), text: 'Receitas'),
-            Tab(icon: Icon(Icons.kitchen), text: 'Pantry'),
-          ],
-        ),
       ),
       body: SafeArea(
+        bottom: false,
         child: TabBarView(
           controller: _tabController,
           children: [
-            SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: BarCode(
-                  ingredientTypesService: _ingredientTypesService,
-                  customIngredientTypesService: _userCustomIngredientTypesService,
-                  onAddToMyFoods: _addFoodFromScan,
+            KeyedSubtree(
+              key: const PageStorageKey<String>('home_tab_scanner'),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 18, 8),
+                  child: BarCode(
+                    ingredientTypesService: _ingredientTypesService,
+                    customIngredientTypesService: _userCustomIngredientTypesService,
+                    onAddToMyFoods: _addFoodFromScan,
+                    onOpenCalendarTab: () {
+                      if (_tabController.index != 1) {
+                        _tabController.animateTo(1);
+                      }
+                    },
+                    onOpenPantryTab: () {
+                      if (_tabController.index != 3) {
+                        _tabController.animateTo(3);
+                      }
+                    },
+                    userFoodsService: _userFoodsService,
+                  ),
                 ),
               ),
             ),
-            const CalendarBody(),
-            const RecipeSuggestionsScreen(),
-            PantryTab(userFoodsService: _userFoodsService, initialExpiryFilter: widget.initialPantryFilter),
+            const KeyedSubtree(
+              key: PageStorageKey<String>('home_tab_calendar'),
+              child: CalendarBody(),
+            ),
+            const KeyedSubtree(
+              key: PageStorageKey<String>('home_tab_recipes'),
+              child: RecipeSuggestionsScreen(),
+            ),
+            KeyedSubtree(
+              key: const PageStorageKey<String>('home_tab_pantry'),
+              child: PantryTab(
+                userFoodsService: _userFoodsService,
+                initialExpiryFilter: widget.initialPantryFilter,
+              ),
+            ),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Material(
+            elevation: 6,
+            shadowColor: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.22),
+            surfaceTintColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
+            color: Theme.of(context).colorScheme.surfaceContainerHigh,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.navPill),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: TabBar(
+              controller: _tabController,
+              tabs: const [
+                Tab(icon: Icon(Icons.qr_code_scanner), text: 'Scanner'),
+                Tab(icon: Icon(Icons.calendar_month), text: 'Calendário'),
+                Tab(icon: Icon(Icons.restaurant_menu), text: 'Receitas'),
+                Tab(icon: Icon(Icons.kitchen), text: 'Despensa'),
+              ],
+            ),
+          ),
         ),
       ),
     );
