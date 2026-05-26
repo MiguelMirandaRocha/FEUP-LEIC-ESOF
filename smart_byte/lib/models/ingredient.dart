@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../utils/food_expiry_date.dart';
+
 class Ingredient {
   final String name;
   final String? brand;
@@ -40,7 +42,7 @@ class Ingredient {
     final brand = (d['brand'] as String?) ?? (d['brands'] as String?);
     
     final expiryRaw = d['expiryDate'] as String?;
-    final expiry = _tryParseExpiry(expiryRaw) ?? DateTime.now();
+    final expiry = parseFoodExpiryDate(expiryRaw) ?? DateTime.now();
     
     final addedRaw = d['addedAt'] ?? d['createdAt'];
     DateTime addedDate;
@@ -87,24 +89,6 @@ class Ingredient {
     return DateTime(expirationDate.year, expirationDate.month, expirationDate.day)
         .difference(DateTime(now.year, now.month, now.day))
         .inDays;
-  }
-
-  static DateTime? _tryParseExpiry(String? raw) {
-    if (raw == null) return null;
-    final s = raw.trim();
-    if (s.isEmpty) return null;
-
-    final parts = s.split('/');
-    if (parts.length == 3) {
-      final d = int.tryParse(parts[0]);
-      final m = int.tryParse(parts[1]);
-      final y = int.tryParse(parts[2]);
-      if (d != null && m != null && y != null) {
-        return DateTime(y, m, d);
-      }
-    }
-
-    return DateTime.tryParse(s);
   }
 
   static String? _formatQuantity(double? amount, String? units, dynamic rawQuantity) {
