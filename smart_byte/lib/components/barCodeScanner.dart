@@ -12,8 +12,13 @@ import '../models/ingredient_tag.dart';
 import '../utils/ingredient_type_matcher.dart';
 import '../services/ingredient_types_service.dart';
 import '../services/barcode_api_service.dart';
+import '../services/recipes_service.dart';
+import '../services/scheduled_meals_service.dart';
+import '../services/user_foods_service.dart';
 import '../services/user_custom_ingredient_types_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/next_expiring_foods_home_card.dart';
+import '../widgets/next_scheduled_meal_home_card.dart';
 
 class BarCode extends StatefulWidget {
   const BarCode({
@@ -23,6 +28,11 @@ class BarCode extends StatefulWidget {
     this.barcodeApiService = const BarcodeApiService(),
     this.onAddToMyFoods,
     this.onEnterManually,
+    this.onOpenCalendarTab,
+    this.onOpenPantryTab,
+    this.userFoodsService,
+    this.scheduledMealsService,
+    this.recipesService,
     this.firebaseAuth,
   });
 
@@ -30,6 +40,14 @@ class BarCode extends StatefulWidget {
   final UserCustomIngredientTypesService? customIngredientTypesService;
   final BarcodeApiService barcodeApiService;
   final VoidCallback? onEnterManually;
+  /// Switches to the calendar tab when the user taps “next meal” (home screen).
+  final VoidCallback? onOpenCalendarTab;
+  /// Switches to the pantry tab when the user taps expiring foods summary (home screen).
+  final VoidCallback? onOpenPantryTab;
+  final UserFoodsService? userFoodsService;
+  /// When null, [NextScheduledMealHomeCard] uses default Firebase services.
+  final ScheduledMealsService? scheduledMealsService;
+  final RecipesService? recipesService;
   final FirebaseAuth? firebaseAuth;
 
   final Future<void> Function(
@@ -685,6 +703,19 @@ class _BarCodeState extends State<BarCode> {
                     const SizedBox(height: 12),
                     _buildBarcodeLookupBar(context, catalog),
                     const SizedBox(height: 20),
+                    NextScheduledMealHomeCard(
+                      mealsService: widget.scheduledMealsService,
+                      recipesService: widget.recipesService,
+                      firebaseAuth: widget.firebaseAuth ?? FirebaseAuth.instance,
+                      onOpenCalendar: widget.onOpenCalendarTab,
+                    ),
+                    const SizedBox(height: 12),
+                    NextExpiringFoodsHomeCard(
+                      firebaseAuth: widget.firebaseAuth ?? FirebaseAuth.instance,
+                      userFoodsService: widget.userFoodsService,
+                      onOpenPantry: widget.onOpenPantryTab,
+                    ),
+                    const SizedBox(height: 8),
                     if (_isLoading)
                       const Align(
                         alignment: Alignment.centerLeft,

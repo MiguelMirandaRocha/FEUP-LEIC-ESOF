@@ -305,6 +305,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     ingredientTypesService: _ingredientTypesService,
                     customIngredientTypesService: _userCustomIngredientTypesService,
                     onAddToMyFoods: _addFoodFromScan,
+                    onOpenCalendarTab: () {
+                      if (_tabController.index != 1) {
+                        _tabController.animateTo(1);
+                      }
+                    },
+                    onOpenPantryTab: () {
+                      if (_tabController.index != 3) {
+                        _tabController.animateTo(3);
+                      }
+                    },
+                    userFoodsService: _userFoodsService,
                   ),
                 ),
               ),
