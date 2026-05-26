@@ -2,6 +2,26 @@
 import 'package:flutter/material.dart';
 import 'models/ingredient.dart';
 import 'widgets/ingredient_card.dart';
+import 'widgets/catalog_center_dialog.dart';
+
+enum _DemoPantrySort { expiry, alphabetical }
+
+extension on _DemoPantrySort {
+  String get label => switch (this) {
+        _DemoPantrySort.expiry => 'Validade',
+        _DemoPantrySort.alphabetical => 'A–Z',
+      };
+
+  IconData get icon => switch (this) {
+        _DemoPantrySort.expiry => Icons.calendar_today_outlined,
+        _DemoPantrySort.alphabetical => Icons.sort_by_alpha,
+      };
+
+  String? get sortSubtitle => switch (this) {
+        _DemoPantrySort.expiry => 'Primeiro a expirar',
+        _DemoPantrySort.alphabetical => 'Nome A–Z',
+      };
+}
 
 class PantryScreen extends StatefulWidget {
   final List<Ingredient> items;
@@ -13,20 +33,51 @@ class PantryScreen extends StatefulWidget {
 }
 
 class _PantryScreenState extends State<PantryScreen> {
-  String _searchQuery = '';
-  bool _orderByExpiration = true;
+  final TextEditingController _searchController = TextEditingController();
+  bool _isSearching = false;
+  _DemoPantrySort _sort = _DemoPantrySort.expiry;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _performSearch(String query) {
+    final q = query.trim();
+    setState(() => _isSearching = q.isNotEmpty);
+  }
+
+  Future<void> _showSortDialog(BuildContext context) async {
+    final picked = await showDialog<_DemoPantrySort>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => CatalogCenterDialog<_DemoPantrySort>(
+        title: 'Ordenar',
+        options: _DemoPantrySort.values,
+        isSelected: (m) => m == _sort,
+        icon: (m) => m.icon,
+        label: (m) => m.label,
+        subtitle: (m) => m.sortSubtitle,
+        optionKey: (m) => Key('pantryScreenSort_${m.name}'),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _sort = picked);
+  }
 
   List<Ingredient> get _filteredItems {
+    final q = _searchController.text.trim().toLowerCase();
     final filtered = widget.items
-        .where((item) =>
-            item.name.toLowerCase().contains(_searchQuery.toLowerCase()))
+        .where((item) => q.isEmpty || item.name.toLowerCase().contains(q))
         .toList();
 
-    if (_orderByExpiration) {
+    if (_sort == _DemoPantrySort.expiry) {
       filtered.sort((a, b) => a.expirationDate.compareTo(b.expirationDate));
     } else {
       filtered.sort(
-          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
     }
 
     return filtered;
@@ -34,66 +85,78 @@ class _PantryScreenState extends State<PantryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Despensa')),
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            _buildSearchAndSort(),
-            const SizedBox(height: 12),
-            Expanded(child: _buildGrid()),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSearchAndSort() {
-    return Row(
-      children: [
-        Expanded(
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: 'Search items...',
-              prefixIcon: const Icon(Icons.search),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SearchBar(
+                controller: _searchController,
+                leading: const Icon(Icons.search),
+                hintText: 'Procurar…',
+                onChanged: _performSearch,
+                onSubmitted: _performSearch,
+                trailing: [
+                  if (_isSearching)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _isSearching = false);
+                      },
+                    ),
+                ],
               ),
             ),
-            onChanged: (value) => setState(() => _searchQuery = value),
           ),
-        ),
-        const SizedBox(width: 8),
-        IconButton(
-          icon: Icon(
-            _orderByExpiration ? Icons.calendar_today : Icons.sort_by_alpha,
-            size: 28,
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  Text(
+                    'Itens',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    key: const Key('pantryScreenSortButton'),
+                    tooltip: 'Ordenar',
+                    onPressed: () => _showSortDialog(context),
+                    icon: Icon(
+                      Icons.sort,
+                      color: _sort == _DemoPantrySort.expiry ? null : cs.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          tooltip: _orderByExpiration
-              ? 'Order by expiration'
-              : 'Order alphabetically',
-          onPressed: () => setState(() => _orderByExpiration = !_orderByExpiration),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGrid() {
-    return GridView.builder(
-      itemCount: _filteredItems.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, // Changed from 4 to be consistent with PantryTab
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 0.78,
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            sliver: SliverGrid.builder(
+              itemCount: _filteredItems.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 0.78,
+              ),
+              itemBuilder: (context, index) {
+                final item = _filteredItems[index];
+                return IngredientCard(
+                  ingredient: item,
+                );
+              },
+            ),
+          ),
+        ],
       ),
-      itemBuilder: (context, index) {
-        final item = _filteredItems[index];
-        return IngredientCard(
-          ingredient: item,
-        );
-      },
     );
   }
 }

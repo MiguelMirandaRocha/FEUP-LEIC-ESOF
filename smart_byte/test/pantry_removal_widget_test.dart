@@ -199,7 +199,7 @@ void main() {
   // ── Expired banner actions ──────────────────────────────────────────────────
 
   group('expired banner actions', () {
-    testWidgets('"Ver items" applies the expired filter', (tester) async {
+    testWidgets('"Ver items" opens validity grouping on Expirado', (tester) async {
       await seedFood(namePt: 'Leite', expiryDate: yesterdayStr());
       await seedFood(namePt: 'Arroz', expiryDate: '01/01/2099');
       await tester.pumpWidget(buildPantryTab());
@@ -281,7 +281,7 @@ void main() {
       expect((remaining.first.data() as Map)['name_pt'], 'Frango');
     });
 
-    testWidgets('confirming dialog resets expiry filter to all', (tester) async {
+    testWidgets('confirming dialog clears grouping and shows all items', (tester) async {
       await seedFood(namePt: 'Leite', expiryDate: yesterdayStr());
       await seedFood(namePt: 'Arroz', expiryDate: '01/01/2099');
       await tester.pumpWidget(buildPantryTab());
@@ -414,52 +414,62 @@ void main() {
     });
   });
 
-  // ── Expiry filter toggle & reorder ─────────────────────────────────────────
+  // ── Expiry grouping (Agrupar + cards) ─────────────────────────────────────
 
-  group('expiry filter toggle and reorder', () {
-    testWidgets('selecting a filter moves it to the leftmost position', (tester) async {
+  group('expiry grouping via Agrupar + group cards', () {
+    testWidgets('selecting Expirado group hides non-expired items', (tester) async {
       await seedFood(namePt: 'Leite', expiryDate: yesterdayStr());
       await tester.pumpWidget(buildPantryTab());
       await tester.pumpAndSettle();
 
-      final expiryRow = find.byKey(const ValueKey('expiryFilterRow'));
-      final expiredChip = find.descendant(
-        of: expiryRow,
-        matching: find.text('Expirado'),
-      ).first;
-      await tester.tap(expiredChip);
+      await tester.tap(find.byKey(const Key('pantryGroupButton')));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pantryGroupOption_validity')));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
+
+      final expiredCard = find.byKey(const Key('pantryGroupCard_e_expired'), skipOffstage: false);
+      await tester.ensureVisible(expiredCard);
+      await tester.pumpAndSettle();
+      await tester.tap(expiredCard);
       await tester.pumpAndSettle();
 
-      // "24h" is unique to the expiry row — compare against it to verify reorder
-      final expiredPos = tester.getTopLeft(expiredChip);
-      final nextChip = find.descendant(
-        of: expiryRow,
-        matching: find.text('24h'),
-      ).first;
-      final nextPos = tester.getTopLeft(nextChip);
-      expect(expiredPos.dx, lessThan(nextPos.dx));
+      expect(find.byKey(const Key('pantryExpiryFilterSummary')), findsOneWidget);
+      expect(find.text('Expirado'), findsWidgets);
+      expect(find.text('Leite'), findsOneWidget);
     });
 
-    testWidgets('tapping selected filter deselects back to Tudo', (tester) async {
+    testWidgets('Sem agrupamento shows all items again', (tester) async {
       await seedFood(namePt: 'Leite', expiryDate: yesterdayStr());
       await seedFood(namePt: 'Arroz', expiryDate: '01/01/2099');
       await tester.pumpWidget(buildPantryTab());
       await tester.pumpAndSettle();
 
-      final expiryRow = find.byKey(const ValueKey('expiryFilterRow'));
-      final expiredChip = find.descendant(
-        of: expiryRow,
-        matching: find.text('Expirado'),
-      ).first;
+      await tester.tap(find.byKey(const Key('pantryGroupButton')));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pantryGroupOption_validity')));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
 
-      await tester.tap(expiredChip);
+      final expiredCard = find.byKey(const Key('pantryGroupCard_e_expired'), skipOffstage: false);
+      await tester.ensureVisible(expiredCard);
+      await tester.pumpAndSettle();
+      await tester.tap(expiredCard);
       await tester.pumpAndSettle();
       expect(find.text('Arroz'), findsNothing);
 
-      await tester.tap(expiredChip);
+      await tester.tap(find.byKey(const Key('pantryGroupButton')));
+      await tester.pumpAndSettle();
+      final noneOption = find.byKey(const Key('pantryGroupOption_none'), skipOffstage: false);
+      await tester.ensureVisible(noneOption);
+      await tester.pumpAndSettle();
+      await tester.tap(noneOption);
       await tester.pumpAndSettle();
       expect(find.text('Arroz'), findsOneWidget);
       expect(find.text('Leite'), findsOneWidget);
+      expect(find.byKey(const Key('pantryExpiryFilterSummary')), findsNothing);
     });
   });
 
@@ -567,7 +577,7 @@ void main() {
       expect((await foods().get()).docs, hasLength(2));
     });
 
-    testWidgets('bulk delete failure does not reset expiry filter', (tester) async {
+    testWidgets('bulk delete failure does not reset grouping', (tester) async {
       await seedFood(namePt: 'Leite', expiryDate: yesterdayStr());
       await seedFood(namePt: 'Arroz', expiryDate: '01/01/2099');
       await tester.pumpWidget(buildThrowingPantryTab());
@@ -581,7 +591,7 @@ void main() {
       await tester.tap(find.text('Remover').last);
       await tester.pumpAndSettle();
 
-      // Filter should still be on expired — Arroz (fresh) stays hidden
+      // Still drilled into Expirado — Arroz (fresh) stays hidden
       expect(find.text('Arroz'), findsNothing);
     });
 

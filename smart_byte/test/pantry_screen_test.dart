@@ -48,7 +48,13 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      await tester.enterText(find.byType(TextField), 'app');
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(SearchBar),
+          matching: find.byType(TextField),
+        ),
+        'app',
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Apple'), findsOneWidget);
@@ -65,13 +71,14 @@ void main() {
       // Default sort is by expiration date: Banana (2 days), Apple (5 days), Carrot (10 days)
       var cards = find.byType(IngredientCard);
       expect(cards, findsNWidgets(3));
-      
+
       expect((tester.widget(cards.at(0)) as IngredientCard).ingredient.name, 'Banana');
       expect((tester.widget(cards.at(1)) as IngredientCard).ingredient.name, 'Apple');
       expect((tester.widget(cards.at(2)) as IngredientCard).ingredient.name, 'Carrot');
 
-      // Tap sort button
-      await tester.tap(find.byTooltip('Order by expiration'));
+      await tester.tap(find.byKey(const Key('pantryScreenSortButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('pantryScreenSort_alphabetical')));
       await tester.pumpAndSettle();
 
       // Now sorted alphabetically: Apple, Banana, Carrot
@@ -80,8 +87,6 @@ void main() {
       expect((tester.widget(cards.at(0)) as IngredientCard).ingredient.name, 'Apple');
       expect((tester.widget(cards.at(1)) as IngredientCard).ingredient.name, 'Banana');
       expect((tester.widget(cards.at(2)) as IngredientCard).ingredient.name, 'Carrot');
-      
-      expect(find.byIcon(Icons.sort_by_alpha), findsOneWidget);
     });
   });
 
