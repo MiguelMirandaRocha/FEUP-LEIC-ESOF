@@ -6,6 +6,7 @@ import '../services/user_foods_service.dart';
 import '../utils/pantry_index.dart';
 import '../utils/recipe_catalog_utils.dart';
 import '../utils/recipe_recommendation.dart';
+import '../widgets/catalog_center_dialog.dart';
 import '../widgets/recipe_card.dart';
 import 'create_recipe_screen.dart';
 import 'recipe_details_screen.dart';
@@ -87,7 +88,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
     final picked = await showDialog<RecipeSortCategory>(
       context: context,
       barrierDismissible: true,
-      builder: (ctx) => _CatalogCenterDialog<RecipeSortCategory>(
+      builder: (ctx) => CatalogCenterDialog<RecipeSortCategory>(
         title: 'Ordenar',
         options: RecipeSortCategoryExt.menuValues,
         isSelected: (c) => c == _sortSelection.category,
@@ -110,7 +111,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
     final picked = await showDialog<RecipeGroupMode>(
       context: context,
       barrierDismissible: true,
-      builder: (ctx) => _CatalogCenterDialog<RecipeGroupMode>(
+      builder: (ctx) => CatalogCenterDialog<RecipeGroupMode>(
         title: 'Agrupar',
         options: RecipeGroupMode.values,
         isSelected: (m) => m == _groupMode,
@@ -630,82 +631,6 @@ class _RecipeGroupCard extends StatelessWidget {
                       ),
                 ),
               ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CatalogCenterDialog<T> extends StatelessWidget {
-  const _CatalogCenterDialog({
-    required this.title,
-    required this.options,
-    required this.isSelected,
-    required this.icon,
-    required this.label,
-    required this.subtitle,
-    required this.optionKey,
-  });
-
-  final String title;
-  final List<T> options;
-  final bool Function(T) isSelected;
-  final IconData Function(T) icon;
-  final String Function(T) label;
-  final String? Function(T) subtitle;
-  final Key Function(T) optionKey;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360, maxHeight: 520),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-              const SizedBox(height: 12),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: options.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final option = options[index];
-                    final selected = isSelected(option);
-                    final hint = subtitle(option);
-                    return ListTile(
-                      key: optionKey(option),
-                      leading: Icon(icon(option)),
-                      title: Text(label(option)),
-                      subtitle: hint == null
-                          ? null
-                          : Text(
-                              hint,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: cs.onSurfaceVariant),
-                            ),
-                      trailing: selected
-                          ? Icon(Icons.check, color: cs.primary)
-                          : null,
-                      onTap: () => Navigator.of(context).pop(option),
-                    );
-                  },
-                ),
-              ),
             ],
           ),
         ),
