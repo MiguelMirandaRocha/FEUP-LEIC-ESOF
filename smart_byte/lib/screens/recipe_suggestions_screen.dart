@@ -9,6 +9,7 @@ import '../utils/recipe_recommendation.dart';
 import '../widgets/recipe_card.dart';
 import 'create_recipe_screen.dart';
 import 'recipe_details_screen.dart';
+import '../theme/app_theme.dart';
 
 class RecipeSuggestionsScreen extends StatefulWidget {
   const RecipeSuggestionsScreen({
@@ -168,7 +169,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
               child: SearchBar(
                 controller: _searchController,
                 leading: const Icon(Icons.search),
-                hintText: 'Search for recipes...',
+                hintText: 'Procurar receitas…',
                 onChanged: (value) {
                   _performSearch(value);
                 },
@@ -731,7 +732,7 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return ConstrainedBox(
+    final inner = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -771,6 +772,23 @@ class _EmptyState extends StatelessWidget {
           ],
         ],
       ),
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return inner;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<String>('$title-$message-${actionLabel ?? ''}'),
+      tween: Tween(begin: 0, end: 1),
+      duration: AppMotion.listReveal,
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) {
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 10 * (1 - t)),
+            child: child,
+          ),
+        );
+      },
+      child: inner,
     );
   }
 }

@@ -7,6 +7,7 @@ import '../models/ingredient.dart';
 import '../services/user_foods_service.dart';
 import '../widgets/ingredient_card.dart';
 import '../widgets/create_custom_ingredient_dialog.dart' show kOtherTagId;
+import '../theme/app_theme.dart';
 
 enum PantrySortMode { expiry, alphabetical, dateAdded }
 
@@ -18,9 +19,9 @@ extension PantrySortModeExt on PantrySortMode {
       };
 
   String get label => switch (this) {
-        PantrySortMode.expiry => 'Expiry Date',
+        PantrySortMode.expiry => 'Validade',
         PantrySortMode.alphabetical => 'A–Z',
-        PantrySortMode.dateAdded => 'Recent',
+        PantrySortMode.dateAdded => 'Recentes',
       };
 
   IconData get icon => switch (this) {
@@ -43,14 +44,14 @@ enum PantryExpiryFilter {
 
 extension PantryExpiryFilterExt on PantryExpiryFilter {
   String get label => switch (this) {
-        PantryExpiryFilter.all => 'All',
+        PantryExpiryFilter.all => 'Tudo',
         PantryExpiryFilter.within24h => '24h',
         PantryExpiryFilter.within48h => '48h',
         PantryExpiryFilter.within72h => '72h',
-        PantryExpiryFilter.within7d => '7 days',
-        PantryExpiryFilter.within14d => '14 days',
-        PantryExpiryFilter.expired => 'Expired',
-        PantryExpiryFilter.noExpiry => 'No expiry',
+        PantryExpiryFilter.within7d => '7 dias',
+        PantryExpiryFilter.within14d => '14 dias',
+        PantryExpiryFilter.expired => 'Expirado',
+        PantryExpiryFilter.noExpiry => 'Sem validade',
       };
 }
 
@@ -449,7 +450,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
             child: const Text('Remover'),
           ),
         ],
@@ -464,9 +465,13 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
       } catch (_) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Erro ao remover items. Tenta novamente.'),
-              backgroundColor: Colors.red,
+            SnackBar(
+              content: Text(
+                'Erro ao remover items. Tenta novamente.',
+                style: TextStyle(color: Theme.of(context).colorScheme.onError),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.error,
+              behavior: SnackBarBehavior.floating,
             ),
           );
         }
@@ -492,32 +497,54 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
 
         final rawAll = snapshot.data?.docs ?? const [];
         if (rawAll.isEmpty) {
+          final emptyBody = Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.kitchen_outlined,
+                  size: 80,
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Despensa vazia',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Ainda não tens alimentos.\nUsa o Scanner ou Pesquisar para adicionar.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          );
+          if (MediaQuery.disableAnimationsOf(context)) {
+            return Center(child: emptyBody);
+          }
           return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.kitchen_outlined,
-                    size: 80,
-                    color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+            child: TweenAnimationBuilder<double>(
+              key: const ValueKey<String>('pantry_empty'),
+              tween: Tween(begin: 0, end: 1),
+              duration: AppMotion.listReveal,
+              curve: Curves.easeOutCubic,
+              builder: (context, t, child) {
+                return Opacity(
+                  opacity: t,
+                  child: Transform.translate(
+                    offset: Offset(0, 12 * (1 - t)),
+                    child: child,
                   ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Pantry Vazia',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Ainda não tens alimentos.\nUsa o Scanner ou Pesquisar para adicionar.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 16),
-                  ),
-                ],
-              ),
+                );
+              },
+              child: emptyBody,
             ),
           );
         }
@@ -547,26 +574,37 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      'Pantry',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -1,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                    ),
-                    const SizedBox(width: 12),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        '${docs.length} item${docs.length == 1 ? '' : 's'}',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: Colors.grey[600],
-                              fontWeight: FontWeight.w600,
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              'Despensa',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -1,
+                                    color: Theme.of(context).colorScheme.onSurface,
+                                  ),
                             ),
+                          ),
+                          const SizedBox(width: 12),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(
+                              '${docs.length} item${docs.length == 1 ? '' : 's'}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const Spacer(),
                     _SortChip(
                       mode: _sortMode,
                       onTap: () => setState(() => _sortMode = _sortMode.next),
@@ -598,7 +636,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
+                            color: Theme.of(context).colorScheme.shadow.withOpacity(0.08),
                             blurRadius: 10,
                             offset: const Offset(0, 2),
                           ),
@@ -607,9 +645,14 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                       child: TextField(
                         controller: _searchController,
                         decoration: InputDecoration(
-                          hintText: 'Search ingredient...',
-                          hintStyle: TextStyle(color: Colors.grey[500]),
-                          prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
+                          hintText: 'Procurar ingrediente…',
+                          hintStyle: TextStyle(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.7),
+                          ),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(16),
                             borderSide: BorderSide.none,
@@ -620,7 +663,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                           suffixIcon: _searchQuery.trim().isEmpty
                               ? null
                               : IconButton(
-                                  tooltip: 'Clear',
+                                  tooltip: 'Limpar',
                                   onPressed: () => _searchController.clear(),
                                   icon: const Icon(Icons.close),
                                 ),
@@ -679,10 +722,15 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                           foodId: doc.id,
                           userFoodsService: widget._userFoodsService,
                           onDeleteError: () {
+                            final cs = Theme.of(context).colorScheme;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Erro ao remover ingrediente. Tenta novamente.'),
-                                backgroundColor: Colors.red,
+                              SnackBar(
+                                content: Text(
+                                  'Erro ao remover ingrediente. Tenta novamente.',
+                                  style: TextStyle(color: cs.onError),
+                                ),
+                                backgroundColor: cs.error,
+                                behavior: SnackBarBehavior.floating,
                               ),
                             );
                           },
@@ -720,7 +768,7 @@ class _CategoryFilterRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Category',
+          'Categoria',
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -730,13 +778,13 @@ class _CategoryFilterRow extends StatelessWidget {
           child: Row(
             children: [
               if (selectedTagId == null)
-                _buildModernChip(context, 'All', true, () => onSelected(null))
+                _buildModernChip(context, 'Tudo', true, () => onSelected(null))
               else ...[
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: _buildModernChip(context, tagNameById[selectedTagId] ?? 'Tag $selectedTagId', true, () => onSelected(selectedTagId)),
                 ),
-                _buildModernChip(context, 'All', false, () => onSelected(null)),
+                _buildModernChip(context, 'Tudo', false, () => onSelected(null)),
               ],
               const SizedBox(width: 8),
               for (final id in tagIds.where((id) => id != selectedTagId))
@@ -797,7 +845,7 @@ class _ExpiryFilterRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Expires in',
+          'Validade',
           style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -951,7 +999,7 @@ class _IngredientSheet extends StatelessWidget {
               ingredient.brand ?? 'Sem marca',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(
-                color: Colors.grey[600],
+                color: theme.colorScheme.onSurfaceVariant,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -991,10 +1039,16 @@ class _IngredientSheet extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: daysLeft < 0 ? Colors.red.withOpacity(0.1) : theme.colorScheme.primary.withOpacity(0.1),
+                          color: daysLeft < 0
+                              ? theme.colorScheme.error.withOpacity(0.12)
+                              : theme.colorScheme.primary.withOpacity(0.1),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.calendar_today, size: 22, color: daysLeft < 0 ? Colors.red : theme.colorScheme.primary),
+                        child: Icon(
+                          Icons.calendar_today,
+                          size: 22,
+                          color: daysLeft < 0 ? theme.colorScheme.error : theme.colorScheme.primary,
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -1009,7 +1063,9 @@ class _IngredientSheet extends StatelessWidget {
                             Text(
                               daysText,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                color: daysLeft < 0 ? Colors.red : Colors.grey[700],
+                                color: daysLeft < 0
+                                    ? theme.colorScheme.error
+                                    : theme.colorScheme.onSurfaceVariant,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -1029,16 +1085,16 @@ class _IngredientSheet extends StatelessWidget {
                   builder: (context) => AlertDialog(
                     title: const Text('Remover ingrediente?'),
                     content: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: ingredient.name,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: ' será removido da tua pantry.'),
-                      ],
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: ingredient.name,
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          const TextSpan(text: ' será removido da tua despensa.'),
+                        ],
+                      ),
                     ),
-                  ),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context, false),
@@ -1046,7 +1102,9 @@ class _IngredientSheet extends StatelessWidget {
                       ),
                       TextButton(
                         onPressed: () => Navigator.pop(context, true),
-                        style: TextButton.styleFrom(foregroundColor: Colors.red),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.error,
+                        ),
                         child: const Text('Remover'),
                       ),
                     ],
@@ -1065,8 +1123,8 @@ class _IngredientSheet extends StatelessWidget {
                 }
               },
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
-                foregroundColor: Colors.white,
+                backgroundColor: theme.colorScheme.error,
+                foregroundColor: theme.colorScheme.onError,
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
@@ -1101,25 +1159,26 @@ class _ExpiredBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.red.shade50,
+        color: cs.errorContainer,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.red.shade200),
+        border: Border.all(color: cs.error.withOpacity(0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: Colors.red.shade700, size: 20),
+              Icon(Icons.warning_amber_rounded, color: cs.onErrorContainer, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Há items fora do prazo de validade!',
                   style: TextStyle(
-                    color: Colors.red.shade800,
+                    color: cs.onErrorContainer,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -1134,8 +1193,8 @@ class _ExpiredBanner extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: onView,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red.shade700,
-                    side: BorderSide(color: Colors.red.shade300),
+                    foregroundColor: cs.error,
+                    side: BorderSide(color: cs.error.withOpacity(0.5)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),
@@ -1147,8 +1206,8 @@ class _ExpiredBanner extends StatelessWidget {
                 child: FilledButton(
                   onPressed: onRemove,
                   style: FilledButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
+                    backgroundColor: cs.error,
+                    foregroundColor: cs.onError,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                   ),

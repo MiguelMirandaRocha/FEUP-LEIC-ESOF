@@ -35,7 +35,7 @@ class _PantryScreenState extends State<PantryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pantry')),
+      appBar: AppBar(title: const Text('Despensa')),
       body: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Column(
