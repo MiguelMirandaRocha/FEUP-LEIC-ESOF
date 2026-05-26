@@ -54,11 +54,12 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
 - **Product Search (Predefined Catalog)**: Users can find and add foods by searching a predefined catalog (e.g., by name and category such as carbohydrates or vegetables) and optionally filtering by brand.
 - **Default Expiry Dates & Pantry Sorting**: Every food item must have an expiry date. For predefined foods, the app assigns a default/suggested shelf life (e.g., yogurt ≈ 1 week, rice ≈ 1 year), which users can adjust when adding the item. Users can sort pantry items by expiry date to see what is expiring next.
 - **Meal Planning Calendar**: Users can plan recipes/meals for future dates and view scheduled recipes in a calendar.
-- **Recipe Discovery (Edamam Recipes API)**: Users can search and view recipes fetched from the Edamam API, including key details such as title, image, ingredients list, and basic metadata when available.
+- **Recipe Discovery**: Users can search and view recipes fetched from our populated recipes database, including key details such as title, image, ingredients list, and basic metadata when available.
 - **Ingredient-Based Filtering**: Users can filter or search recipes using pantry ingredients to reduce food waste and improve meal planning.
 - **Suggested Recipes**: The app can propose recipes that match current pantry items and optionally recipes that are “almost possible” (missing a few ingredients).
 - **Photo Support**: Users can attach photos to pantry items; photos are intended to be stored in Firebase Storage, with references saved in the database.
-- **Offline-First Usage**: Users can add/remove items while offline; changes are queued locally and synchronized when connectivity returns.
+- **Calendar**: Users can check in the calendar tab their planned meals easily to help manage their food and meal preparation.
+- **Meal Schedule**: Users can plan a meal beforehand and check it on the calendar. When the meal is completed the ingredients are automatically removed form the pantry.
 
 #### Assumptions and Dependencies
 
@@ -69,15 +70,11 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
 - **Data Isolation & Security Rules**: It is assumed Firestore/Storage security rules enforce that each user can only access their own data (e.g., paths under `users/{uid}/...`).
 - **Internet Connectivity (Intermittent)**:
   - The app assumes connectivity is available eventually for sync, product lookup, and recipe search.
-  - Core pantry actions must remain usable offline, with later synchronization.
+  - Core pantry actions must remain usable offline.
 - **External APIs Availability**:
   - OpenFoodFacts must be reachable to resolve barcode scans into product data.
-  - Edamam Recipes API must be reachable for recipe search and retrieval.
-- **Edamam Credentials & Limits**: API credentials (App ID / App Key) must be configured securely (not hard-coded in the client for production), and rate limits/quotas are assumed sufficient for expected usage.
 - **Mobile Platform Capabilities**:
   - Camera access is required for barcode scanning on Android/iOS.
-  - Local storage is available for offline cache and queued operations.
-- **Conflict Handling (Sync)**: When offline changes are synchronized, the system assumes a simple conflict strategy (e.g., “last update wins” or “operation log replay”) is sufficient for the project scope.
 
 ## Requirements
 
@@ -114,13 +111,11 @@ When a user selects a **Recipe**—which includes details like title, descriptio
 
 Smart Byte follows a layered architecture. The UI handles user interaction, the Business Logic processes data, and the Data Access layer communicates with external services.
 
-Currently, the UI still has a connection to Firebase Auth, however, since that is not the Final implementation goal for the app design, we decided to keep the Logical View simplified and more representative of the future app design.
-
 ![uml-logical](docs/uml-logical.png)
 
 ### Physical Architecture
 
-The Smart Byte mobile application runs on the user's smartphone. The app is built with Flutter and runs entirely client-side, with no intermediate application server. It communicates directly with Google Firebase for user authentication and persistent data storage (pantry items, user profiles); with the Edamam API for recipe search and suggestions; and with Open Food Facts API for barcode-based product lookup.
+The Smart Byte mobile application runs on the user's smartphone. The app is built with Flutter and runs entirely client-side, with no intermediate application server. It communicates directly with Google Firebase for user authentication and persistent data storage (pantry items, user profiles); with the our own recipes database for recipe search and suggestions; and with Open Food Facts API for barcode-based product lookup.
 
 ![uml-physical](docs/uml-physical.png)
 
