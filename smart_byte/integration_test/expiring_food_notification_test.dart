@@ -36,7 +36,7 @@ void main() {
 
     final loginButton = find.descendant(
       of: find.byType(ElevatedButton),
-      matching: find.text('Login'),
+      matching: find.text('Entrar'),
     );
     await tester.tap(loginButton.first);
     await tester.pumpAndSettle(const Duration(seconds: 5));

@@ -12,7 +12,7 @@ Future<void> _maybeLogin(WidgetTester tester) async {
 
   final loginButton = find.descendant(
     of: find.byType(ElevatedButton),
-    matching: find.text('Login'),
+    matching: find.text('Entrar'),
   );
 
   final email = dotenv.env['TEST_EMAIL'] ?? 'fallback@example.com';

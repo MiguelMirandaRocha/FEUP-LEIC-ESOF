@@ -42,7 +42,7 @@ void main() {
           await tester.tap(
             find.descendant(
               of: find.byType(ElevatedButton),
-              matching: find.text('Login'),
+              matching: find.text('Entrar'),
             ).first,
           );
           await tester.pumpAndSettle(const Duration(seconds: 4));
@@ -55,24 +55,24 @@ void main() {
         await tester.tap(find.byType(Tab).at(3));
         await tester.pumpAndSettle(const Duration(seconds: 1));
 
-        // ── Verify default state: "All" chip is selected ──────────────────────
+        // ── Verify default state: "Tudo" chip is selected ──────────────────────
         // The _ExpiryFilterRow renders one ChoiceChip per filter value.
         // ChoiceChip.selected == true means the chip has a filled background.
-        // NOTE: _CategoryFilterRow also has an "All" ChoiceChip, so we must
+        // NOTE: _CategoryFilterRow also has a "Tudo" ChoiceChip, so we must
         // scope the finder to the expiryFilterRow key to avoid ambiguity.
         final expiryRow = find.byKey(const ValueKey('expiryFilterRow'));
         expect(expiryRow, findsOneWidget);
 
         final allChip = find.descendant(
           of: expiryRow,
-          matching: find.widgetWithText(ChoiceChip, 'All'),
+          matching: find.widgetWithText(ChoiceChip, 'Tudo'),
         );
         expect(allChip, findsOneWidget,
-            reason: '"All" chip should be present in the Expiry filter row');
+            reason: '"Tudo" chip should be present in the Expiry filter row');
 
         final allChipWidget = tester.widget<ChoiceChip>(allChip);
         expect(allChipWidget.selected, isTrue,
-            reason: '"All" chip should be selected by default');
+            reason: '"Tudo" chip should be selected by default');
 
         // ── Simulate notification tap: push HomeScreen with within72h filter ──
         // We trigger the same navigation that the notification handler uses.
