@@ -7,10 +7,28 @@
     "estimatedTime": "10 min",
     "portions": 1,
     "ingredients": [
-      { "ingredientTypeId": "153", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "149", "amount": 1, "unit": "un", "note": "em pedaços" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" }
+      {
+        "ingredientTypeId": "153",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "149",
+        "amount": 1,
+        "unit": "un",
+        "note": "em pedaços"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      }
     ],
     "steps": [
       "Bate os ovos numa taça e tempera com sal.",
@@ -27,7 +45,7 @@
       "sugarG": 1,
       "sodiumMg": 380
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "omelete_de_espinafres",
@@ -37,11 +55,32 @@
     "estimatedTime": "12 min",
     "portions": 1,
     "ingredients": [
-      { "ingredientTypeId": "153", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "78", "amount": 80, "unit": "g" },
-      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "153",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "78",
+        "amount": 80,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Salteia a cebola em azeite até ficar macia.",
@@ -58,7 +97,7 @@
       "sugarG": 3,
       "sodiumMg": 320
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "tosta_mista",
@@ -68,10 +107,27 @@
     "estimatedTime": "8 min",
     "portions": 1,
     "ingredients": [
-      { "ingredientTypeId": "154", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "20", "amount": 2, "unit": "fatias" },
-      { "ingredientTypeId": "144", "amount": 2, "unit": "fatias" },
-      { "ingredientTypeId": "151", "amount": 1, "unit": "c. chá", "note": "opcional" }
+      {
+        "ingredientTypeId": "154",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "20",
+        "amount": 2,
+        "unit": "fatias"
+      },
+      {
+        "ingredientTypeId": "144",
+        "amount": 2,
+        "unit": "fatias"
+      },
+      {
+        "ingredientTypeId": "151",
+        "amount": 1,
+        "unit": "c. chá",
+        "note": "opcional"
+      }
     ],
     "steps": [
       "Barra levemente o pão com manteiga (opcional).",
@@ -87,7 +143,7 @@
       "sugarG": 3,
       "sodiumMg": 750
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "salada_de_tomate_e_cebola",
@@ -97,11 +153,32 @@
     "estimatedTime": "10 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "62", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "62",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "59",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Corta o tomate e a cebola em rodelas/fatias.",
@@ -117,7 +194,7 @@
       "sugarG": 6,
       "sodiumMg": 180
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "esparguete_com_atum",
@@ -127,13 +204,42 @@
     "estimatedTime": "20 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "166", "amount": 180, "unit": "g" },
-      { "ingredientTypeId": "177", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "125", "amount": 150, "unit": "ml" },
-      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "79", "amount": 1, "unit": "dente" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "166",
+        "amount": 180,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "177",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "125",
+        "amount": 150,
+        "unit": "ml"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "79",
+        "amount": 1,
+        "unit": "dente"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Coze o esparguete em água temperada com sal.",
@@ -150,7 +256,7 @@
       "sugarG": 5,
       "sodiumMg": 480
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "penne_com_pesto",
@@ -160,11 +266,34 @@
     "estimatedTime": "18 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "167", "amount": 180, "unit": "g" },
-      { "ingredientTypeId": "133", "amount": 60, "unit": "g" },
-      { "ingredientTypeId": "146", "amount": 20, "unit": "g", "note": "opcional" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa", "note": "opcional" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "167",
+        "amount": 180,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "133",
+        "amount": 60,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "146",
+        "amount": 20,
+        "unit": "g",
+        "note": "opcional"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa",
+        "note": "opcional"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Coze o penne em água com sal.",
@@ -180,7 +309,7 @@
       "sugarG": 3,
       "sodiumMg": 420
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1683615062749-46872b5acb69?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "massa_com_legumes",
@@ -190,14 +319,47 @@
     "estimatedTime": "25 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "168", "amount": 180, "unit": "g" },
-      { "ingredientTypeId": "69", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "66", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "71", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "79", "amount": 1, "unit": "dente" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "168",
+        "amount": 180,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "69",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "66",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "71",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "79",
+        "amount": 1,
+        "unit": "dente"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Coze a massa (fusilli) em água com sal e reserva.",
@@ -214,7 +376,7 @@
       "sugarG": 7,
       "sodiumMg": 280
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1546549032-9571cd6b27df?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "arroz_de_frango_simples",
@@ -224,13 +386,42 @@
     "estimatedTime": "35 min",
     "portions": 3,
     "ingredients": [
-      { "ingredientTypeId": "163", "amount": 250, "unit": "g" },
-      { "ingredientTypeId": "12", "amount": 350, "unit": "g" },
-      { "ingredientTypeId": "66", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "79", "amount": 1, "unit": "dente" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "163",
+        "amount": 250,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "12",
+        "amount": 350,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "66",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "79",
+        "amount": 1,
+        "unit": "dente"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Refoga cebola e alho em azeite.",
@@ -247,7 +438,7 @@
       "sugarG": 2,
       "sodiumMg": 350
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "frango_grelhado_com_saladinha",
@@ -257,12 +448,37 @@
     "estimatedTime": "25 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "12", "amount": 300, "unit": "g" },
-      { "ingredientTypeId": "64", "amount": 120, "unit": "g" },
-      { "ingredientTypeId": "62", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "12",
+        "amount": 300,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "64",
+        "amount": 120,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "62",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "59",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Temperar o frango com sal, limão e um fio de azeite.",
@@ -279,7 +495,7 @@
       "sugarG": 4,
       "sodiumMg": 320
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "salmao_no_forno_com_batata",
@@ -289,11 +505,32 @@
     "estimatedTime": "35 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "28", "amount": 350, "unit": "g" },
-      { "ingredientTypeId": "67", "amount": 3, "unit": "un" },
-      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "28",
+        "amount": 350,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "67",
+        "amount": 3,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "59",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Pré-aquece o forno a 200°C.",
@@ -310,7 +547,7 @@
       "sugarG": 2,
       "sodiumMg": 380
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "bacalhau_com_batata_e_cebola",
@@ -320,11 +557,32 @@
     "estimatedTime": "45 min",
     "portions": 3,
     "ingredients": [
-      { "ingredientTypeId": "27", "amount": 500, "unit": "g" },
-      { "ingredientTypeId": "67", "amount": 4, "unit": "un" },
-      { "ingredientTypeId": "65", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "121", "amount": 2, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "27",
+        "amount": 500,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "67",
+        "amount": 4,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 2,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Pré-aquece o forno a 200°C.",
@@ -341,7 +599,7 @@
       "sugarG": 3,
       "sodiumMg": 820
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "sopa_de_legumes_rapida",
@@ -351,13 +609,42 @@
     "estimatedTime": "30 min",
     "portions": 4,
     "ingredients": [
-      { "ingredientTypeId": "65", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "66", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "67", "amount": 3, "unit": "un" },
-      { "ingredientTypeId": "69", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "79", "amount": 2, "unit": "dentes" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" }
+      {
+        "ingredientTypeId": "65",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "66",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "67",
+        "amount": 3,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "69",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "79",
+        "amount": 2,
+        "unit": "dentes"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      }
     ],
     "steps": [
       "Descasca e corta os legumes em pedaços.",
@@ -374,7 +661,7 @@
       "sugarG": 5,
       "sodiumMg": 280
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "salada_de_grao",
@@ -384,12 +671,37 @@
     "estimatedTime": "15 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "174", "amount": 240, "unit": "g" },
-      { "ingredientTypeId": "62", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "174",
+        "amount": 240,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "62",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "59",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Escorre e passa o grão por água.",
@@ -405,7 +717,7 @@
       "sugarG": 6,
       "sodiumMg": 320
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "caril_de_grao_e_espinafres",
@@ -415,12 +727,37 @@
     "estimatedTime": "30 min",
     "portions": 3,
     "ingredients": [
-      { "ingredientTypeId": "174", "amount": 300, "unit": "g" },
-      { "ingredientTypeId": "78", "amount": 120, "unit": "g" },
-      { "ingredientTypeId": "65", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "79", "amount": 2, "unit": "dentes" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "174",
+        "amount": 300,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "78",
+        "amount": 120,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "79",
+        "amount": 2,
+        "unit": "dentes"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Refoga cebola e alho em azeite.",
@@ -437,7 +774,7 @@
       "sugarG": 4,
       "sodiumMg": 340
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "panquecas_simples",
@@ -447,11 +784,31 @@
     "estimatedTime": "20 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "181", "amount": 150, "unit": "g" },
-      { "ingredientTypeId": "183", "amount": 15, "unit": "g" },
-      { "ingredientTypeId": "153", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "137", "amount": 0.25, "unit": "L" },
-      { "ingredientTypeId": "151", "amount": 10, "unit": "g" }
+      {
+        "ingredientTypeId": "181",
+        "amount": 150,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "183",
+        "amount": 15,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "153",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "137",
+        "amount": 0.25,
+        "unit": "L"
+      },
+      {
+        "ingredientTypeId": "151",
+        "amount": 10,
+        "unit": "g"
+      }
     ],
     "steps": [
       "Mistura farinha e açúcar numa taça.",
@@ -468,7 +825,7 @@
       "sugarG": 8,
       "sodiumMg": 220
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "iogurte_com_fruta_e_mel",
@@ -478,10 +835,28 @@
     "estimatedTime": "5 min",
     "portions": 1,
     "ingredients": [
-      { "ingredientTypeId": "141", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "42", "amount": 1, "unit": "un", "note": "opcional" },
-      { "ingredientTypeId": "43", "amount": 1, "unit": "un", "note": "opcional" },
-      { "ingredientTypeId": "102", "amount": 1, "unit": "c. sopa" }
+      {
+        "ingredientTypeId": "141",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "42",
+        "amount": 1,
+        "unit": "un",
+        "note": "opcional"
+      },
+      {
+        "ingredientTypeId": "43",
+        "amount": 1,
+        "unit": "un",
+        "note": "opcional"
+      },
+      {
+        "ingredientTypeId": "102",
+        "amount": 1,
+        "unit": "c. sopa"
+      }
     ],
     "steps": [
       "Coloca o iogurte numa taça.",
@@ -497,7 +872,7 @@
       "sugarG": 32,
       "sodiumMg": 80
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "torradas_com_compota",
@@ -507,9 +882,22 @@
     "estimatedTime": "5 min",
     "portions": 1,
     "ingredients": [
-      { "ingredientTypeId": "154", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "151", "amount": 1, "unit": "c. chá", "note": "opcional" },
-      { "ingredientTypeId": "103", "amount": 1, "unit": "c. sopa" }
+      {
+        "ingredientTypeId": "154",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "151",
+        "amount": 1,
+        "unit": "c. chá",
+        "note": "opcional"
+      },
+      {
+        "ingredientTypeId": "103",
+        "amount": 1,
+        "unit": "c. sopa"
+      }
     ],
     "steps": [
       "Tosta o pão.",
@@ -525,7 +913,7 @@
       "sugarG": 18,
       "sodiumMg": 320
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1774569037027-921815b56b56?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "arroz_com_feijao",
@@ -535,12 +923,37 @@
     "estimatedTime": "25 min",
     "portions": 3,
     "ingredients": [
-      { "ingredientTypeId": "163", "amount": 250, "unit": "g" },
-      { "ingredientTypeId": "176", "amount": 200, "unit": "g" },
-      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "79", "amount": 1, "unit": "dente" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "163",
+        "amount": 250,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "176",
+        "amount": 200,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "79",
+        "amount": 1,
+        "unit": "dente"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Refoga cebola e alho em azeite.",
@@ -557,7 +970,7 @@
       "sugarG": 2,
       "sodiumMg": 280
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1707274860723-52233290a977?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "salada_de_atum",
@@ -567,13 +980,42 @@
     "estimatedTime": "12 min",
     "portions": 2,
     "ingredients": [
-      { "ingredientTypeId": "64", "amount": 120, "unit": "g" },
-      { "ingredientTypeId": "62", "amount": 2, "unit": "un" },
-      { "ingredientTypeId": "65", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "177", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "59", "amount": 0.5, "unit": "un" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "64",
+        "amount": 120,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "62",
+        "amount": 2,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "177",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "59",
+        "amount": 0.5,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Lava e corta alface, tomate e cebola.",
@@ -589,7 +1031,7 @@
       "sugarG": 4,
       "sodiumMg": 420
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80"
   },
   {
     "id": "massa_lasanha_express",
@@ -599,14 +1041,47 @@
     "estimatedTime": "60 min",
     "portions": 4,
     "ingredients": [
-      { "ingredientTypeId": "169", "amount": 250, "unit": "g" },
-      { "ingredientTypeId": "6", "amount": 400, "unit": "g" },
-      { "ingredientTypeId": "125", "amount": 300, "unit": "ml" },
-      { "ingredientTypeId": "65", "amount": 1, "unit": "un" },
-      { "ingredientTypeId": "79", "amount": 2, "unit": "dentes" },
-      { "ingredientTypeId": "145", "amount": 200, "unit": "g" },
-      { "ingredientTypeId": "121", "amount": 1, "unit": "c. sopa" },
-      { "ingredientTypeId": "185", "amount": null, "unit": null, "note": "a gosto" }
+      {
+        "ingredientTypeId": "169",
+        "amount": 250,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "6",
+        "amount": 400,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "125",
+        "amount": 300,
+        "unit": "ml"
+      },
+      {
+        "ingredientTypeId": "65",
+        "amount": 1,
+        "unit": "un"
+      },
+      {
+        "ingredientTypeId": "79",
+        "amount": 2,
+        "unit": "dentes"
+      },
+      {
+        "ingredientTypeId": "145",
+        "amount": 200,
+        "unit": "g"
+      },
+      {
+        "ingredientTypeId": "121",
+        "amount": 1,
+        "unit": "c. sopa"
+      },
+      {
+        "ingredientTypeId": "185",
+        "amount": null,
+        "unit": null,
+        "note": "a gosto"
+      }
     ],
     "steps": [
       "Pré-aquece o forno a 200°C.",
@@ -624,6 +1099,6 @@
       "sugarG": 6,
       "sodiumMg": 620
     },
-    "image": null
+    "image": "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80"
   }
 ]

@@ -13,7 +13,7 @@ Future<void> _maybeLogin(WidgetTester tester) async {
 
   final loginButton = find.descendant(
     of: find.byType(ElevatedButton),
-    matching: find.text('Login'),
+    matching: find.text('Entrar'),
   );
 
   final email = dotenv.env['TEST_EMAIL'] ?? 'fallback@example.com';
@@ -37,8 +37,8 @@ void main() {
 
       expect(FirebaseAuth.instance.currentUser, isNotNull);
 
-      // Go to Receitas tab (index 3).
-      await tester.tap(find.byType(Tab).at(3));
+      // Go to Receitas tab (index 2).
+      await tester.tap(find.byType(Tab).at(2));
       await tester.pumpAndSettle();
 
       // Open create recipe.

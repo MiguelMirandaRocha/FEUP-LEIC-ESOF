@@ -20,7 +20,7 @@ void main() {
       final authFields = find.byType(TextFormField);
       final loginButtonFinder = find.descendant(
         of: find.byType(ElevatedButton),
-        matching: find.text('Login'),
+        matching: find.text('Entrar'),
       );
 
       if (authFields.evaluate().isNotEmpty) {
@@ -38,15 +38,15 @@ void main() {
       // We should now be on HomeScreen with tabs.
       expect(find.text('Scanner'), findsWidgets);
 
-      // Navigate to Search tab (Index 1).
-      await tester.tap(find.byType(Tab).at(1));
+      // Abre o formulário manual (OutlinedButton no ecrã do scanner).
+      final enterManuallyButton =
+          find.widgetWithText(OutlinedButton, 'Introduzir item manualmente (sem código)');
+      expect(enterManuallyButton, findsOneWidget);
+      await tester.tap(enterManuallyButton);
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
-      final searchField = find.byType(TextField).first;
-      expect(
-        find.widgetWithText(TextField, 'Procurar ingrediente (PT ou EN)'),
-        findsOneWidget,
-      );
+      final searchField = find.widgetWithText(TextField, 'Nome do Ingrediente');
+      expect(searchField, findsOneWidget);
 
       // Type a query that matches a known contiguous slice of the bundled CSV.
       await tester.enterText(searchField, 'porco');

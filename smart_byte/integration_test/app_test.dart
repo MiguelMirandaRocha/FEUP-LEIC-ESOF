@@ -20,7 +20,7 @@ void main() {
       final passField = find.byType(TextFormField).at(1);
       final loginButtonFinder = find.descendant(
         of: find.byType(ElevatedButton), 
-        matching: find.text('Login')
+        matching: find.text('Entrar')
       );
 
       // Verify we are on AuthScreen (Firebase Auth not logged in)
@@ -34,7 +34,7 @@ void main() {
         await tester.enterText(emailField, testEmail);
         await tester.enterText(passField, testPassword);
 
-        // Tap Login
+        // Tap Entrar
         await tester.tap(loginButtonFinder.first);
         
         // Wait for Firebase async login and navigation to HomeScreen to complete
@@ -46,21 +46,16 @@ void main() {
 
       // 3. Tab Navigation Flow
       
-      // Go to Search (Pesquisar) - Index 1
+      // Go to Calendar - Index 1
       await tester.tap(find.byType(Tab).at(1));
       await tester.pumpAndSettle(const Duration(seconds: 1));
-      expect(find.text('Procurar ingrediente (PT ou EN)'), findsWidgets);
 
-      // Go to Calendar - Index 2
+      // Go to Receitas - Index 2 (now powered by the Firestore catalog).
       await tester.tap(find.byType(Tab).at(2));
-      await tester.pumpAndSettle(const Duration(seconds: 1));
-
-      // Go to Receitas - Index 3 (now powered by the Firestore catalog).
-      await tester.tap(find.byType(Tab).at(3));
       await tester.pumpAndSettle(const Duration(seconds: 1));
       // New Firestore-backed recipes screen: should show a SearchBar.
       expect(find.byType(SearchBar), findsOneWidget);
-      expect(find.text('Search for recipes...'), findsOneWidget);
+      expect(find.text('Procurar receitas…'), findsOneWidget);
 
       // Typing should update the query live (doesn't assume Firestore has data).
       final editable = find.descendant(
@@ -71,8 +66,8 @@ void main() {
       await tester.enterText(editable, 'atum');
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
-      // Go to Pantry - Index 4
-      await tester.tap(find.byType(Tab).at(4));
+      // Go to Pantry - Index 3
+      await tester.tap(find.byType(Tab).at(3));
       await tester.pumpAndSettle(const Duration(seconds: 1));
       // Pantry tab expected to be rendered.
     });

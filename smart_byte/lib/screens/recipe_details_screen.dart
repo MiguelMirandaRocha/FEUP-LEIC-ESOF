@@ -4,6 +4,10 @@ import 'package:smart_byte/models/macros.dart';
 import '../models/ingredient_type.dart';
 import '../models/recipe.dart';
 import '../services/ingredient_types_service.dart';
+import '../services/user_foods_service.dart';
+import '../utils/pantry_index.dart';
+import '../utils/recipe_recommendation.dart';
+import '../widgets/recipe_ingredient_pantry_row.dart';
 import 'create_recipe_screen.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
@@ -11,6 +15,7 @@ class RecipeDetailsScreen extends StatefulWidget {
     super.key,
     required this.recipe,
     this.ingredientCatalogLoader,
+    this.pantryStream,
   });
 
   final Recipe recipe;
@@ -20,6 +25,10 @@ class RecipeDetailsScreen extends StatefulWidget {
   /// In production, this is `null` and the default service is used.
   final Future<List<IngredientType>> Function()? ingredientCatalogLoader;
 
+  /// Test hook: override pantry food docs for per-ingredient status.
+  /// In production, defaults to [UserFoodsService.watchFoods].
+  final Stream<List<Map<String, dynamic>>>? pantryStream;
+
   @override
   State<RecipeDetailsScreen> createState() => _RecipeDetailsScreenState();
 }
@@ -27,6 +36,9 @@ class RecipeDetailsScreen extends StatefulWidget {
 class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   late final Future<List<IngredientType>> _catalogFuture;
   bool _showTotal = false;
+  late final Stream<List<Map<String, dynamic>>> _pantryStream;
+  UserFoodsService? _foodsService;
+  UserFoodsService get _foodsSvc => _foodsService ??= UserFoodsService();
 
   @override
   void initState() {
@@ -34,6 +46,13 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
     final loader = widget.ingredientCatalogLoader ??
         () => IngredientTypesService().fetchIngredientTypes();
     _catalogFuture = loader();
+
+    final source = widget.pantryStream ??
+        _foodsSvc.watchFoods().map(
+              (snap) =>
+                  snap.docs.map((d) => d.data()).toList(growable: false),
+            );
+    _pantryStream = source.isBroadcast ? source : source.asBroadcastStream();
   }
 
   @override
@@ -223,18 +242,63 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
               if (r.ingredients.isEmpty)
                 const Text('Sem ingredientes definidos.')
               else
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final ing in r.ingredients)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2),
-                        child: Text(
-                          _formatIngredientLine(ing, byId),
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                  ],
+                StreamBuilder<List<Map<String, dynamic>>>(
+                  stream: _pantryStream,
+                  builder: (context, pantrySnap) {
+                    final hasPantryData =
+                        pantrySnap.hasData && pantrySnap.data!.isNotEmpty;
+                    final pantryIndex = hasPantryData
+                        ? buildPantryIndexFromFoodDocs(pantrySnap.data!)
+                        : null;
+                    final matchScore = pantryIndex != null
+                        ? scoreRecipe(r, pantryIndex)
+                        : null;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (matchScore != null &&
+                            matchScore.totalIngredients > 0) ...[
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              Chip(
+                                avatar: const Icon(Icons.inventory_2_outlined,
+                                    size: 18),
+                                label: Text(
+                                  '${matchScore.matchedCount}/${matchScore.totalIngredients} na despensa',
+                                ),
+                              ),
+                              if (matchScore.expiringMatchCount > 0)
+                                Chip(
+                                  avatar:
+                                      const Icon(Icons.schedule, size: 18),
+                                  label: Text(
+                                    matchScore.expiringMatchCount == 1
+                                        ? '1 a expirar'
+                                        : '${matchScore.expiringMatchCount} a expirar',
+                                  ),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        for (final ing in r.ingredients)
+                          RecipeIngredientPantryRow(
+                            displayName: _ingredientName(ing, byId),
+                            quantityLine: _formatQty(ing.amount, ing.unit),
+                            note: ing.note,
+                            inPantry: pantryIndex != null
+                                ? pantryIndex.has(ing.ingredientTypeId)
+                                : null,
+                            daysLeft: pantryIndex
+                                ?.entryFor(ing.ingredientTypeId)
+                                ?.daysLeft,
+                          ),
+                      ],
+                    );
+                  },
                 ),
 
               const SizedBox(height: 20),
@@ -270,7 +334,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
     );
   }
 
-  String _formatIngredientLine(
+  String _ingredientName(
     RecipeIngredient ing,
     Map<String, IngredientType> byId,
   ) {

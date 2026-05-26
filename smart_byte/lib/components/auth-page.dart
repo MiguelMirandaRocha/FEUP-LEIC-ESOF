@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../theme/app_theme.dart';
+
+enum _FeedbackTone { success, error, warning }
+
 class AuthScreen extends StatefulWidget {
   final FirebaseAuth? auth;
   const AuthScreen({super.key, this.auth});
@@ -11,19 +15,45 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
-  
+
   String _email = '';
   String _password = '';
-  bool _isLoginMode = true; 
+  bool _isLoginMode = true;
   bool _isPasswordVisible = false;
 
   bool _isLoading = false;
 
+  void _showFeedback(String message, _FeedbackTone tone) {
+    if (!mounted) return;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final sem = theme.extension<AppSemantics>()!;
+    late final Color bg;
+    late final Color fg;
+    switch (tone) {
+      case _FeedbackTone.success:
+        bg = sem.success;
+        fg = sem.onSuccess;
+      case _FeedbackTone.error:
+        bg = cs.error;
+        fg = cs.onError;
+      case _FeedbackTone.warning:
+        bg = sem.warning;
+        fg = sem.onWarning;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: TextStyle(color: fg)),
+        backgroundColor: bg,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   void _submitForm() async {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      
-      // Dismiss keyboard
+
       FocusScope.of(context).unfocus();
 
       setState(() => _isLoading = true);
@@ -34,50 +64,46 @@ class _AuthScreenState extends State<AuthScreen> {
             email: _email,
             password: _password,
           );
-          if (mounted) _showMessage('User logged in successfully!', Colors.green);
+          if (mounted) {
+            _showFeedback('Sessão iniciada com sucesso.', _FeedbackTone.success);
+          }
         } else {
           UserCredential userCredential = await authInstance.createUserWithEmailAndPassword(
             email: _email,
             password: _password,
           );
-          
+
           await userCredential.user?.sendEmailVerification();
-          
+
           if (mounted) {
-            _showMessage('Successful registration! Please verify your email.', Colors.green);
+            _showFeedback(
+              'Registo concluído! Verifica o teu email para ativar a conta.',
+              _FeedbackTone.success,
+            );
             setState(() {
-              _isLoginMode = true; 
-              _formKey.currentState?.reset(); 
+              _isLoginMode = true;
+              _formKey.currentState?.reset();
             });
           }
         }
       } on FirebaseAuthException catch (e) {
-        String errorMessage = 'Authentication failed.';
+        String errorMessage = 'Falha na autenticação.';
         if (e.code == 'user-not-found' || e.code == 'wrong-password' || e.code == 'invalid-credential') {
-          errorMessage = 'Error: Invalid email or password.';
+          errorMessage = 'Email ou palavra-passe inválidos.';
         } else if (e.code == 'email-already-in-use') {
-          errorMessage = 'Error: The account already exists for that email.';
+          errorMessage = 'Já existe uma conta com este email.';
         } else if (e.message != null) {
           errorMessage = e.message!;
         }
-        if (mounted) _showMessage(errorMessage, Colors.red);
+        if (mounted) _showFeedback(errorMessage, _FeedbackTone.error);
       } catch (e) {
-        if (mounted) _showMessage('An unexpected error occurred: $e', Colors.red);
+        if (mounted) {
+          _showFeedback('Ocorreu um erro inesperado: $e', _FeedbackTone.error);
+        }
       } finally {
         if (mounted) setState(() => _isLoading = false);
       }
     }
-  }
-
-  void _showMessage(String text, Color color) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(text),
-        backgroundColor: color,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   Future<void> _resendVerificationEmail() async {
@@ -86,12 +112,16 @@ class _AuthScreenState extends State<AuthScreen> {
       final authInstance = widget.auth ?? FirebaseAuth.instance;
       await authInstance.currentUser?.sendEmailVerification();
       if (mounted) {
-        _showMessage('Verification email sent!', Colors.green);
+        _showFeedback('Email de verificação reenviado.', _FeedbackTone.success);
       }
     } on FirebaseAuthException catch (e) {
-      if (mounted) _showMessage(e.message ?? 'Failed to send email.', Colors.red);
+      if (mounted) {
+        _showFeedback(e.message ?? 'Não foi possível enviar o email.', _FeedbackTone.error);
+      }
     } catch (e) {
-      if (mounted) _showMessage('An unexpected error occurred: $e', Colors.red);
+      if (mounted) {
+        _showFeedback('Ocorreu um erro inesperado: $e', _FeedbackTone.error);
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -103,12 +133,21 @@ class _AuthScreenState extends State<AuthScreen> {
       final authInstance = widget.auth ?? FirebaseAuth.instance;
       await authInstance.currentUser?.reload();
       if (authInstance.currentUser?.emailVerified == true) {
-        if (mounted) _showMessage('Email verified successfully!', Colors.green);
+        if (mounted) {
+          _showFeedback('Email verificado com sucesso!', _FeedbackTone.success);
+        }
       } else {
-        if (mounted) _showMessage('Email not verified yet. Please check your inbox.', Colors.orange);
+        if (mounted) {
+          _showFeedback(
+            'O email ainda não foi verificado. Consulta a tua caixa de entrada.',
+            _FeedbackTone.warning,
+          );
+        }
       }
     } catch (e) {
-      if (mounted) _showMessage('An unexpected error occurred: $e', Colors.red);
+      if (mounted) {
+        _showFeedback('Ocorreu um erro inesperado: $e', _FeedbackTone.error);
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -123,8 +162,7 @@ class _AuthScreenState extends State<AuthScreen> {
     if (isAwaitingVerification) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Verify Email'),
-          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          title: const Text('Verificar email'),
           actions: [
             IconButton(
               icon: const Icon(Icons.logout),
@@ -146,13 +184,13 @@ class _AuthScreenState extends State<AuthScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Verification Required',
+                      'Verificação necessária',
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 24),
                     const Text(
-                      'Please verify your email to continue. We have sent a verification link to your email address.',
+                      'Para continuar, verifica o teu email. Enviámos um link de confirmação para o endereço indicado.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 16),
                     ),
@@ -165,25 +203,36 @@ class _AuthScreenState extends State<AuthScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                         onPressed: _isLoading ? null : _checkVerificationStatus,
-                        child: _isLoading 
-                            ? const SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2)) 
-                            : const Text("I've verified my email"),
+                        child: _isLoading
+                            ? SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              )
+                            : const Text('Já verifiquei o meu email'),
                       ),
                     ),
                     const SizedBox(height: 16),
                     TextButton(
                       onPressed: _isLoading ? null : _resendVerificationEmail,
-                      child: const Text('Resend Email'),
+                      child: const Text('Reenviar email'),
                     ),
                     TextButton(
-                      onPressed: _isLoading ? null : () async {
-                        try {
-                          await authInstance.signOut();
-                        } catch (e) {
-                          if (mounted) _showMessage('Error signing out: $e', Colors.red);
-                        }
-                      },
-                      child: const Text('Cancel / Sign Out'),
+                      onPressed: _isLoading
+                          ? null
+                          : () async {
+                              try {
+                                await authInstance.signOut();
+                              } catch (e) {
+                                if (mounted) {
+                                  _showFeedback('Erro ao terminar sessão: $e', _FeedbackTone.error);
+                                }
+                              }
+                            },
+                      child: const Text('Cancelar / Sair'),
                     ),
                   ],
                 ),
@@ -194,14 +243,14 @@ class _AuthScreenState extends State<AuthScreen> {
       );
     }
 
-    final titleText = _isLoginMode ? 'Welcome Back' : 'Create Account';
-    final buttonText = _isLoginMode ? 'Login' : 'Sign Up';
-    final toggleActionText = _isLoginMode ? "Don't have an account? Sign up" : "Already have an account? Login";
+    final titleText = _isLoginMode ? 'Bem-vindo de volta' : 'Criar conta';
+    final buttonText = _isLoginMode ? 'Entrar' : 'Registar';
+    final toggleActionText =
+        _isLoginMode ? 'Não tens conta? Regista-te' : 'Já tens conta? Inicia sessão';
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isLoginMode ? 'Login' : 'Register'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(_isLoginMode ? 'Entrar' : 'Registo'),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -225,18 +274,18 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 24),
                       TextFormField(
                         decoration: const InputDecoration(
-                          labelText: 'Email Address',
+                          labelText: 'Email',
                           prefixIcon: Icon(Icons.email),
                           border: OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.emailAddress,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter an email';
+                            return 'Indica um email';
                           }
                           final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
                           if (!emailRegExp.hasMatch(value)) {
-                            return 'Please enter a valid email address';
+                            return 'Indica um email válido';
                           }
                           return null;
                         },
@@ -247,7 +296,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 16),
                       TextFormField(
                         decoration: InputDecoration(
-                          labelText: 'Password',
+                          labelText: 'Palavra-passe',
                           prefixIcon: const Icon(Icons.lock),
                           border: const OutlineInputBorder(),
                           suffixIcon: IconButton(
@@ -262,10 +311,10 @@ class _AuthScreenState extends State<AuthScreen> {
                         obscureText: !_isPasswordVisible,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
-                            return 'Please enter a password';
+                            return 'Indica a palavra-passe';
                           }
                           if (value.length < 6) {
-                            return 'Password must be at least 6 characters';
+                            return 'A palavra-passe deve ter pelo menos 6 caracteres';
                           }
                           return null;
                         },
@@ -282,12 +331,15 @@ class _AuthScreenState extends State<AuthScreen> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                           ),
                           onPressed: _isLoading ? null : _submitForm,
-                          child: _isLoading 
-                              ? const SizedBox(
-                                  height: 24, 
-                                  width: 24, 
-                                  child: CircularProgressIndicator(strokeWidth: 2)
-                                ) 
+                          child: _isLoading
+                              ? SizedBox(
+                                  height: 24,
+                                  width: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Theme.of(context).colorScheme.primary,
+                                  ),
+                                )
                               : Text(buttonText),
                         ),
                       ),

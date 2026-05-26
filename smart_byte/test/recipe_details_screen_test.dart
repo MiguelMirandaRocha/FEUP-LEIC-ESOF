@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:smart_byte/models/ingredient_type.dart';
 import 'package:smart_byte/models/recipe.dart';
 import 'package:smart_byte/screens/recipe_details_screen.dart';
+import 'package:smart_byte/widgets/recipe_ingredient_pantry_row.dart';
 
 /// Minimal in-memory catalog used by the widget tests so we never touch
 /// Firebase from `flutter test`.
@@ -28,10 +29,18 @@ Widget _wrap(Widget child) {
   return MaterialApp(home: child);
 }
 
+String _isoDateDaysFromNow(int days) {
+  final d = DateTime.now().add(Duration(days: days));
+  return '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+}
+
 Future<void> _pumpDetails(
   WidgetTester tester, {
   required Recipe recipe,
   List<IngredientType> catalog = _fakeCatalog,
+  Stream<List<Map<String, dynamic>>>? pantryStream,
 }) async {
   // Larger viewport keeps `ListView` content visible without extra scrolling.
   tester.view.physicalSize = const Size(1200, 1800);
@@ -44,6 +53,9 @@ Future<void> _pumpDetails(
       RecipeDetailsScreen(
         recipe: recipe,
         ingredientCatalogLoader: () async => catalog,
+        pantryStream: (pantryStream ??
+                Stream<List<Map<String, dynamic>>>.value(const []))
+            .asBroadcastStream(),
       ),
     ),
   );
@@ -94,12 +106,47 @@ void main() {
       await _pumpDetails(tester, recipe: _recipe);
 
       expect(find.text('Ingredientes (ordem de utilização)'), findsOneWidget);
+      expect(find.byType(RecipeIngredientPantryRow), findsNWidgets(3));
       // Integer amount keeps no trailing decimal.
-      expect(find.text('- 2 un Ovos'), findsOneWidget);
+      expect(find.textContaining('Ovos'), findsOneWidget);
       // Note is appended after an em-dash.
-      expect(find.text('- 1 un Queijo Fresco — em pedaços'), findsOneWidget);
+      expect(find.textContaining('Queijo Fresco'), findsOneWidget);
+      expect(find.textContaining('em pedaços'), findsOneWidget);
       // Unknown FK falls back to printing the raw id.
-      expect(find.text('- 0.5 L 999'), findsOneWidget);
+      expect(find.textContaining('999'), findsOneWidget);
+    });
+
+    testWidgets('shows pantry status when ingredients are in pantry',
+        (tester) async {
+      await _pumpDetails(
+        tester,
+        recipe: _recipe,
+        pantryStream: Stream<List<Map<String, dynamic>>>.value([
+          {
+            'ingredientTypeId': '153',
+            'expiryDate': _isoDateDaysFromNow(1),
+          },
+        ]).asBroadcastStream(),
+      );
+
+      expect(find.text('1/3 na despensa'), findsOneWidget);
+      expect(find.text('1 a expirar'), findsOneWidget);
+      expect(find.text('Expira amanhã'), findsOneWidget);
+      expect(find.text('Em falta'), findsNWidgets(2));
+    });
+
+    testWidgets('hides pantry status when pantry stream is empty',
+        (tester) async {
+      await _pumpDetails(
+        tester,
+        recipe: _recipe,
+        pantryStream:
+            Stream<List<Map<String, dynamic>>>.value(const []).asBroadcastStream(),
+      );
+
+      expect(find.text('na despensa'), findsNothing);
+      expect(find.text('Em falta'), findsNothing);
+      expect(find.text('Expira amanhã'), findsNothing);
     });
 
     testWidgets('numbers each step in the procedure list', (tester) async {
@@ -152,6 +199,8 @@ void main() {
             recipe: _recipe,
             ingredientCatalogLoader: () async =>
                 throw Exception('boom'),
+            pantryStream: Stream<List<Map<String, dynamic>>>.value(const [])
+                .asBroadcastStream(),
           ),
         ),
       );

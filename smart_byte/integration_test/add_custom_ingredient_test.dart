@@ -21,7 +21,7 @@ void main() {
       final authFields = find.byType(TextFormField);
       final loginButtonFinder = find.descendant(
         of: find.byType(ElevatedButton),
-        matching: find.text('Login'),
+        matching: find.text('Entrar'),
       );
 
       if (authFields.evaluate().isNotEmpty) {
@@ -39,10 +39,12 @@ void main() {
 
       expect(find.text('Scanner'), findsWidgets);
 
-      // Go to Search (Pesquisar) - Index 1.
-      await tester.tap(find.byType(Tab).at(1));
+      // Abre entrada manual (OutlinedButton no ecrã do scanner).
+      final enterManuallyButton =
+          find.widgetWithText(OutlinedButton, 'Introduzir item manualmente (sem código)');
+      expect(enterManuallyButton, findsOneWidget);
+      await tester.tap(enterManuallyButton);
       await tester.pumpAndSettle(const Duration(seconds: 1));
-      expect(find.text('Procurar ingrediente (PT ou EN)'), findsWidgets);
 
       // Open custom ingredient dialog.
       final openDialogButton =

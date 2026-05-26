@@ -26,6 +26,7 @@ void main() {
     int tagId = 1,
     String units = 'ml',
     int? suggestedShelfLifeDays,
+    String? image,
   }) =>
       IngredientType(
         id: id,
@@ -34,6 +35,7 @@ void main() {
         tagId: tagId,
         units: units,
         suggestedShelfLifeDays: suggestedShelfLifeDays,
+        image: image,
       );
 
   CollectionReference foods() =>
@@ -131,6 +133,48 @@ void main() {
       final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
       expect(data.containsKey('suggestedShelfLifeDays'), isFalse);
     });
+
+    test('stores imageFrontUrl from curated ingredient type image only', () async {
+      await svc.addIngredientTypeFood(
+        type: _type(image: 'https://cdn.example.com/milk.png'),
+        expiryDate: '01/01/2099',
+        source: 'scan',
+      );
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data['imageFrontUrl'], 'https://cdn.example.com/milk.png');
+    });
+
+    test('omits imageFrontUrl when type has no curated image', () async {
+      await svc.addIngredientTypeFood(
+        type: _type(),
+        expiryDate: '01/01/2099',
+        source: 'manual',
+      );
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      expect(data.containsKey('imageFrontUrl'), isFalse);
+    });
+
+    test('strips image fields from sourceProductData', () async {
+      await svc.addIngredientTypeFood(
+        type: _type(),
+        expiryDate: '01/01/2099',
+        source: 'scan',
+        sourceProductData: {
+          'product_name': 'X',
+          'imageFrontUrl': 'https://off.example/pack.jpg',
+          'images': {'1': {}},
+        },
+      );
+
+      final data = (await foods().get()).docs.first.data() as Map<String, dynamic>;
+      final meta = data['sourceProductData'] as Map<String, dynamic>?;
+      expect(meta, isNotNull);
+      expect(meta!['product_name'], 'X');
+      expect(meta.containsKey('imageFrontUrl'), isFalse);
+      expect(meta.containsKey('images'), isFalse);
+    });
   });
 
   group('addIngredientTypeFood – expiry and tags', () {
@@ -181,6 +225,138 @@ void main() {
 
       final snap = await svc.watchFoods().first;
       expect(snap.docs, hasLength(1));
+    });
+  });
+
+  // ── deleteFood ──────────────────────────────────────────────────────────────
+
+  group('deleteFood', () {
+    test('removes the document from Firestore', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      final id = (await foods().get()).docs.first.id;
+      await svc.deleteFood(id);
+
+      expect((await foods().get()).docs, isEmpty);
+    });
+
+    test('does not remove other documents', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(id: '1', namePt: 'Leite'), expiryDate: '01/01/2099', source: 'manual');
+      await svc.addIngredientTypeFood(
+          type: _type(id: '2', namePt: 'Arroz'), expiryDate: '01/01/2099', source: 'manual');
+
+      final docs = (await foods().get()).docs;
+      await svc.deleteFood(docs.first.id);
+
+      final remaining = (await foods().get()).docs;
+      expect(remaining, hasLength(1));
+      expect((remaining.first.data() as Map)['name_pt'], 'Arroz');
+    });
+
+    test('pantry is empty after deleting the only item', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      final id = (await foods().get()).docs.first.id;
+      await svc.deleteFood(id);
+
+      final snap = await svc.watchFoods().first;
+      expect(snap.docs, isEmpty);
+    });
+
+    test('deleting a non-existent id does not throw', () async {
+      await expectLater(svc.deleteFood('non-existent-id'), completes);
+    });
+
+    test('stream reflects deletion in real time', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      final id = (await foods().get()).docs.first.id;
+
+      final snapsBefore = await svc.watchFoods().first;
+      expect(snapsBefore.docs, hasLength(1));
+
+      await svc.deleteFood(id);
+
+      final snapsAfter = await svc.watchFoods().first;
+      expect(snapsAfter.docs, isEmpty);
+    });
+  });
+
+  // ── deleteFoods ─────────────────────────────────────────────────────────────
+
+  group('deleteFoods', () {
+    test('empty list is a no-op', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      await svc.deleteFoods([]);
+
+      expect((await foods().get()).docs, hasLength(1));
+    });
+
+    test('deletes a single item', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      final id = (await foods().get()).docs.first.id;
+      await svc.deleteFoods([id]);
+
+      expect((await foods().get()).docs, isEmpty);
+    });
+
+    test('deletes multiple items in one batch', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2000', quantity: 3, source: 'manual');
+
+      final ids = (await foods().get()).docs.map((d) => d.id).toList();
+      await svc.deleteFoods(ids);
+
+      expect((await foods().get()).docs, isEmpty);
+    });
+
+    test('deletes only the specified items, not others', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(id: '1', namePt: 'Leite'), expiryDate: '01/01/2000', source: 'manual');
+      await svc.addIngredientTypeFood(
+          type: _type(id: '2', namePt: 'Arroz'), expiryDate: '01/01/2000', source: 'manual');
+      await svc.addIngredientTypeFood(
+          type: _type(id: '3', namePt: 'Frango'), expiryDate: '01/01/2099', source: 'manual');
+
+      final allDocs = (await foods().get()).docs;
+      final expiredIds = allDocs
+          .where((d) => (d.data() as Map)['expiryDate'] == '01/01/2000')
+          .map((d) => d.id)
+          .toList();
+
+      await svc.deleteFoods(expiredIds);
+
+      final remaining = (await foods().get()).docs;
+      expect(remaining, hasLength(1));
+      expect((remaining.first.data() as Map)['name_pt'], 'Frango');
+    });
+
+    test('stream reflects batch deletion', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2000', quantity: 5, source: 'manual');
+
+      final ids = (await foods().get()).docs.map((d) => d.id).toList();
+      await svc.deleteFoods(ids);
+
+      final snap = await svc.watchFoods().first;
+      expect(snap.docs, isEmpty);
+    });
+
+    test('deleting with a mix of valid and non-existent ids does not throw', () async {
+      await svc.addIngredientTypeFood(
+          type: _type(), expiryDate: '01/01/2099', source: 'manual');
+
+      final id = (await foods().get()).docs.first.id;
+      await expectLater(svc.deleteFoods([id, 'ghost-id-1', 'ghost-id-2']), completes);
+      expect((await foods().get()).docs, isEmpty);
     });
   });
 }

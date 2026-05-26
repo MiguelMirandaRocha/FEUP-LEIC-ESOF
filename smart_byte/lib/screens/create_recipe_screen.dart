@@ -462,7 +462,8 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                     child: TextField(
                       controller: _image,
                       decoration: const InputDecoration(
-                        labelText: 'Imagem (url ou asset) (opcional)',
+                        labelText:
+                            'Imagem — URL (https://…) ou asset (ex.: assets/…/foto.png) (opcional)',
                         border: OutlineInputBorder(),
                       ),
                     ),
