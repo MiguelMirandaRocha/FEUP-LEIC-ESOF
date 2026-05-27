@@ -18,6 +18,7 @@ class RecipeDetailsScreen extends StatefulWidget {
     required this.recipe,
     this.ingredientCatalogLoader,
     this.pantryStream,
+    this.ratingsService,
   });
 
   final Recipe recipe;
@@ -30,6 +31,10 @@ class RecipeDetailsScreen extends StatefulWidget {
   /// Test hook: override pantry food docs for per-ingredient status.
   /// In production, defaults to [UserFoodsService.watchFoods].
   final Stream<List<Map<String, dynamic>>>? pantryStream;
+
+  /// Test hook: supply a fake [UserRatingsService] so widget tests do not need
+  /// [Firebase.initializeApp]. When `null`, a real service is created.
+  final UserRatingsService? ratingsService;
 
   @override
   State<RecipeDetailsScreen> createState() => _RecipeDetailsScreenState();
@@ -57,7 +62,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
             );
     _pantryStream = source.isBroadcast ? source : source.asBroadcastStream();
 
-    _ratingsService = UserRatingsService();
+    _ratingsService = widget.ratingsService ?? UserRatingsService();
   }
 
   @override

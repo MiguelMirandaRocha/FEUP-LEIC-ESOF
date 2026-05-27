@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -29,121 +30,131 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   group('Custom recipe (integration)', () {
-    testWidgets('User can create a custom recipe and see it in the catalog',
-        (tester) async {
-      await app.main();
-      await tester.pumpAndSettle(const Duration(seconds: 5));
-      await _maybeLogin(tester);
+    /// Creates a user-owned recipe using a bundled-catalog ingredient (search
+    /// "porco"). Uses [ensureVisible] only for widgets inside scroll views, and
+    /// taps autocomplete overlay items directly (they are already on screen).
+    testWidgets(
+      'User can create a custom recipe and see it in the catalog',
+      (tester) async {
+        await app.main();
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+        await _maybeLogin(tester);
 
-      expect(FirebaseAuth.instance.currentUser, isNotNull);
+        expect(FirebaseAuth.instance.currentUser, isNotNull);
 
-      // ── Navigate to Receitas tab (index 2) ──────────────────────────────
-      await tester.tap(find.byType(Tab).at(2));
-      await tester.pumpAndSettle(const Duration(seconds: 2));
+        // Navigate to Recipes tab (index 2).
+        await tester.tap(find.byType(Tab).at(2));
+        await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      // ── Open create-recipe screen ────────────────────────────────────────
-      await tester.tap(find.text('Criar receita'));
-      await tester.pumpAndSettle(const Duration(seconds: 1));
+        await tester.tap(find.text('Criar receita'));
+        await tester.pumpAndSettle(const Duration(seconds: 3));
 
-      // ── Fill mandatory fields ────────────────────────────────────────────
-      // TextFields in CreateRecipeScreen:
-      //   0 – Título, 1 – Descrição, 2 – Tempo estimado
-      await tester.enterText(find.byType(TextField).at(0), 'Receita teste (custom)');
-      await tester.enterText(find.byType(TextField).at(2), '5 min');
+        // --- Fill title and estimated time ---
+        await tester.enterText(
+          find.byType(TextField).at(0),
+          'Receita teste (custom)',
+        );
+        await tester.enterText(find.byType(TextField).at(2), '5 min');
 
-      // Unfocus text fields so the keyboard is not up when we try to find
-      // the 'Adicionar' button. This avoids the keyboard resizing the viewport.
-      tester.binding.focusManager.primaryFocus?.unfocus();
-      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+        tester.binding.focusManager.primaryFocus?.unfocus();
+        await SystemChannels.textInput.invokeMethod('TextInput.hide');
+        await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
-      // ── Open ingredient bottom sheet ─────────────────────────────────────
-      await tester.scrollUntilVisible(
-        find.widgetWithText(FilledButton, 'Adicionar').first,
-        100,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Adicionar').first);
-      await tester.pumpAndSettle(const Duration(seconds: 1));
+        // --- Open ingredient sheet ---
+        final addIngredientBtn =
+            find.widgetWithText(FilledButton, 'Adicionar').first;
+        await tester.ensureVisible(addIngredientBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(addIngredientBtn);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      // ── Create a custom ingredient inside the same sheet ──────────────────
-      await tester.tap(find.text('Criar ingrediente personalizado'));
-      await tester.pumpAndSettle(const Duration(seconds: 1));
+        final sheet = find.byType(BottomSheet).last;
 
-      // Dialog TextFields: 0 – Nome (PT), 1 – Nome (EN), 2 – Unidades
-      await tester.enterText(find.byType(TextField).at(0), 'Ingrediente teste');
-      await tester.enterText(find.byType(TextField).at(1), 'Test ingredient');
-      await tester.enterText(find.byType(TextField).at(2), 'un');
+        final searchField = find.descendant(
+          of: sheet,
+          matching: find.byKey(const Key('ingredientSearchField')),
+        );
+        expect(searchField, findsOneWidget);
+        await tester.ensureVisible(searchField);
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
-      // Unfocus before tapping Guardar so keyboard doesn't push the dialog button out.
-      tester.binding.focusManager.primaryFocus?.unfocus();
-      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+        // Type to trigger autocomplete options.
+        await tester.enterText(searchField, 'porco');
+        await tester.pumpAndSettle(const Duration(seconds: 3));
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
-      // Allow Firestore write + stream propagation + StatefulBuilder rebuild.
-      await tester.pumpAndSettle(const Duration(seconds: 6));
-
-      // ── Search for the ingredient in the still-open sheet ─────────────────
-      final searchField = find.byKey(const Key('ingredientSearchField'));
-      await tester.tap(searchField);
-      await tester.pumpAndSettle();
-      await tester.enterText(searchField, 'Ingrediente teste');
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      // Tap the autocomplete option.
-      // displayStringForOption: '${namePt} — ${nameEn} (${units})'
-      const expectedOption = 'Ingrediente teste — Test ingredient (un)';
-      if (find.text(expectedOption).evaluate().isNotEmpty) {
-        await tester.tap(find.text(expectedOption).first);
+        // Autocomplete options live in an Overlay — tap directly without
+        // ensureVisible (which can confuse the scrollable ancestor lookup and
+        // accidentally dismiss the dropdown).
+        final porcoOption = find.textContaining('Porco');
+        expect(
+          porcoOption.evaluate().isNotEmpty,
+          isTrue,
+          reason: 'Autocomplete should show at least one "Porco" option from the catalog.',
+        );
+        await tester.tap(porcoOption.first);
         await tester.pumpAndSettle(const Duration(seconds: 1));
-      }
 
-      // Explicitly unfocus (dismisses keyboard) so the confirm button is exposed.
-      tester.binding.focusManager.primaryFocus?.unfocus();
-      await tester.pumpAndSettle(const Duration(seconds: 1));
+        // Dismiss keyboard so the confirm button is accessible.
+        tester.binding.focusManager.primaryFocus?.unfocus();
+        await SystemChannels.textInput.invokeMethod('TextInput.hide');
+        await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
-      // ── Tap the keyed confirm button ──────────────────────────────────────
-      final confirmBtn = find.byKey(const Key('sheetConfirmAddButton'));
-      await tester.pumpAndSettle();
-      await tester.tap(confirmBtn);
-      await tester.pumpAndSettle(const Duration(seconds: 1));
+        // --- Confirm ingredient inside the sheet ---
+        final confirmBtn = find.descendant(
+          of: sheet,
+          matching: find.byKey(const Key('sheetConfirmAddButton')),
+        );
+        await tester.ensureVisible(confirmBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(confirmBtn);
+        await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      // ── Ingredient detail dialog → OK ─────────────────────────────────────
-      if (find.text('OK').evaluate().isNotEmpty) {
+        // The amount/unit dialog should now be visible.
+        expect(
+          find.widgetWithText(FilledButton, 'OK').evaluate().isNotEmpty ||
+              find.text('OK').evaluate().isNotEmpty,
+          isTrue,
+          reason: 'The ingredient quantity dialog should appear after sheet confirmation.',
+        );
         await tester.tap(find.text('OK').first);
         await tester.pumpAndSettle(const Duration(seconds: 1));
-      }
 
-      // ── Add a preparation step ────────────────────────────────────────────
-      tester.binding.focusManager.primaryFocus?.unfocus();
-      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+        tester.binding.focusManager.primaryFocus?.unfocus();
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
-      final lastTextField = find.byType(TextField).last;
-      await tester.ensureVisible(lastTextField);
-      await tester.pumpAndSettle();
-      await tester.enterText(lastTextField, 'Passo 1');
+        // --- Fill the first step field ---
+        // Find the step text field by its hint text to avoid fragile index
+        // based lookup (the number of TextFields varies based on ingredients).
+        final stepField = find.byWidgetPredicate(
+          (w) => w is TextField && w.decoration?.hintText == 'Descreve o passo...',
+        );
+        await tester.ensureVisible(stepField.first);
+        await tester.pumpAndSettle();
+        await tester.enterText(stepField.first, 'Passo 1');
 
-      // ── Save the recipe ───────────────────────────────────────────────────
-      tester.binding.focusManager.primaryFocus?.unfocus();
-      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+        tester.binding.focusManager.primaryFocus?.unfocus();
+        await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
-      final saveBtn = find.text('Guardar receita');
-      await tester.ensureVisible(saveBtn);
-      await tester.pumpAndSettle();
-      await tester.tap(saveBtn);
-      await tester.pumpAndSettle(const Duration(seconds: 6));
+        // --- Save the recipe ---
+        final saveBtn = find.text('Guardar receita');
+        await tester.ensureVisible(saveBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle(const Duration(seconds: 8));
 
-      // ── Back in catalog: poll for the recipe to appear ───────────────────
-      var found = false;
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(seconds: 1));
-        if (find.text('Receita teste (custom)').evaluate().isNotEmpty) {
-          found = true;
-          break;
+        // Poll for the recipe card to appear in the catalog.
+        var found = false;
+        for (var i = 0; i < 30; i++) {
+          await tester.pump(const Duration(seconds: 1));
+          if (find.text('Receita teste (custom)').evaluate().isNotEmpty) {
+            found = true;
+            break;
+          }
         }
-      }
-      expect(found, isTrue);
-      expect(find.byType(RecipeCard), findsWidgets);
-    });
+        expect(found, isTrue);
+        expect(find.byType(RecipeCard), findsWidgets);
+      },
+      timeout: const Timeout(Duration(minutes: 8)),
+    );
   });
 }

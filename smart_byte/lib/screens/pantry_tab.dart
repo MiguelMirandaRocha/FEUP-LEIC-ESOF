@@ -675,7 +675,15 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
         }
 
         final rawAll = snapshot.data?.docs ?? const [];
-        if (rawAll.isEmpty) {
+        // Deep-link (e.g. notification) into an expiry bucket with an empty pantry
+        // must still render the main shell (summary + list) — not the standalone
+        // empty illustration, or integration/UI tests cannot see [pantryExpiryFilterSummary].
+        final initialExpiryDeepLinkEmpty = rawAll.isEmpty &&
+            widget.initialExpiryFilter != PantryExpiryFilter.all &&
+            _groupMode == PantryGroupMode.validity &&
+            _openPantryGroupKey ==
+                'e:${widget.initialExpiryFilter.name}';
+        if (rawAll.isEmpty && !initialExpiryDeepLinkEmpty) {
           final emptyBody = Padding(
             padding: const EdgeInsets.all(32),
             child: Column(
@@ -760,9 +768,17 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
 
         final headerItemCount = groupPicker ? searched.length : docs.length;
 
+        // Bounce out of an empty bucket when the user picked that bucket from the
+        // group grid — but keep the drill when we arrived via [initialExpiryFilter]
+        // (e.g. notification tap) so the summary label stays visible even with 0 items.
+        final drillFromInitialExpiry = widget.initialExpiryFilter !=
+                PantryExpiryFilter.all &&
+            _openPantryGroupKey ==
+                'e:${widget.initialExpiryFilter.name}';
         if (groupDrill &&
             _openPantryGroupKey != null &&
-            _docsForOpenGroup(searched, _openPantryGroupKey!).isEmpty) {
+            _docsForOpenGroup(searched, _openPantryGroupKey!).isEmpty &&
+            !drillFromInitialExpiry) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) setState(() => _openPantryGroupKey = null);
           });

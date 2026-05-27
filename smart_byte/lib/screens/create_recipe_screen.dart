@@ -167,66 +167,65 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                   top: 16,
                   bottom: MediaQuery.viewInsetsOf(ctx).bottom + 16,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Adicionar ingrediente',
-                      style: Theme.of(ctx)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 12),
-                    Autocomplete<IngredientType>(
-                      optionsBuilder: (text) {
-                        final q = text.text.trim().toLowerCase();
-                        if (q.isEmpty) return const Iterable<IngredientType>.empty();
-                        return liveCatalog.where((t) =>
-                            t.namePt.toLowerCase().contains(q) ||
-                            t.nameEn.toLowerCase().contains(q));
-                      },
-                      displayStringForOption: (o) => '${o.namePt} — ${o.nameEn} (${o.units})',
-                      onSelected: (o) => selected = o,
-                      fieldViewBuilder:
-                          (context, controller, focusNode, onFieldSubmitted) {
-                        return TextField(
-                          key: const Key('ingredientSearchField'),
-                          controller: controller,
-                          focusNode: focusNode,
-                          decoration: const InputDecoration(
-                            labelText: 'Procurar ingrediente (PT ou EN)',
-                            border: OutlineInputBorder(),
-                            prefixIcon: Icon(Icons.search),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        final ok = await _openCreateCustomIngredientDialog();
-                        if (!ctx.mounted) return;
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Adicionar ingrediente',
+                        style: Theme.of(ctx)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 12),
+                      Autocomplete<IngredientType>(
+                        optionsBuilder: (text) {
+                          final q = text.text.trim().toLowerCase();
+                          if (q.isEmpty) return const Iterable<IngredientType>.empty();
+                          return liveCatalog.where((t) =>
+                              t.namePt.toLowerCase().contains(q) ||
+                              t.nameEn.toLowerCase().contains(q));
+                        },
+                        displayStringForOption: (o) => '${o.namePt} — ${o.nameEn} (${o.units})',
+                        onSelected: (o) => selected = o,
+                        fieldViewBuilder:
+                            (context, controller, focusNode, onFieldSubmitted) {
+                          return TextField(
+                            key: const Key('ingredientSearchField'),
+                            controller: controller,
+                            focusNode: focusNode,
+                            decoration: const InputDecoration(
+                              labelText: 'Procurar ingrediente (PT ou EN)',
+                              border: OutlineInputBorder(),
+                              prefixIcon: Icon(Icons.search),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final ok = await _openCreateCustomIngredientDialog();
+                          if (!ctx.mounted) return;
                         if (ok == true) {
                           // Trigger a sheet rebuild so the new ingredient is
                           // immediately reflected in liveCatalog.
                           setSheetState(() {});
-                          ScaffoldMessenger.of(ctx).showSnackBar(
-                            const SnackBar(content: Text('Ingrediente personalizado criado.')),
-                          );
                         }
-                      },
-                      icon: const Icon(Icons.add_circle_outline),
-                      label: const Text('Criar ingrediente personalizado'),
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      key: const Key('sheetConfirmAddButton'),
-                      onPressed: () => Navigator.of(ctx).pop(selected),
-                      child: const Text('Adicionar'),
-                    ),
-                  ],
+                        },
+                        icon: const Icon(Icons.add_circle_outline),
+                        label: const Text('Criar ingrediente personalizado'),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        key: const Key('sheetConfirmAddButton'),
+                        onPressed: () => Navigator.of(ctx).pop(selected),
+                        child: const Text('Adicionar'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -421,6 +420,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
           if (snapshot.hasData) _latestCatalog = snapshot.data!;
 
           return ListView(
+            key: const Key('createRecipeFormListView'),
             padding: const EdgeInsets.all(16),
             children: [
               TextField(

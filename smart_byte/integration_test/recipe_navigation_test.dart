@@ -133,7 +133,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(RecipeCard), findsNothing);
-      expect(find.text('Sem resultados para a tua pesquisa.'), findsOneWidget);
+      // Matches [RecipeSuggestionsScreen] empty-search title (was longer copy).
+      expect(find.text('Sem resultados'), findsOneWidget);
 
       // Clear and the cards should come back.
       final clearButton = find.byIcon(Icons.clear);

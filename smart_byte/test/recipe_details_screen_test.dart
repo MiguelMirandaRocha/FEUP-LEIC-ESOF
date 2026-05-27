@@ -1,10 +1,15 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mockito/mockito.dart';
 
 import 'package:smart_byte/models/ingredient_type.dart';
 import 'package:smart_byte/models/recipe.dart';
 import 'package:smart_byte/screens/recipe_details_screen.dart';
+import 'package:smart_byte/services/user_ratings_service.dart';
 import 'package:smart_byte/widgets/recipe_ingredient_pantry_row.dart';
+
+import 'user_ratings_service_test.mocks.dart';
 
 /// Minimal in-memory catalog used by the widget tests so we never touch
 /// Firebase from `flutter test`.
@@ -27,6 +32,18 @@ const _fakeCatalog = <IngredientType>[
 
 Widget _wrap(Widget child) {
   return MaterialApp(home: child);
+}
+
+/// Avoids touching real Firebase from widget tests (see [UserRatingsService]).
+UserRatingsService _fakeRatingsService() {
+  final mockAuth = MockFirebaseAuth();
+  final mockUser = MockUser();
+  when(mockUser.uid).thenReturn('recipe-details-test-uid');
+  when(mockAuth.currentUser).thenReturn(mockUser);
+  return UserRatingsService(
+    firestore: FakeFirebaseFirestore(),
+    auth: mockAuth,
+  );
 }
 
 String _isoDateDaysFromNow(int days) {
@@ -56,6 +73,7 @@ Future<void> _pumpDetails(
         pantryStream: (pantryStream ??
                 Stream<List<Map<String, dynamic>>>.value(const []))
             .asBroadcastStream(),
+        ratingsService: _fakeRatingsService(),
       ),
     ),
   );
@@ -201,6 +219,7 @@ void main() {
                 throw Exception('boom'),
             pantryStream: Stream<List<Map<String, dynamic>>>.value(const [])
                 .asBroadcastStream(),
+            ratingsService: _fakeRatingsService(),
           ),
         ),
       );
