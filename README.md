@@ -279,7 +279,18 @@ For a more detailed retrospective, see [Sprint 2 Retrospective](smart_byte/docum
 
 ![happiness-sprint3](docs/happinessSprint3.png)
 
+**Did well**
+- Maintained a rigorous testing approach and distributed tasks efficiently from the planning phase, leading to high team velocity.
+- Delivered all five planned features, bringing the app to near-total feature completeness.
+- Successfully designed and implemented a smart recipe recommendation algorithm that actively helps users reduce food waste.
 
+**Do differently:**
+- Account for the time and effort required for UI refinement and bug fixing during sprint planning, as we underestimated this and had to drop the Grocery List feature.
+
+**Puzzles:**
+- Grocery List Implementation — decide if this feature is strictly necessary for final delivery or if we should officially cut it from the scope to focus entirely on polishing existing features.
+
+For a more detailed retrospective, see [Sprint 3 Retrospective](smart_byte/documentation/Sprint3-Retrospective.md).
 
 ### Sprint 4
 
