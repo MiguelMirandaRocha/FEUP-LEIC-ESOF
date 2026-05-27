@@ -26,7 +26,7 @@ const admin = require('firebase-admin');
 const fs = require('fs');
 const path = require('path');
 
-const serviceAccount = require('./serviceAccountKey.json');
+const serviceAccount = require('./serviceAccountKey');
 
 admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
 const db = admin.firestore();
@@ -71,6 +71,7 @@ async function uploadRecipes() {
         ingredients,
         ingredientTypeIds, // backward-compat / easier queries
         steps,
+        macros: r.macros || null,
         image: r.image ? String(r.image).trim() : null,
         createdAt: nowTimestamp(),
         updatedAt: nowTimestamp(),
