@@ -22,9 +22,15 @@
 //       Add it to .gitignore if not already there.
 //
 // STEP 3 — Run the script
-//   In this folder, run:
+//   In this folder, after `npm install`:
+//
+//     npm run upload
+//     npm run upload:ingredients   # só ingredient_types.csv (ignora tags.csv)
+//
+//   Ou diretamente:
 //
 //     node upload.js
+//     node upload.js --ingredients-only
 //
 //   The script will upload:
 //     • tags.csv             → Firestore collection "tags"
@@ -84,7 +90,15 @@ async function uploadIngredientTypes() {
 }
 
 async function main() {
-  await uploadTags();
+  const ingredientsOnly =
+    process.argv.includes('--ingredients-only') ||
+    process.argv.includes('--ingredientsOnly');
+
+  if (!ingredientsOnly) {
+    await uploadTags();
+  } else {
+    console.log('Skipping tags (--ingredients-only).\n');
+  }
   await uploadIngredientTypes();
   console.log('All uploads complete!');
   process.exit(0);
