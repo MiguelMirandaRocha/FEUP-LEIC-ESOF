@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/recipe.dart';
 import '../services/recipes_service.dart';
 import '../services/user_foods_service.dart';
+import '../services/user_ratings_service.dart';
 import '../utils/pantry_index.dart';
 import '../utils/recipe_catalog_utils.dart';
 import '../utils/recipe_recommendation.dart';
@@ -26,7 +27,13 @@ class RecipeSuggestionsScreen extends StatefulWidget {
     this.userIdStream,
     this.recipesStream,
     this.pantryStream,
+    this.ratingsStream,
   });
+
+  /// Test hook: override how user recipe ratings are loaded for grouping.
+  /// In production, defaults to [UserRatingsService.watchAllRatings] (uses
+  /// [FirebaseAuth.currentUser], not the [userIdStream] uid).
+  final Stream<Map<String, int>> Function(String uid)? ratingsStream;
 
   /// Test hook: override how we observe "current user id".
   /// In production, this defaults to `FirebaseAuth.instance.authStateChanges()`.
@@ -49,6 +56,8 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
   RecipesService get _recipesSvc => _recipesService ??= RecipesService();
   UserFoodsService? _foodsService;
   UserFoodsService get _foodsSvc => _foodsService ??= UserFoodsService();
+  UserRatingsService? _ratingsService;
+  UserRatingsService get _ratingsSvc => _ratingsService ??= UserRatingsService();
   final TextEditingController _searchController = TextEditingController();
 
   bool _isSearching = false;
@@ -368,36 +377,63 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
                   final pantryIndex =
                       buildPantryIndexFromFoodDocs(pantrySnap.data ?? const []);
                   final ranked = rankRecipes(filtered, pantryIndex);
-                  final sections = prepareRecipeCatalogFromSelection(
-                    ranked,
-                    _sortSelection,
-                    _groupMode,
-                  );
 
-                  final grouped = _groupMode != RecipeGroupMode.none;
-                  if (grouped &&
-                      _openGroupTitle != null &&
-                      !sections.any((s) => s.title == _openGroupTitle)) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) _closeGroup();
-                    });
+                  Widget catalogSlivers({Map<String, int>? ratingsByDocId}) {
+                    final sections = prepareRecipeCatalogFromSelection(
+                      ranked,
+                      _sortSelection,
+                      _groupMode,
+                      ratingsByDocId: ratingsByDocId,
+                    );
+
+                    final grouped = _groupMode != RecipeGroupMode.none;
+                    if (grouped &&
+                        _openGroupTitle != null &&
+                        !sections.any((s) => s.title == _openGroupTitle)) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) _closeGroup();
+                      });
+                    }
+
+                    return _RecipeCatalogSlivers(
+                      sections: sections,
+                      groupMode: _groupMode,
+                      openGroupTitle: _openGroupTitle,
+                      onGroupSelected: _openGroup,
+                      onGroupBack: _closeGroup,
+                      catalogBottomPadding:
+                          recipeCatalogBottomScrollPadding(context),
+                      onRecipeTap: (recipe) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => RecipeDetailsScreen(recipe: recipe),
+                          ),
+                        );
+                      },
+                    );
                   }
 
-                  return _RecipeCatalogSlivers(
-                    sections: sections,
-                    groupMode: _groupMode,
-                    openGroupTitle: _openGroupTitle,
-                    onGroupSelected: _openGroup,
-                    onGroupBack: _closeGroup,
-                    catalogBottomPadding: recipeCatalogBottomScrollPadding(context),
-                    onRecipeTap: (recipe) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => RecipeDetailsScreen(recipe: recipe),
-                        ),
-                      );
-                    },
-                  );
+                  if (_groupMode == RecipeGroupMode.ratings) {
+                    return StreamBuilder<Map<String, int>>(
+                      stream: (widget.ratingsStream ??
+                          ((String _) => _ratingsSvc.watchAllRatings()))(uid),
+                      builder: (context, ratingsSnap) {
+                        if (ratingsSnap.connectionState ==
+                                ConnectionState.waiting &&
+                            !ratingsSnap.hasData) {
+                          return const SliverFillRemaining(
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        return catalogSlivers(
+                          ratingsByDocId:
+                              ratingsSnap.data ?? const <String, int>{},
+                        );
+                      },
+                    );
+                  }
+
+                  return catalogSlivers();
                 },
               );
             },
