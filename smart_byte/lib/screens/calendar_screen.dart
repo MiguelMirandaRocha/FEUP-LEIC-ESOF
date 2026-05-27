@@ -12,6 +12,15 @@ import '../services/user_foods_service.dart';
 import '../widgets/recipe_card.dart';
 import 'recipe_details_screen.dart';
 
+String translateMealType(String type) {
+  switch (type) {
+    case 'Breakfast': return 'Pequeno-almoço';
+    case 'Lunch': return 'Almoço';
+    case 'Afternoon Snack': return 'Lanche';
+    case 'Dinner': return 'Jantar';
+    default: return type;
+  }
+}
 // ─────────────────────────────────────────────────────────────────────────────
 //  CalendarBody – top-level widget for the Calendar tab
 // ─────────────────────────────────────────────────────────────────────────────
@@ -81,7 +90,7 @@ class _CalendarBodyState extends State<CalendarBody> with AutomaticKeepAliveClie
     super.build(context);
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
-      return const Center(child: Text('Please sign in.'));
+      return const Center(child: Text('Por favor inicie sessão.'));
     }
 
     // Stream 1: scheduled meals for the focused month.
@@ -272,8 +281,8 @@ class _DayDetailPanel extends StatelessWidget {
 
   String _formatDate(DateTime d) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
     ];
     return '${months[d.month - 1]} ${d.day}, ${d.year}';
   }
@@ -313,7 +322,7 @@ class _DayDetailPanel extends StatelessWidget {
             const SizedBox(height: 16),
 
             // ── Meal Grid ──────────────────────────────────────────────
-            const Text('Meals',
+            const Text('Refeições',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
             const SizedBox(height: 8),
             _buildMealGrid(context),
@@ -321,7 +330,7 @@ class _DayDetailPanel extends StatelessWidget {
             // ── Expiring Ingredients ───────────────────────────────────
             if (expiringItems.isNotEmpty) ...[
               const SizedBox(height: 20),
-              const Text('Expiring Ingredients',
+              const Text('Ingredientes a expirar',
                   style:
                       TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
               const SizedBox(height: 8),
@@ -478,7 +487,7 @@ class _MealSlot extends StatelessWidget {
                 borderRadius: BorderRadius.circular(99),
               ),
               child: Text(
-                mealType,
+                translateMealType(mealType),
                 style: const TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.w800,
@@ -540,7 +549,7 @@ class _MealSlot extends StatelessWidget {
                         icon: m.isDone
                             ? Icons.check_circle
                             : Icons.check_circle_outline,
-                        label: m.isDone ? 'Cooked' : 'Done',
+                        label: m.isDone ? 'Cozinhado' : 'Concluído',
                         color: m.isDone
                             ? Colors.green.shade300
                             : Colors.white70,
@@ -552,7 +561,7 @@ class _MealSlot extends StatelessWidget {
                       // Remove button
                       _SlotActionButton(
                         icon: Icons.delete_outline,
-                        label: 'Remove',
+                        label: 'Remover',
                         color: Colors.red.shade200,
                         onTap: () async {
                           await mealsService.unscheduleMeal(m.id);
@@ -581,7 +590,7 @@ class _MealSlot extends StatelessWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Marked as done — $removed pantry item(s) used.'),
+          content: Text('Marcado como concluído — $removed item(ns) da despensa usado(s).'),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
           shape:
@@ -626,7 +635,7 @@ class _MealSlot extends StatelessWidget {
           children: [
             // Meal label
             Text(
-              mealType,
+              translateMealType(mealType),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
@@ -654,7 +663,7 @@ class _MealSlot extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Add recipe',
+              'Adicionar receita',
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
@@ -691,7 +700,7 @@ class _MealSlot extends StatelessWidget {
             Icon(Icons.restaurant_menu, size: 32, color: cs.onSurfaceVariant.withValues(alpha: 0.3)),
             const SizedBox(height: 4),
             Text(
-              mealType,
+              translateMealType(mealType),
               style: TextStyle(
                 fontSize: 10,
                 color: cs.onSurfaceVariant.withValues(alpha: 0.3),
@@ -828,7 +837,7 @@ class _RecipePickerSheetState extends State<_RecipePickerSheet> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Schedule Recipe',
+                    'Agendar Receita',
                     style: Theme.of(context)
                         .textTheme
                         .titleLarge
@@ -854,7 +863,7 @@ class _RecipePickerSheetState extends State<_RecipePickerSheet> {
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(type),
+                        label: Text(translateMealType(type)),
                         selected: selected,
                         onSelected: (_) =>
                             setState(() => _selectedMealType = type),
@@ -872,7 +881,7 @@ class _RecipePickerSheetState extends State<_RecipePickerSheet> {
               child: TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Search recipes...',
+                  hintText: 'Pesquisar receitas...',
                   prefixIcon: const Icon(Icons.search),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -901,7 +910,7 @@ class _RecipePickerSheetState extends State<_RecipePickerSheet> {
                   ? const Center(child: CircularProgressIndicator())
                   : _filtered.isEmpty
                       ? Center(
-                          child: Text('No recipes found.',
+                          child: Text('Nenhuma receita encontrada.',
                               style:
                                   TextStyle(color: cs.onSurfaceVariant)))
                       : GridView.builder(

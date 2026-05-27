@@ -80,9 +80,9 @@ With a simple scan and a few clicks, you can keep track of your pantry, receive 
 
 ### Validate requirements
 
-To validate the initial requirements, we surveyed 17 people aligned with our target users (people who cook at home and manage household groceries, including students and working adults). The raw data is in the [Survey](smart_byte/documentation/SmartByte-UserSurvey.csv) and the full breakdown is in the [Survey Analysis](smart_byte/documentation/survey-analysis.md).
+To validate the initial requirements, we surveyed 25 people aligned with our target users (people who cook at home and manage household groceries, including students and working adults). The raw data is in the [Survey](smart_byte/documentation/SmartByte-UserSurvey.csv) and the full breakdown is in the [Survey Analysis](smart_byte/documentation/survey-analysis.md).
 
-Overall feedback was positive: **82% of answers stated they would use the app** (rated 4 or 5 out of 5). The problem is real — most people acknowledge occasional food waste and see clear value in a low-friction solution. Top motivations were reducing food waste (71%), saving money (65%), and getting meal inspiration (65%). The highest-rated features were expiry-based recipe recommendations and the digital pantry with expiry tracking; both were also most frequently cited in open responses as must-work features for daily use. Barcode scanning was valued as a key friction-reducer. The meal planning calendar was the lowest-rated feature.
+Overall feedback was positive: **84% of answers stated they would use the app** (rated 4 or 5 out of 5). The problem is real — most people acknowledge occasional food waste and see clear value in a low-friction solution. Top motivations were reducing food waste (72%), saving money (60%), and getting meal inspiration (56%). The highest-rated features were barcode scanning (4.3/5), expiry-based recipe recommendations (4.3/5), and the digital pantry with expiry tracking (4.2/5); all of which were also most frequently cited in open responses as must-work features for daily use. The meal planning calendar and recipe rating system were the lowest-rated features.
 
 Key learnings reflected in our PBL (backlog):
 

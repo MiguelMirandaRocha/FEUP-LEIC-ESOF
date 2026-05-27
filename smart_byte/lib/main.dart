@@ -324,10 +324,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 ),
               ),
             ),
-            const KeyedSubtree(
-              key: PageStorageKey<String>('home_tab_calendar'),
-              child: CalendarBody(),
-            ),
+            const CalendarBody(),
             const KeyedSubtree(
               key: PageStorageKey<String>('home_tab_recipes'),
               child: RecipeSuggestionsScreen(),
