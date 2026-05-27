@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -39,18 +38,15 @@ void main() {
 
       expect(find.text('Scanner'), findsWidgets);
 
-      // Abre entrada manual (OutlinedButton no ecrã do scanner).
-      final enterManuallyButton =
-          find.widgetWithText(OutlinedButton, 'Introduzir item manualmente (sem código)');
-      expect(enterManuallyButton, findsOneWidget);
-      await tester.tap(enterManuallyButton);
+      await tester.tap(find.byType(Tab).at(0));
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
-      // Open custom ingredient dialog.
-      final openDialogButton =
-          find.widgetWithText(OutlinedButton, 'Criar ingrediente personalizado');
-      expect(openDialogButton, findsOneWidget);
-      await tester.tap(openDialogButton);
+      // Scanner card "Customizado" / "Novo ingrediente" opens the same dialog
+      // (manual-entry OutlinedButton was removed from this screen).
+      final customTile = find.text('Customizado');
+      expect(customTile, findsOneWidget);
+      await tester.ensureVisible(customTile);
+      await tester.tap(customTile);
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
       // Wait for dialog to appear (pickers may still be loading initially).
