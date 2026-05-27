@@ -64,7 +64,7 @@ id,name_pt,name_en,tag_id,units,image,suggested_shelf_life_days
 63,Tomate Cherry,Cherry Tomato,4,g,https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&w=600&q=80,7
 64,Alface,Lettuce,4,g,https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?auto=format&fit=crop&w=600&q=80,7
 65,Cebola,Onion,4,un,https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=600&q=80,7
-66,Cenoura,Carrot,4,un,https://images.unsplash.com/photo-1453227588063-bb302b62f50b?auto=format&fit=crop&w=600&q=80,7
+66,Cenoura,Carrot,4,un,https://preservawellness.com/cdn/shop/articles/carrot.jpg?v=1667972524,7
 67,Batata,Potato,4,un,https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=600&q=80,7
 68,Batata Doce,Sweet Potato,4,un,https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=600&q=80,7
 69,Courgette,Zucchini,4,un,https://images.unsplash.com/photo-1506815444479-bfdb1e96c566?auto=format&fit=crop&w=600&q=80,7

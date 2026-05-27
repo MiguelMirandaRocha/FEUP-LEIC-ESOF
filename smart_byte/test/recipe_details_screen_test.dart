@@ -58,6 +58,7 @@ Future<void> _pumpDetails(
   required Recipe recipe,
   List<IngredientType> catalog = _fakeCatalog,
   Stream<List<Map<String, dynamic>>>? pantryStream,
+  Future<void> Function(String recipeId)? onDeleteCustomRecipe,
 }) async {
   // Larger viewport keeps `ListView` content visible without extra scrolling.
   tester.view.physicalSize = const Size(1200, 1800);
@@ -74,6 +75,7 @@ Future<void> _pumpDetails(
                 Stream<List<Map<String, dynamic>>>.value(const []))
             .asBroadcastStream(),
         ratingsService: _fakeRatingsService(),
+        onDeleteCustomRecipe: onDeleteCustomRecipe,
       ),
     ),
   );
@@ -165,6 +167,64 @@ void main() {
       expect(find.text('na despensa'), findsNothing);
       expect(find.text('Em falta'), findsNothing);
       expect(find.text('Expira amanhã'), findsNothing);
+    });
+
+    testWidgets('shows delete control only for custom recipes', (tester) async {
+      await _pumpDetails(tester, recipe: _recipe);
+      expect(find.byKey(const Key('recipe_details_delete')), findsNothing);
+
+      const custom = Recipe(
+        id: 'my_custom_1',
+        title: 'Receita personalizada',
+        description: 'x',
+        difficulty: 'facil',
+        estimatedTime: '5 min',
+        portions: 2,
+        ingredients: [],
+        steps: [],
+        source: 'custom',
+      );
+      await _pumpDetails(tester, recipe: custom);
+      expect(find.byKey(const Key('recipe_details_delete')), findsOneWidget);
+    });
+
+    testWidgets('confirm delete calls onDeleteCustomRecipe and pops route',
+        (tester) async {
+      String? deletedId;
+      const custom = Recipe(
+        id: 'del_me',
+        title: 'Apagar-me',
+        description: 'x',
+        difficulty: 'facil',
+        estimatedTime: '1 min',
+        portions: 1,
+        ingredients: [],
+        steps: [],
+        source: 'custom',
+      );
+
+      await _pumpDetails(
+        tester,
+        recipe: custom,
+        onDeleteCustomRecipe: (id) async {
+          deletedId = id;
+        },
+      );
+
+      await tester.tap(find.byKey(const Key('recipe_details_delete')));
+      await tester.pumpAndSettle();
+      expect(find.text('Apagar receita?'), findsOneWidget);
+
+      final alert = find.byType(AlertDialog);
+      await tester.tap(
+        find.descendant(
+          of: alert,
+          matching: find.widgetWithText(TextButton, 'Apagar'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(deletedId, 'del_me');
     });
 
     testWidgets('numbers each step in the procedure list', (tester) async {
