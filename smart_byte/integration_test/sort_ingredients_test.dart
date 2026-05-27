@@ -1,8 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:integration_test/integration_test.dart';
+
 
 import 'package:smart_byte/main.dart' as app;
 
@@ -38,14 +38,12 @@ void main() {
       // We should now be on HomeScreen with tabs.
       expect(find.text('Scanner'), findsWidgets);
 
-      // Abre o formulário manual (OutlinedButton no ecrã do scanner).
-      final enterManuallyButton =
-          find.widgetWithText(OutlinedButton, 'Introduzir item manualmente (sem código)');
-      expect(enterManuallyButton, findsOneWidget);
-      await tester.tap(enterManuallyButton);
+      // The scanner tab (index 0) is the default; make sure we are on it.
+      await tester.tap(find.byType(Tab).at(0));
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
-      final searchField = find.widgetWithText(TextField, 'Nome do Ingrediente');
+      // The ingredient search field is always visible — no button needed.
+      final searchField = find.byKey(const ValueKey('ingredient_search_field'));
       expect(searchField, findsOneWidget);
 
       // Type a query that matches a known contiguous slice of the bundled CSV.

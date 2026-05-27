@@ -142,6 +142,28 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     _loadIngredientTypesIndex();
   }
 
+  @override
+  void didUpdateWidget(PantryTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // When HomeScreen is replaced via pushAndRemoveUntil (e.g. notification tap),
+    // AutomaticKeepAliveClientMixin may reuse this State object with a new widget
+    // that carries a different initialExpiryFilter. Apply the new filter here so
+    // the pantry drills into the right bucket without requiring a full rebuild.
+    if (oldWidget.initialExpiryFilter != widget.initialExpiryFilter) {
+      if (widget.initialExpiryFilter != PantryExpiryFilter.all) {
+        setState(() {
+          _groupMode = PantryGroupMode.validity;
+          _openPantryGroupKey = 'e:${widget.initialExpiryFilter.name}';
+        });
+      } else {
+        setState(() {
+          _groupMode = PantryGroupMode.none;
+          _openPantryGroupKey = null;
+        });
+      }
+    }
+  }
+
   void _performSearch(String query) {
     final q = query.trim();
     setState(() {
@@ -653,7 +675,15 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
         }
 
         final rawAll = snapshot.data?.docs ?? const [];
-        if (rawAll.isEmpty) {
+        // Deep-link (e.g. notification) into an expiry bucket with an empty pantry
+        // must still render the main shell (summary + list) — not the standalone
+        // empty illustration, or integration/UI tests cannot see [pantryExpiryFilterSummary].
+        final initialExpiryDeepLinkEmpty = rawAll.isEmpty &&
+            widget.initialExpiryFilter != PantryExpiryFilter.all &&
+            _groupMode == PantryGroupMode.validity &&
+            _openPantryGroupKey ==
+                'e:${widget.initialExpiryFilter.name}';
+        if (rawAll.isEmpty && !initialExpiryDeepLinkEmpty) {
           final emptyBody = Padding(
             padding: const EdgeInsets.all(32),
             child: Column(
@@ -738,9 +768,17 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
 
         final headerItemCount = groupPicker ? searched.length : docs.length;
 
+        // Bounce out of an empty bucket when the user picked that bucket from the
+        // group grid — but keep the drill when we arrived via [initialExpiryFilter]
+        // (e.g. notification tap) so the summary label stays visible even with 0 items.
+        final drillFromInitialExpiry = widget.initialExpiryFilter !=
+                PantryExpiryFilter.all &&
+            _openPantryGroupKey ==
+                'e:${widget.initialExpiryFilter.name}';
         if (groupDrill &&
             _openPantryGroupKey != null &&
-            _docsForOpenGroup(searched, _openPantryGroupKey!).isEmpty) {
+            _docsForOpenGroup(searched, _openPantryGroupKey!).isEmpty &&
+            !drillFromInitialExpiry) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) setState(() => _openPantryGroupKey = null);
           });
@@ -828,7 +866,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           );
         }
 
-        return CustomScrollView(
+        return SafeArea(
+          child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
@@ -1006,7 +1045,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               ),
             if (groupPicker)
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: MediaQuery.sizeOf(context).width >= 900 ? 3 : 2,
@@ -1035,7 +1074,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               )
             else
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverGrid.builder(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -1048,6 +1087,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                 ),
               ),
           ],
+        ),
         );
       },
     );

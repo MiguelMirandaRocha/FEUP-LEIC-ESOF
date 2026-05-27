@@ -35,25 +35,29 @@ void main() {
 
       expect(find.text('Ler código de barras'), findsOneWidget);
 
-      final textFieldFinder = find.byType(TextField);
+      // Scanner now always shows ingredient search + barcode field — target barcode only.
+      final textFieldFinder =
+          find.byKey(const ValueKey('barcode_entry_field'));
       expect(textFieldFinder, findsOneWidget);
 
       await tester.enterText(textFieldFinder, '0000000000000');
-      await tester.tap(find.text('Procurar'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+
+      // Lookup is the suffix IconButton (tooltip "Consultar"), not a "Procurar" label.
+      final lookupBtn = find.byKey(const ValueKey('barcode_lookup_submit'));
+      expect(lookupBtn, findsOneWidget);
+      await tester.tap(lookupBtn);
       await tester.pump();
 
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       expect(find.text('Código de barras não reconhecido'), findsOneWidget);
 
-      final manualEntryButtonFinder =
-          find.widgetWithText(OutlinedButton, 'Introduzir item manualmente (sem código)');
-      expect(manualEntryButtonFinder, findsOneWidget);
-
-      await tester.tap(manualEntryButtonFinder);
-      await tester.pumpAndSettle(const Duration(seconds: 1));
-
-      expect(find.text('Nome do Ingrediente'), findsWidgets);
+      // Ingredient search stays at the top of the scanner card (no separate manual tab).
+      expect(
+        find.byKey(const ValueKey('ingredient_search_field')),
+        findsOneWidget,
+      );
     });
   });
 }

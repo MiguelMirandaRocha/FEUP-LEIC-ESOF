@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/recipe.dart';
 import '../services/recipes_service.dart';
 import '../services/user_foods_service.dart';
+import '../services/user_ratings_service.dart';
 import '../utils/pantry_index.dart';
 import '../utils/recipe_catalog_utils.dart';
 import '../utils/recipe_recommendation.dart';
@@ -12,13 +13,27 @@ import 'create_recipe_screen.dart';
 import 'recipe_details_screen.dart';
 import '../theme/app_theme.dart';
 
+/// Bottom padding for the recipe catalog scroll: system gesture/nav bar
+/// ([MediaQuery.viewPadding]) is still reported when the parent uses
+/// [SafeArea(bottom: false)] on the tab body, plus reserve for the extended FAB.
+double recipeCatalogBottomScrollPadding(BuildContext context) {
+  const extendedFabReserve = 88.0;
+  return 16 + extendedFabReserve;
+}
+
 class RecipeSuggestionsScreen extends StatefulWidget {
   const RecipeSuggestionsScreen({
     super.key,
     this.userIdStream,
     this.recipesStream,
     this.pantryStream,
+    this.ratingsStream,
   });
+
+  /// Test hook: override how user recipe ratings are loaded for grouping.
+  /// In production, defaults to [UserRatingsService.watchAllRatings] (uses
+  /// [FirebaseAuth.currentUser], not the [userIdStream] uid).
+  final Stream<Map<String, int>> Function(String uid)? ratingsStream;
 
   /// Test hook: override how we observe "current user id".
   /// In production, this defaults to `FirebaseAuth.instance.authStateChanges()`.
@@ -41,6 +56,8 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
   RecipesService get _recipesSvc => _recipesService ??= RecipesService();
   UserFoodsService? _foodsService;
   UserFoodsService get _foodsSvc => _foodsService ??= UserFoodsService();
+  UserRatingsService? _ratingsService;
+  UserRatingsService get _ratingsSvc => _ratingsService ??= UserRatingsService();
   final TextEditingController _searchController = TextEditingController();
 
   bool _isSearching = false;
@@ -162,11 +179,12 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
           );
         },
       ),
-      body: CustomScrollView(
+      body: SafeArea(
+        child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
               child: SearchBar(
                 controller: _searchController,
                 leading: const Icon(Icons.search),
@@ -227,22 +245,30 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
                     ),
                   ),
                   if (_isSearching)
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: cs.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+                    Flexible(
                       child: Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        child: Text(
-                          'a pesquisar: "$_query"',
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                color: cs.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                              ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        padding: const EdgeInsets.only(left: 8),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: cs.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            child: Text(
+                              'a pesquisar: "$_query"',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .labelMedium
+                                  ?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -252,6 +278,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
           ),
           ..._buildCatalog(),
         ],
+      ),
       ),
     );
   }
@@ -350,35 +377,63 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
                   final pantryIndex =
                       buildPantryIndexFromFoodDocs(pantrySnap.data ?? const []);
                   final ranked = rankRecipes(filtered, pantryIndex);
-                  final sections = prepareRecipeCatalogFromSelection(
-                    ranked,
-                    _sortSelection,
-                    _groupMode,
-                  );
 
-                  final grouped = _groupMode != RecipeGroupMode.none;
-                  if (grouped &&
-                      _openGroupTitle != null &&
-                      !sections.any((s) => s.title == _openGroupTitle)) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) _closeGroup();
-                    });
+                  Widget catalogSlivers({Map<String, int>? ratingsByDocId}) {
+                    final sections = prepareRecipeCatalogFromSelection(
+                      ranked,
+                      _sortSelection,
+                      _groupMode,
+                      ratingsByDocId: ratingsByDocId,
+                    );
+
+                    final grouped = _groupMode != RecipeGroupMode.none;
+                    if (grouped &&
+                        _openGroupTitle != null &&
+                        !sections.any((s) => s.title == _openGroupTitle)) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) _closeGroup();
+                      });
+                    }
+
+                    return _RecipeCatalogSlivers(
+                      sections: sections,
+                      groupMode: _groupMode,
+                      openGroupTitle: _openGroupTitle,
+                      onGroupSelected: _openGroup,
+                      onGroupBack: _closeGroup,
+                      catalogBottomPadding:
+                          recipeCatalogBottomScrollPadding(context),
+                      onRecipeTap: (recipe) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => RecipeDetailsScreen(recipe: recipe),
+                          ),
+                        );
+                      },
+                    );
                   }
 
-                  return _RecipeCatalogSlivers(
-                    sections: sections,
-                    groupMode: _groupMode,
-                    openGroupTitle: _openGroupTitle,
-                    onGroupSelected: _openGroup,
-                    onGroupBack: _closeGroup,
-                    onRecipeTap: (recipe) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => RecipeDetailsScreen(recipe: recipe),
-                        ),
-                      );
-                    },
-                  );
+                  if (_groupMode == RecipeGroupMode.ratings) {
+                    return StreamBuilder<Map<String, int>>(
+                      stream: (widget.ratingsStream ??
+                          ((String _) => _ratingsSvc.watchAllRatings()))(uid),
+                      builder: (context, ratingsSnap) {
+                        if (ratingsSnap.connectionState ==
+                                ConnectionState.waiting &&
+                            !ratingsSnap.hasData) {
+                          return const SliverFillRemaining(
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        }
+                        return catalogSlivers(
+                          ratingsByDocId:
+                              ratingsSnap.data ?? const <String, int>{},
+                        );
+                      },
+                    );
+                  }
+
+                  return catalogSlivers();
                 },
               );
             },
@@ -396,6 +451,7 @@ class _RecipeCatalogSlivers extends StatelessWidget {
     required this.openGroupTitle,
     required this.onGroupSelected,
     required this.onGroupBack,
+    required this.catalogBottomPadding,
     required this.onRecipeTap,
   });
 
@@ -404,6 +460,8 @@ class _RecipeCatalogSlivers extends StatelessWidget {
   final String? openGroupTitle;
   final ValueChanged<String> onGroupSelected;
   final VoidCallback onGroupBack;
+  /// Extra bottom inset so the last cards clear the FAB and system nav bar.
+  final double catalogBottomPadding;
   final void Function(Recipe recipe) onRecipeTap;
 
   bool get _isGrouped => groupMode != RecipeGroupMode.none;
@@ -436,7 +494,7 @@ class _RecipeCatalogSlivers extends StatelessWidget {
         context,
         items: items,
         gridDelegate: recipeGridDelegate,
-        bottomPadding: 16,
+        bottomPadding: catalogBottomPadding,
       );
     }
 
@@ -488,7 +546,7 @@ class _RecipeCatalogSlivers extends StatelessWidget {
           context,
           items: active.items,
           gridDelegate: recipeGridDelegate,
-          bottomPadding: 16,
+          bottomPadding: catalogBottomPadding,
         ),
       ],
     );
@@ -506,7 +564,7 @@ class _RecipeCatalogSlivers extends StatelessWidget {
     final crossCount = width >= 900 ? 3 : 2;
 
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, catalogBottomPadding),
       sliver: SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: crossCount,
