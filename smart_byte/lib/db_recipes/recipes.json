@@ -37,13 +37,13 @@
       "Dobra a omelete e cozinha mais 1–2 minutos. Serve de imediato."
     ],
     "macros": {
-      "calories": 280,
+      "caloriesK": 280,
       "proteinG": 18,
       "carbsG": 2,
       "fatG": 22,
       "fiberG": 0,
       "sugarG": 1,
-      "sodiumMg": 380
+      "saltMg": 380
     },
     "image": "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=600&q=80"
   },
@@ -89,13 +89,13 @@
       "Cozinha em lume médio até firmar e dobra para servir."
     ],
     "macros": {
-      "calories": 220,
+      "caloriesK": 220,
       "proteinG": 15,
       "carbsG": 6,
       "fatG": 15,
       "fiberG": 2,
       "sugarG": 3,
-      "sodiumMg": 320
+      "saltMg": 320
     },
     "image": "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=600&q=80"
   },
@@ -135,13 +135,13 @@
       "Tosta numa sanduicheira/frigideira até dourar e o queijo derreter."
     ],
     "macros": {
-      "calories": 380,
+      "caloriesK": 380,
       "proteinG": 20,
       "carbsG": 30,
       "fatG": 18,
       "fiberG": 1,
       "sugarG": 3,
-      "sodiumMg": 750
+      "saltMg": 750
     },
     "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80"
   },
@@ -186,13 +186,13 @@
       "Mistura e deixa repousar 2 minutos antes de servir."
     ],
     "macros": {
-      "calories": 90,
+      "caloriesK": 90,
       "proteinG": 2,
       "carbsG": 10,
       "fatG": 6,
       "fiberG": 2,
       "sugarG": 6,
-      "sodiumMg": 180
+      "saltMg": 180
     },
     "image": "https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&w=600&q=80"
   },
@@ -248,13 +248,13 @@
       "Envolve a massa no molho e serve."
     ],
     "macros": {
-      "calories": 420,
+      "caloriesK": 420,
       "proteinG": 28,
       "carbsG": 52,
       "fatG": 9,
       "fiberG": 3,
       "sugarG": 5,
-      "sodiumMg": 480
+      "saltMg": 480
     },
     "image": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80"
   },
@@ -301,13 +301,13 @@
       "Finaliza com parmesão ralado e um fio de azeite."
     ],
     "macros": {
-      "calories": 480,
+      "caloriesK": 480,
       "proteinG": 14,
       "carbsG": 55,
       "fatG": 23,
       "fiberG": 3,
       "sugarG": 3,
-      "sodiumMg": 420
+      "saltMg": 420
     },
     "image": "https://images.unsplash.com/photo-1683615062749-46872b5acb69?auto=format&fit=crop&w=600&q=80"
   },
@@ -368,13 +368,13 @@
       "Envolve a massa, ajusta o sal e serve."
     ],
     "macros": {
-      "calories": 380,
+      "caloriesK": 380,
       "proteinG": 12,
       "carbsG": 62,
       "fatG": 9,
       "fiberG": 5,
       "sugarG": 7,
-      "sodiumMg": 280
+      "saltMg": 280
     },
     "image": "https://images.unsplash.com/photo-1546549032-9571cd6b27df?auto=format&fit=crop&w=600&q=80"
   },
@@ -430,13 +430,13 @@
       "Cobre com água, tempera com sal e cozinha até o arroz estar no ponto."
     ],
     "macros": {
-      "calories": 420,
+      "caloriesK": 420,
       "proteinG": 30,
       "carbsG": 52,
       "fatG": 8,
       "fiberG": 2,
       "sugarG": 2,
-      "sodiumMg": 350
+      "saltMg": 350
     },
     "image": "https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?auto=format&fit=crop&w=600&q=80"
   },
@@ -487,13 +487,13 @@
       "Servir o frango com a salada."
     ],
     "macros": {
-      "calories": 280,
+      "caloriesK": 280,
       "proteinG": 36,
       "carbsG": 6,
       "fatG": 12,
       "fiberG": 2,
       "sugarG": 4,
-      "sodiumMg": 320
+      "saltMg": 320
     },
     "image": "https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&w=600&q=80"
   },
@@ -539,13 +539,13 @@
       "Assa mais 12–15 minutos e serve."
     ],
     "macros": {
-      "calories": 480,
+      "caloriesK": 480,
       "proteinG": 34,
       "carbsG": 38,
       "fatG": 18,
       "fiberG": 3,
       "sugarG": 2,
-      "sodiumMg": 380
+      "saltMg": 380
     },
     "image": "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=600&q=80"
   },
@@ -591,13 +591,13 @@
       "Leva ao forno 30–35 minutos até dourar e cozinhar."
     ],
     "macros": {
-      "calories": 380,
+      "caloriesK": 380,
       "proteinG": 32,
       "carbsG": 38,
       "fatG": 10,
       "fiberG": 3,
       "sugarG": 3,
-      "sodiumMg": 820
+      "saltMg": 820
     },
     "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80"
   },
@@ -653,13 +653,13 @@
       "Cozinha até ficar macio e tritura. Ajusta o tempero."
     ],
     "macros": {
-      "calories": 160,
+      "caloriesK": 160,
       "proteinG": 3,
       "carbsG": 28,
       "fatG": 5,
       "fiberG": 4,
       "sugarG": 5,
-      "sodiumMg": 280
+      "saltMg": 280
     },
     "image": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80"
   },
@@ -709,13 +709,13 @@
       "Mistura tudo e tempera com azeite, limão e sal."
     ],
     "macros": {
-      "calories": 280,
+      "caloriesK": 280,
       "proteinG": 11,
       "carbsG": 32,
       "fatG": 12,
       "fiberG": 8,
       "sugarG": 6,
-      "sodiumMg": 320
+      "saltMg": 320
     },
     "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80"
   },
@@ -766,13 +766,13 @@
       "Ajusta o sal e serve (podes juntar água se quiseres mais molho)."
     ],
     "macros": {
-      "calories": 260,
+      "caloriesK": 260,
       "proteinG": 12,
       "carbsG": 30,
       "fatG": 10,
       "fiberG": 8,
       "sugarG": 4,
-      "sodiumMg": 340
+      "saltMg": 340
     },
     "image": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80"
   },
@@ -817,13 +817,13 @@
       "Cozinha pequenas porções de massa 1–2 minutos por lado."
     ],
     "macros": {
-      "calories": 420,
+      "caloriesK": 420,
       "proteinG": 14,
       "carbsG": 62,
       "fatG": 12,
       "fiberG": 2,
       "sugarG": 8,
-      "sodiumMg": 220
+      "saltMg": 220
     },
     "image": "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=600&q=80"
   },
@@ -864,13 +864,13 @@
       "Finaliza com um fio de mel."
     ],
     "macros": {
-      "calories": 220,
+      "caloriesK": 220,
       "proteinG": 6,
       "carbsG": 42,
       "fatG": 3,
       "fiberG": 3,
       "sugarG": 32,
-      "sodiumMg": 80
+      "saltMg": 80
     },
     "image": "https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=80"
   },
@@ -905,13 +905,13 @@
       "Junta compota e serve."
     ],
     "macros": {
-      "calories": 280,
+      "caloriesK": 280,
       "proteinG": 6,
       "carbsG": 48,
       "fatG": 8,
       "fiberG": 2,
       "sugarG": 18,
-      "sodiumMg": 320
+      "saltMg": 320
     },
     "image": "https://images.unsplash.com/photo-1774569037027-921815b56b56?auto=format&fit=crop&w=600&q=80"
   },
@@ -962,13 +962,13 @@
       "Junta o feijão e termina a cozedura por mais 5 minutos."
     ],
     "macros": {
-      "calories": 360,
+      "caloriesK": 360,
       "proteinG": 12,
       "carbsG": 64,
       "fatG": 6,
       "fiberG": 6,
       "sugarG": 2,
-      "sodiumMg": 280
+      "saltMg": 280
     },
     "image": "https://images.unsplash.com/photo-1707274860723-52233290a977?auto=format&fit=crop&w=600&q=80"
   },
@@ -1023,13 +1023,13 @@
       "Tempera com azeite, limão e sal e serve."
     ],
     "macros": {
-      "calories": 220,
+      "caloriesK": 220,
       "proteinG": 22,
       "carbsG": 8,
       "fatG": 10,
       "fiberG": 2,
       "sugarG": 4,
-      "sodiumMg": 420
+      "saltMg": 420
     },
     "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80"
   },
@@ -1091,13 +1091,13 @@
       "Leva ao forno 25–30 minutos até borbulhar e dourar."
     ],
     "macros": {
-      "calories": 580,
+      "caloriesK": 580,
       "proteinG": 36,
       "carbsG": 42,
       "fatG": 28,
       "fiberG": 3,
       "sugarG": 6,
-      "sodiumMg": 620
+      "saltMg": 620
     },
     "image": "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80"
   }
