@@ -399,7 +399,8 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       appBar: AppBar(
         title: Text(_isEditing ? 'Editar receita' : 'Nova receita'),
       ),
-      body: StreamBuilder<List<IngredientType>>(
+      body: SafeArea(
+        child: StreamBuilder<List<IngredientType>>(
         stream: widget.ingredientCatalogStream ??
             _ingredientSvc.watchIngredientTypes(userId: uid),
         builder: (context, snapshot) {
@@ -642,6 +643,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
             ],
           );
         },
+      ),
       ),
     );
   }

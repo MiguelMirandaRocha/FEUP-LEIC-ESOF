@@ -828,7 +828,8 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
           );
         }
 
-        return CustomScrollView(
+        return SafeArea(
+          child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
@@ -1006,7 +1007,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               ),
             if (groupPicker)
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: MediaQuery.sizeOf(context).width >= 900 ? 3 : 2,
@@ -1035,7 +1036,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
               )
             else
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 24 + MediaQuery.of(context).padding.bottom),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                 sliver: SliverGrid.builder(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -1048,6 +1049,7 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
                 ),
               ),
           ],
+        ),
         );
       },
     );

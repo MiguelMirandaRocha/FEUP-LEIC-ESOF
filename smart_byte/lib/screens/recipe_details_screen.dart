@@ -58,7 +58,6 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final r = widget.recipe;
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
       appBar: AppBar(
@@ -84,12 +83,13 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
             ),
         ],
       ),
-      body: FutureBuilder<List<IngredientType>>(
+      body: SafeArea(
+        child: FutureBuilder<List<IngredientType>>(
         future: _catalogFuture,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return ListView(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+              padding: const EdgeInsets.all(16),
               children: [
                 const Text('Erro ao carregar ingredientes.'),
                 const SizedBox(height: 12),
@@ -104,7 +104,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
           };
 
           return ListView(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
+            padding: const EdgeInsets.all(16),
             children: [
               if (r.image != null && r.image!.isNotEmpty)
                 ClipRRect(
@@ -331,6 +331,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
             ],
           );
         },
+      ),
       ),
     );
   }

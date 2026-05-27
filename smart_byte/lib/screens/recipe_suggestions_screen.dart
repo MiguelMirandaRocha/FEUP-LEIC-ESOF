@@ -16,9 +16,8 @@ import '../theme/app_theme.dart';
 /// ([MediaQuery.viewPadding]) is still reported when the parent uses
 /// [SafeArea(bottom: false)] on the tab body, plus reserve for the extended FAB.
 double recipeCatalogBottomScrollPadding(BuildContext context) {
-  final systemBottom = MediaQuery.viewPaddingOf(context).bottom;
   const extendedFabReserve = 88.0;
-  return 16 + systemBottom + extendedFabReserve;
+  return 16 + extendedFabReserve;
 }
 
 class RecipeSuggestionsScreen extends StatefulWidget {
@@ -171,7 +170,8 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
           );
         },
       ),
-      body: CustomScrollView(
+      body: SafeArea(
+        child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
@@ -261,6 +261,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
           ),
           ..._buildCatalog(),
         ],
+      ),
       ),
     );
   }
