@@ -12,6 +12,15 @@ import 'create_recipe_screen.dart';
 import 'recipe_details_screen.dart';
 import '../theme/app_theme.dart';
 
+/// Bottom padding for the recipe catalog scroll: system gesture/nav bar
+/// ([MediaQuery.viewPadding]) is still reported when the parent uses
+/// [SafeArea(bottom: false)] on the tab body, plus reserve for the extended FAB.
+double recipeCatalogBottomScrollPadding(BuildContext context) {
+  final systemBottom = MediaQuery.viewPaddingOf(context).bottom;
+  const extendedFabReserve = 88.0;
+  return 16 + systemBottom + extendedFabReserve;
+}
+
 class RecipeSuggestionsScreen extends StatefulWidget {
   const RecipeSuggestionsScreen({
     super.key,
@@ -166,7 +175,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
         slivers: [
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
               child: SearchBar(
                 controller: _searchController,
                 leading: const Icon(Icons.search),
@@ -371,6 +380,7 @@ class _RecipeSuggestionsScreenState extends State<RecipeSuggestionsScreen> {
                     openGroupTitle: _openGroupTitle,
                     onGroupSelected: _openGroup,
                     onGroupBack: _closeGroup,
+                    catalogBottomPadding: recipeCatalogBottomScrollPadding(context),
                     onRecipeTap: (recipe) {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -396,6 +406,7 @@ class _RecipeCatalogSlivers extends StatelessWidget {
     required this.openGroupTitle,
     required this.onGroupSelected,
     required this.onGroupBack,
+    required this.catalogBottomPadding,
     required this.onRecipeTap,
   });
 
@@ -404,6 +415,8 @@ class _RecipeCatalogSlivers extends StatelessWidget {
   final String? openGroupTitle;
   final ValueChanged<String> onGroupSelected;
   final VoidCallback onGroupBack;
+  /// Extra bottom inset so the last cards clear the FAB and system nav bar.
+  final double catalogBottomPadding;
   final void Function(Recipe recipe) onRecipeTap;
 
   bool get _isGrouped => groupMode != RecipeGroupMode.none;
@@ -436,7 +449,7 @@ class _RecipeCatalogSlivers extends StatelessWidget {
         context,
         items: items,
         gridDelegate: recipeGridDelegate,
-        bottomPadding: 16,
+        bottomPadding: catalogBottomPadding,
       );
     }
 
@@ -488,7 +501,7 @@ class _RecipeCatalogSlivers extends StatelessWidget {
           context,
           items: active.items,
           gridDelegate: recipeGridDelegate,
-          bottomPadding: 16,
+          bottomPadding: catalogBottomPadding,
         ),
       ],
     );
@@ -506,7 +519,7 @@ class _RecipeCatalogSlivers extends StatelessWidget {
     final crossCount = width >= 900 ? 3 : 2;
 
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, catalogBottomPadding),
       sliver: SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: crossCount,
