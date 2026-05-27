@@ -135,44 +135,56 @@ Key achievements
 <table>
   <tr>
     <td align="center" valign="top" width="33%">
-      <strong>Account creation</strong><br><br>
-      <img src="docs/accountCreation.jpeg" alt="Account creation" width="100%"/>
-    </td>
-    <td align="center" valign="top" width="33%">
       <strong>Login</strong><br><br>
-      <img src="docs/accountLogin.jpeg" alt="Login" width="100%"/>
+      <img src="docs/login.jpeg" alt="Login" width="100%"/>
     </td>
     <td align="center" valign="top" width="33%">
       <strong>Scanner</strong><br><br>
-      <img src="docs/barScan.jpeg" alt="Barcode scanner" width="100%"/>
+      <img src="docs/scanner.jpeg" alt="Scanner" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Add Item to Pantry</strong><br><br>
+      <img src="docs/add_item_pantry.jpeg" alt="Add item to pantry" width="100%"/>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="33%">
-      <strong>Search (catalog)</strong><br><br>
-      <img src="docs/search.jpeg" alt="Predefined food search" width="100%"/>
-    </td>
-    <td align="center" valign="top" width="33%">
-      <strong>Expiry date selection</strong><br><br>
-      <img src="docs/dateDefinition.jpeg" alt="Expiry date selection" width="100%"/>
-    </td>
-    <td align="center" valign="top" width="33%">
-      <strong>Recipes</strong><br><br>
-      <img src="docs/recipes.jpeg" alt="Recipe suggestions" width="100%"/>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="33%">
-      <strong>Calendar</strong><br><br>
-      <img src="docs/calendar.jpeg" alt="Calendar" width="100%"/>
+      <strong>Expiry Date Selector</strong><br><br>
+      <img src="docs/expiry_date_selector.jpeg" alt="Expiry date selector" width="100%"/>
     </td>
     <td align="center" valign="top" width="33%">
       <strong>Pantry</strong><br><br>
       <img src="docs/pantry.jpeg" alt="Pantry" width="100%"/>
     </td>
     <td align="center" valign="top" width="33%">
-      <strong>Food details</strong><br><br>
-      <img src="docs/foodInfo.jpeg" alt="Food item details" width="100%"/>
+      <strong>Recipes Page</strong><br><br>
+      <img src="docs/recipes_page.jpeg" alt="Recipes page" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <strong>Recipe Filter</strong><br><br>
+      <img src="docs/recipe_filter.jpeg" alt="Recipe filter" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Recipe View (Part 1)</strong><br><br>
+      <img src="docs/recipe_view_part1.jpeg" alt="Recipe view part 1" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Recipe View (Part 2)</strong><br><br>
+      <img src="docs/recipe_view_part2.jpeg" alt="Recipe view part 2" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <strong>Calendar (Part 1)</strong><br><br>
+      <img src="docs/calendar_part1.jpeg" alt="Calendar part 1" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <strong>Calendar (Part 2)</strong><br><br>
+      <img src="docs/calendar_part2.jpeg" alt="Calendar part 2" width="100%"/>
+    </td>
+    <td align="center" valign="top" width="33%">
     </td>
   </tr>
 </table>
