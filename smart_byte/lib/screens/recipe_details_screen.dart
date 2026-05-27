@@ -4,6 +4,7 @@ import 'package:smart_byte/models/macros.dart';
 import '../models/ingredient_type.dart';
 import '../models/recipe.dart';
 import '../services/ingredient_types_service.dart';
+import '../services/user_custom_recipes_service.dart';
 import '../services/user_foods_service.dart';
 import '../services/user_ratings_service.dart';
 import '../utils/pantry_index.dart';
@@ -19,6 +20,7 @@ class RecipeDetailsScreen extends StatefulWidget {
     this.ingredientCatalogLoader,
     this.pantryStream,
     this.ratingsService,
+    this.onDeleteCustomRecipe,
   });
 
   final Recipe recipe;
@@ -36,6 +38,10 @@ class RecipeDetailsScreen extends StatefulWidget {
   /// [Firebase.initializeApp]. When `null`, a real service is created.
   final UserRatingsService? ratingsService;
 
+  /// Test hook: when non-null, invoked instead of [UserCustomRecipesService]
+  /// on delete. Production leaves this `null`.
+  final Future<void> Function(String recipeId)? onDeleteCustomRecipe;
+
   @override
   State<RecipeDetailsScreen> createState() => _RecipeDetailsScreenState();
 }
@@ -47,6 +53,10 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   UserFoodsService? _foodsService;
   UserFoodsService get _foodsSvc => _foodsService ??= UserFoodsService();
   late final UserRatingsService _ratingsService;
+  UserCustomRecipesService? _customRecipesService;
+  UserCustomRecipesService get _customRecipesSvc =>
+      _customRecipesService ??= UserCustomRecipesService();
+  bool _deleting = false;
 
   @override
   void initState() {
@@ -65,6 +75,66 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
     _ratingsService = widget.ratingsService ?? UserRatingsService();
   }
 
+  Future<void> _confirmAndDeleteCustomRecipe(BuildContext context) async {
+    final r = widget.recipe;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Apagar receita?'),
+        content: Text(
+          'A receita "${r.title}" será removida de forma permanente. '
+          'Esta ação não pode ser anulada.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            child: const Text('Apagar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    setState(() => _deleting = true);
+    try {
+      if (widget.onDeleteCustomRecipe != null) {
+        await widget.onDeleteCustomRecipe!(r.id);
+      } else {
+        await _customRecipesSvc.deleteCustomRecipe(r.id);
+      }
+      if (!mounted) return;
+      navigator.pop(true);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Receita apagada.')),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      final cs = Theme.of(context).colorScheme;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Não foi possível apagar: $e',
+            style: TextStyle(color: cs.onError),
+          ),
+          backgroundColor: cs.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final r = widget.recipe;
@@ -73,24 +143,42 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
       appBar: AppBar(
         title: Text(r.title),
         actions: [
-          if (r.isCustom)
+          if (r.isCustom) ...[
             IconButton(
               tooltip: 'Editar',
               icon: const Icon(Icons.edit),
-              onPressed: () async {
-                final updated = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute(
-                    builder: (_) => CreateRecipeScreen(initialRecipe: r),
-                  ),
-                );
-                if (!context.mounted) return;
-                if (updated == true) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Receita atualizada.')),
-                  );
-                }
-              },
+              onPressed: _deleting
+                  ? null
+                  : () async {
+                      final updated = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(
+                          builder: (_) => CreateRecipeScreen(initialRecipe: r),
+                        ),
+                      );
+                      if (!context.mounted) return;
+                      if (updated == true) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Receita atualizada.')),
+                        );
+                      }
+                    },
             ),
+            IconButton(
+              key: const Key('recipe_details_delete'),
+              tooltip: 'Apagar',
+              onPressed: _deleting ? null : () => _confirmAndDeleteCustomRecipe(context),
+              icon: _deleting
+                  ? SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    )
+                  : const Icon(Icons.delete_outline),
+            ),
+          ],
         ],
       ),
       body: SafeArea(
