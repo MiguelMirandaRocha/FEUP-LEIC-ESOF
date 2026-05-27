@@ -2,6 +2,59 @@
 
 Most notable changes to SmartByte are documented in this file.
 
+## 2026-06-27 -> Sprint 3 Delivery - Work
+
+### New Technologies Tested
+- None
+
+### Added features (main ones)
+
+
+#### Recipes 
+- Recipe's Sort - Page Sorting Options - (#145)
+- Recipe's Sort - Logic For Smart Algorihtm (#146)
+- Recipe's Nutrition - Nutritional Information Verification - (#112)
+- Recipe's Nutrition - Macros Panel - (#114)
+- Recipe's Sort - Alphabetical and Rating Sort - (#147) 
+
+- Recipe's Ratings - Update Schema - (#116)
+- Recipe's User Rating - UI (#141)
+- Recipe's User Rating - Update Recipe's Page to blacklist 0 star recipe's  - (#143)
+- Recipe's User Rating - Database Schema - (#142)
+- Recipe's Nutrition - Manual Input - (#115)
+
+#### Barcode  
+- Barcode - Confirmation Card - (#103)
+- Merge search tab with barcode tab - (#151)
+
+
+#### Calendar
+
+- Calendar - Schedule Meal Form - (#137)
+- Calendar - Full Month View and Day-Specific details - (#136)
+- Calendar - DB Logic - (#135) 
+
+#### Pantry
+- Pantry - Item Removal - (#133)
+- Pantry - Remove Ingredient - (#134)
+- Pantry - Expired Items Banner and Actions - (#132)
+
+#### General
+- Enhance UI and UX for the last release of the app - (#155)
+
+
+
+ 
+
+
+### Testing
+- We tried during this sprint to include more tests for implemented features as discussed in previous sprints.
+
+---
+
+
+ 
+
 ## 2026-05-13 -> Sprint 2 Delivery - Work
 
 ### New Technologies Tested
@@ -26,8 +79,7 @@ Most notable changes to SmartByte are documented in this file.
 #### Barcode
 - Scanner Screen & Camera Permissions - (#98)
 - External Product Lookup API - (#99)
-- API to DB Ingredient Matching - (#100)
-- Confirmation Card - (#103)
+- API to DB Ingredient Matching - (#100) 
 - Expiry Date Selector - (#104)
 - Save Item to Pantry - (#105)
 
