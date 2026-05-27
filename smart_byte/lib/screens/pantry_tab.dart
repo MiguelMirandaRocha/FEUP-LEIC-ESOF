@@ -142,6 +142,28 @@ class _PantryTabState extends State<PantryTab> with AutomaticKeepAliveClientMixi
     _loadIngredientTypesIndex();
   }
 
+  @override
+  void didUpdateWidget(PantryTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // When HomeScreen is replaced via pushAndRemoveUntil (e.g. notification tap),
+    // AutomaticKeepAliveClientMixin may reuse this State object with a new widget
+    // that carries a different initialExpiryFilter. Apply the new filter here so
+    // the pantry drills into the right bucket without requiring a full rebuild.
+    if (oldWidget.initialExpiryFilter != widget.initialExpiryFilter) {
+      if (widget.initialExpiryFilter != PantryExpiryFilter.all) {
+        setState(() {
+          _groupMode = PantryGroupMode.validity;
+          _openPantryGroupKey = 'e:${widget.initialExpiryFilter.name}';
+        });
+      } else {
+        setState(() {
+          _groupMode = PantryGroupMode.none;
+          _openPantryGroupKey = null;
+        });
+      }
+    }
+  }
+
   void _performSearch(String query) {
     final q = query.trim();
     setState(() {

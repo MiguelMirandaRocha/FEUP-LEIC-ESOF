@@ -5,9 +5,11 @@ import '../models/ingredient_type.dart';
 import '../models/recipe.dart';
 import '../services/ingredient_types_service.dart';
 import '../services/user_foods_service.dart';
+import '../services/user_ratings_service.dart';
 import '../utils/pantry_index.dart';
 import '../utils/recipe_recommendation.dart';
 import '../widgets/recipe_ingredient_pantry_row.dart';
+import '../widgets/star_rating_widget.dart';
 import 'create_recipe_screen.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
@@ -39,6 +41,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
   late final Stream<List<Map<String, dynamic>>> _pantryStream;
   UserFoodsService? _foodsService;
   UserFoodsService get _foodsSvc => _foodsService ??= UserFoodsService();
+  late final UserRatingsService _ratingsService;
 
   @override
   void initState() {
@@ -53,6 +56,8 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                   snap.docs.map((d) => d.data()).toList(growable: false),
             );
     _pantryStream = source.isBroadcast ? source : source.asBroadcastStream();
+
+    _ratingsService = UserRatingsService();
   }
 
   @override
@@ -168,6 +173,25 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                   Chip(label: Text('Dificuldade: ${r.difficulty}')),
                   Chip(label: Text('Tempo: ${r.estimatedTime}')),
                   Chip(label: Text('Porções: ${r.portions}')),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              Row(
+                children: [
+                  Text(
+                    'A minha avaliação',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                  const SizedBox(width: 12),
+                  StarRatingWidget(
+                    recipeId: r.id,
+                    idSource: r.isCustom ? 'custom' : 'global',
+                    ratingsService: _ratingsService,
+                  ),
                 ],
               ),
 
