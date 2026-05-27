@@ -277,6 +277,10 @@ For a more detailed retrospective, see [Sprint 2 Retrospective](smart_byte/docum
 
 ### Sprint 3
 
+![happiness-sprint3](docs/happinessSprint3.png)
+
+
+
 ### Sprint 4
 
 ### Final Release
