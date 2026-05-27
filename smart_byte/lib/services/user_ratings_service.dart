@@ -51,6 +51,26 @@ class UserRatingsService {
         .map((snap) => (snap.data()?['rating'] as num?)?.toInt());
   }
 
+  /// Streams all ratings for the signed-in user as a map keyed by Firestore
+  /// document id (`{idSource}_{recipeId}`) with values in the range 1–5.
+  ///
+  /// Emits an empty map when the user is not signed in.
+  Stream<Map<String, int>> watchAllRatings() {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return Stream.value(const <String, int>{});
+    return _col(uid).snapshots().map((snap) {
+      final out = <String, int>{};
+      for (final doc in snap.docs) {
+        final raw = doc.data()['rating'];
+        final n = raw is num ? raw.toInt() : int.tryParse('$raw');
+        if (n != null && n >= 1 && n <= 5) {
+          out[doc.id] = n;
+        }
+      }
+      return Map<String, int>.unmodifiable(out);
+    });
+  }
+
   // ── Write ───────────────────────────────────────────────────────────────────
 
   /// Saves or overwrites a rating.
