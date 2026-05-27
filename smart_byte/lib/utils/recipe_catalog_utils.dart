@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/recipe.dart';
 import 'recipe_recommendation.dart';
 
 enum RecipeSortMode {
@@ -230,6 +231,7 @@ enum RecipeGroupMode {
   time,
   source,
   pantryReadiness,
+  ratings,
 }
 
 extension RecipeGroupModeExt on RecipeGroupMode {
@@ -240,6 +242,7 @@ extension RecipeGroupModeExt on RecipeGroupMode {
         RecipeGroupMode.time => 'Tempo',
         RecipeGroupMode.source => 'Origem',
         RecipeGroupMode.pantryReadiness => 'Despensa',
+        RecipeGroupMode.ratings => 'Avaliações',
       };
 
   IconData get icon => switch (this) {
@@ -249,6 +252,7 @@ extension RecipeGroupModeExt on RecipeGroupMode {
         RecipeGroupMode.time => Icons.timer_outlined,
         RecipeGroupMode.source => Icons.category_outlined,
         RecipeGroupMode.pantryReadiness => Icons.inventory_2_outlined,
+        RecipeGroupMode.ratings => Icons.star_rate_rounded,
       };
 }
 
@@ -295,6 +299,21 @@ int difficultyRank(String raw) {
     _ => 3,
   };
 }
+
+/// Firestore ratings document id: `{idSource}_{recipeId}` with [idSource]
+/// `global` or `custom`, matching [UserRatingsService] paths.
+String recipeRatingDocumentId(Recipe recipe) =>
+    '${recipe.isCustom ? 'custom' : 'global'}_${recipe.id}';
+
+int? _userStarRating(Recipe recipe, Map<String, int>? ratingsByDocId) {
+  if (ratingsByDocId == null || ratingsByDocId.isEmpty) return null;
+  final v = ratingsByDocId[recipeRatingDocumentId(recipe)];
+  if (v == null || v < 1 || v > 5) return null;
+  return v;
+}
+
+String _ratingGroupTitle(int stars) =>
+    stars == 1 ? '1 estrela' : '$stars estrelas';
 
 String difficultySectionLabel(String raw) {
   return switch (normalizeDifficulty(raw)) {
@@ -414,8 +433,9 @@ class _GroupBucket {
 
 List<RecipeCatalogSection> groupRankedRecipes(
   List<RankedRecipe> items,
-  RecipeGroupMode mode,
-) {
+  RecipeGroupMode mode, {
+  Map<String, int>? ratingsByDocId,
+}) {
   if (mode == RecipeGroupMode.none) {
     return [
       RecipeCatalogSection(title: '', items: List<RankedRecipe>.from(items)),
@@ -522,6 +542,17 @@ List<RecipeCatalogSection> groupRankedRecipes(
         matches: (e) => e.matchScore.totalIngredients == 0,
       ),
     ],
+    RecipeGroupMode.ratings => [
+      for (var stars = 5; stars >= 1; stars--)
+        _GroupBucket(
+          title: _ratingGroupTitle(stars),
+          matches: (e) => _userStarRating(e.recipe, ratingsByDocId) == stars,
+        ),
+      _GroupBucket(
+        title: 'Sem avaliação',
+        matches: (e) => _userStarRating(e.recipe, ratingsByDocId) == null,
+      ),
+    ],
     RecipeGroupMode.none => throw StateError('handled above'),
   };
 
@@ -540,26 +571,29 @@ List<RecipeCatalogSection> groupRankedRecipes(
 List<RecipeCatalogSection> prepareRecipeCatalog(
   List<RankedRecipe> ranked,
   RecipeSortMode sortMode,
-  RecipeGroupMode groupMode,
-) {
+  RecipeGroupMode groupMode, {
+  Map<String, int>? ratingsByDocId,
+}) {
   return prepareRecipeCatalogFromSelection(
     ranked,
     RecipeSortModeExt.selectionFrom(sortMode),
     groupMode,
+    ratingsByDocId: ratingsByDocId,
   );
 }
 
 List<RecipeCatalogSection> prepareRecipeCatalogFromSelection(
   List<RankedRecipe> ranked,
   RecipeSortSelection sort,
-  RecipeGroupMode groupMode,
-) {
+  RecipeGroupMode groupMode, {
+  Map<String, int>? ratingsByDocId,
+}) {
   final sortMode = sort.mode;
   final sorted = sortRankedRecipes(ranked, sortMode);
   if (groupMode == RecipeGroupMode.none) {
     return [RecipeCatalogSection(title: '', items: sorted)];
   }
-  return groupRankedRecipes(sorted, groupMode)
+  return groupRankedRecipes(sorted, groupMode, ratingsByDocId: ratingsByDocId)
       .map(
         (section) => RecipeCatalogSection(
           title: section.title,
