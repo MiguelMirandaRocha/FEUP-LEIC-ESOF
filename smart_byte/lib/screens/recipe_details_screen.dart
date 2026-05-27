@@ -365,12 +365,12 @@ class _MacrosTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = <({String label, double? value, String unit})>[
       (label: 'Calorias', value: macros.caloriesK, unit: 'kcal'),
-      (label: 'Proteína', value: macros.proteinG,  unit: 'g'),
-      (label: 'Hidratos', value: macros.carbsG,    unit: 'g'),
       (label: 'Gordura',  value: macros.fatG,      unit: 'g'),
-      (label: 'Fibra',    value: macros.fiberG,    unit: 'g'),
+      (label: 'Hidratos', value: macros.carbsG,    unit: 'g'),
       (label: 'Açúcar',   value: macros.sugarG,    unit: 'g'),
-      (label: 'Sódio',    value: macros.saltMg,    unit: 'mg'),
+      (label: 'Proteína', value: macros.proteinG,  unit: 'g'),
+      (label: 'Fibra',    value: macros.fiberG,    unit: 'g'),
+      (label: 'Sal',    value: macros.saltMg,    unit: 'mg'),
     ].where((r) => r.value != null).toList();
 
     return Table(
