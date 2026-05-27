@@ -60,7 +60,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   final TextEditingController _fat = TextEditingController();
   final TextEditingController _fiber = TextEditingController();
   final TextEditingController _sugar = TextEditingController();
-  final TextEditingController _sodium = TextEditingController();
+  final TextEditingController _salt = TextEditingController();
 
   String _difficulty = 'medio';
   int _portions = 1;
@@ -112,7 +112,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       if (m.fatG != null)     _fat.text     = _fmt(m.fatG!);
       if (m.fiberG != null)   _fiber.text   = _fmt(m.fiberG!);
       if (m.sugarG != null)   _sugar.text   = _fmt(m.sugarG!);
-      if (m.saltMg != null) _sodium.text  = _fmt(m.saltMg!);
+      if (m.saltMg != null) _salt.text  = _fmt(m.saltMg!);
     }
   }
 
@@ -129,7 +129,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     _fat.dispose();
     _fiber.dispose();
     _sugar.dispose();
-    _sodium.dispose();
+    _salt.dispose();
     for (final c in _steps) {
       c.dispose();
     }
@@ -354,13 +354,13 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
           _steps.map((c) => c.text.trim()).where((s) => s.isNotEmpty).toList();
 
       final macrosMap = <String, dynamic>{
-        if (_parseField(_calories) != null) 'calories': _parseField(_calories),
+        if (_parseField(_calories) != null) 'caloriesK': _parseField(_calories),
         if (_parseField(_protein)  != null) 'proteinG': _parseField(_protein),
         if (_parseField(_carbs)    != null) 'carbsG':   _parseField(_carbs),
         if (_parseField(_fat)      != null) 'fatG':     _parseField(_fat),
         if (_parseField(_fiber)    != null) 'fiberG':   _parseField(_fiber),
         if (_parseField(_sugar)    != null) 'sugarG':   _parseField(_sugar),
-        if (_parseField(_sodium)   != null) 'sodiumMg': _parseField(_sodium),
+        if (_parseField(_salt)   != null) 'saltMg': _parseField(_salt),
       };
 
       final recipeJson = <String, dynamic>{
@@ -638,7 +638,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                         children: [
                           Expanded(child: _macroField(_sugar, 'Açúcar', 'g')),
                           const SizedBox(width: 10),
-                          Expanded(child: _macroField(_sodium, 'Sódio', 'mg')),
+                          Expanded(child: _macroField(_salt, 'Sódio', 'mg')),
                         ],
                       ),
                     ],
