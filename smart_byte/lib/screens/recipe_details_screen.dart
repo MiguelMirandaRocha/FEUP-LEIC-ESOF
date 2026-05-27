@@ -93,7 +93,8 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
             ),
         ],
       ),
-      body: FutureBuilder<List<IngredientType>>(
+      body: SafeArea(
+        child: FutureBuilder<List<IngredientType>>(
         future: _catalogFuture,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
@@ -359,6 +360,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
             ],
           );
         },
+      ),
       ),
     );
   }
