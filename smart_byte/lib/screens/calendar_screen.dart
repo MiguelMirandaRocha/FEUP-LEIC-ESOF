@@ -23,7 +23,7 @@ class CalendarBody extends StatefulWidget {
   State<CalendarBody> createState() => _CalendarBodyState();
 }
 
-class _CalendarBodyState extends State<CalendarBody> {
+class _CalendarBodyState extends State<CalendarBody> with AutomaticKeepAliveClientMixin {
   final ScheduledMealsService _mealsService = ScheduledMealsService();
   final UserFoodsService _foodsService = UserFoodsService();
   final RecipesService _recipesService = RecipesService();
@@ -35,6 +35,9 @@ class _CalendarBodyState extends State<CalendarBody> {
   List<ScheduledMeal> _monthMeals = [];
   List<_PantryDoc> _allPantryDocs = [];
   Map<String, Recipe> _recipesById = {};
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -75,6 +78,7 @@ class _CalendarBodyState extends State<CalendarBody> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       return const Center(child: Text('Please sign in.'));
@@ -284,7 +288,6 @@ class _DayDetailPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final isEmpty = meals.isEmpty && expiringItems.isEmpty;
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 200),
@@ -309,37 +312,33 @@ class _DayDetailPanel extends StatelessWidget {
             ),
             const SizedBox(height: 16),
 
-            if (isEmpty)
-              _emptyState(context)
-            else ...[
-              // ── Meal Grid ──────────────────────────────────────────────
-              const Text('Meals',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-              const SizedBox(height: 8),
-              _buildMealGrid(context),
+            // ── Meal Grid ──────────────────────────────────────────────
+            const Text('Meals',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+            const SizedBox(height: 8),
+            _buildMealGrid(context),
 
-              // ── Expiring Ingredients ───────────────────────────────────
-              if (expiringItems.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                const Text('Expiring Ingredients',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                const SizedBox(height: 8),
-                ...expiringItems.map((item) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(
-                        children: [
-                          Icon(Icons.warning_amber_rounded,
-                              size: 16, color: Colors.red.shade400),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(item.name,
-                                style: const TextStyle(fontSize: 13)),
-                          ),
-                        ],
-                      ),
-                    )),
-              ],
+            // ── Expiring Ingredients ───────────────────────────────────
+            if (expiringItems.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              const Text('Expiring Ingredients',
+                  style:
+                      TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+              const SizedBox(height: 8),
+              ...expiringItems.map((item) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded,
+                            size: 16, color: Colors.red.shade400),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(item.name,
+                              style: const TextStyle(fontSize: 13)),
+                        ),
+                      ],
+                    ),
+                  )),
             ],
           ],
         ),
@@ -347,30 +346,7 @@ class _DayDetailPanel extends StatelessWidget {
     );
   }
 
-  Widget _emptyState(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          children: [
-            Icon(Icons.event_available,
-                size: 48,
-                color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.4)),
-            const SizedBox(height: 12),
-            Text(
-              'Nothing planned or expiring',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 16),
-            _scheduleButton(context, null),
-          ],
-        ),
-      ),
-    );
-  }
+
 
   Widget _buildMealGrid(BuildContext context) {
     return GridView.count(
@@ -399,13 +375,7 @@ class _DayDetailPanel extends StatelessWidget {
     );
   }
 
-  Widget _scheduleButton(BuildContext context, String? mealType) {
-    return FilledButton.tonalIcon(
-      onPressed: () => _openRecipePicker(context, mealType),
-      icon: const Icon(Icons.add, size: 18),
-      label: const Text('Schedule Recipe'),
-    );
-  }
+
 
   void _openRecipePicker(BuildContext context, String? mealType) {
     showModalBottomSheet(
