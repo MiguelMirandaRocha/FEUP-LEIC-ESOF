@@ -291,6 +291,8 @@ For a more detailed retrospective, see [Sprint 2 Retrospective](smart_byte/docum
 
 ![happiness-sprint3](docs/happinessSprint3.png)
 
+![sprint3-board](docs/backlogSprint3.png)
+
 **Did well**
 - Maintained a rigorous testing approach and distributed tasks efficiently from the planning phase, leading to high team velocity.
 - Delivered all five planned features, bringing the app to near-total feature completeness.
