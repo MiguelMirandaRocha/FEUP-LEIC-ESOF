@@ -638,7 +638,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
                         children: [
                           Expanded(child: _macroField(_sugar, 'Açúcar', 'g')),
                           const SizedBox(width: 10),
-                          Expanded(child: _macroField(_salt, 'Sódio', 'mg')),
+                          Expanded(child: _macroField(_salt, 'Sal', 'mg')),
                         ],
                       ),
                     ],
