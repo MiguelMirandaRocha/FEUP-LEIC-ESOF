@@ -227,6 +227,35 @@ void main() {
       expect(sections, hasLength(1));
       expect(sections.first.title, 'Fácil');
     });
+
+    test('ratings buckets by star count and unrated', () {
+      final items = [
+        _ranked(id: 'a', title: 'Five', source: null),
+        _ranked(id: 'b', title: 'Two', source: null),
+        _ranked(id: 'c', title: 'Custom', source: 'custom'),
+        _ranked(id: 'd', title: 'None', source: null),
+      ];
+      final ratings = {
+        'global_a': 5,
+        'global_b': 2,
+        'custom_c': 4,
+      };
+      final sections = groupRankedRecipes(
+        items,
+        RecipeGroupMode.ratings,
+        ratingsByDocId: ratings,
+      );
+      expect(sections.map((s) => s.title).toList(), [
+        '5 estrelas',
+        '4 estrelas',
+        '2 estrelas',
+        'Sem avaliação',
+      ]);
+      expect(sections[0].items.single.recipe.title, 'Five');
+      expect(sections[1].items.single.recipe.title, 'Custom');
+      expect(sections[2].items.single.recipe.title, 'Two');
+      expect(sections[3].items.single.recipe.title, 'None');
+    });
   });
 
   group('RecipeSortSelection', () {

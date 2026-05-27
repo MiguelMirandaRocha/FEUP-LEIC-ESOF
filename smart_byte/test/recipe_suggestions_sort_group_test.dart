@@ -262,5 +262,51 @@ void main() {
 
       expect(_cardTitles(tester), ['Alpha Easy', 'Zebra Easy']);
     });
+
+    testWidgets('group by ratings shows buckets from ratings stream',
+        (tester) async {
+      final recipes = [
+        _recipe(id: 'top', title: 'Top Rated'),
+        _recipe(id: 'bottom', title: 'Low Rated'),
+        _recipe(id: 'none', title: 'No Stars'),
+      ];
+
+      await tester.pumpWidget(
+        _harness(
+          RecipeSuggestionsScreen(
+            userIdStream: Stream<String?>.value('u1').asBroadcastStream(),
+            recipesStream: (_) => Stream<List<Recipe>>.value(recipes),
+            pantryStream: (_) =>
+                Stream<List<Map<String, dynamic>>>.value(const []),
+            ratingsStream: (_) => Stream<Map<String, int>>.value({
+              'global_top': 5,
+              'global_bottom': 2,
+            }),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _openGroupDialog(tester);
+      await _tapGroupOption(tester, 'ratings');
+
+      expect(
+        find.byKey(const Key('recipeGroupCard_5 estrelas')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('recipeGroupCard_2 estrelas')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('recipeGroupCard_Sem avaliação')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('recipeGroupCard_5 estrelas')));
+      await tester.pumpAndSettle();
+      expect(find.text('Top Rated'), findsOneWidget);
+      expect(find.text('Low Rated'), findsNothing);
+    });
   });
 }
