@@ -24,7 +24,7 @@ class LocalNotificationService {
     // 1. Define the Android icon (Ensure this icon exists in android/app/src/main/res/drawable)
     // '@mipmap/ic_launcher' uses your app's default launcher icon.
     const AndroidInitializationSettings initializationSettingsAndroid = 
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@mipmap/launcher_icon');
 
     // 2. Define iOS initialization settings
     const DarwinInitializationSettings initializationSettingsDarwin = DarwinInitializationSettings(
