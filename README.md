@@ -306,7 +306,12 @@ For a more detailed retrospective, see [Sprint 2 Retrospective](smart_byte/docum
 
 For a more detailed retrospective, see [Sprint 3 Retrospective](smart_byte/documentation/Sprint3-Retrospective.md).
 
-### Sprint 4
+### Pitch
+Quantos de vocês já pegaram em algo da dispensa, abriram, experimentaram, e pensaram: "ewh, isto está estragado"! Foram ver, e estava fora de prazo. É um problema extremamente comum. Desperdiçamos dinheiro e prejudicamos o ambiente, simplesmente porque nos esquecemos do que temos em casa.
 
-### Final Release
+Foi para resolver exatamente isto que criámos o Smart Byte. Muito mais do que uma simples lista do que têm em casa, é o vosso gestor de dispensa inteligente.
 
+Com um rápido scan do código de barras enquanto fazem as compras, o produto entra na vossa despensa digital. Depois, monitorizamos tudo e enviamos notificações antes de os ingredientes se estragarem. Mas nós fomos mais longe: em vez de apenas avisar, a app sugere receitas deliciosas feitas à medida para aproveitar os alimentos que estão prestes a expirar.
+
+Com o Smart Byte, transformamos um problema num prato incrível. É menos desperdício no caixote do lixo e mais dinheiro na vossa carteira.
+Reduzam o desperdício. Poupem dinheiro. Comam bem. Bem-vindos ao Smart Byte. Muito obrigado!
