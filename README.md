@@ -306,6 +306,11 @@ For a more detailed retrospective, see [Sprint 2 Retrospective](smart_byte/docum
 
 For a more detailed retrospective, see [Sprint 3 Retrospective](smart_byte/documentation/Sprint3-Retrospective.md).
 
+### AI Tool Use
+
+Throughout the ptoject we used AI with many goals, whether to simply speed up the coding part, or to present different paths we could follow. 
+The prompts and models we used can be found in [this file](smart_byte/documentation/AI%20Tool%20Documentation.xlsx)
+
 ### Pitch
 Quantos de vocês já pegaram em algo da dispensa, abriram, experimentaram, e pensaram: "ewh, isto está estragado"! Foram ver, e estava fora de prazo. É um problema extremamente comum. Desperdiçamos dinheiro e prejudicamos o ambiente, simplesmente porque nos esquecemos do que temos em casa.
 
