@@ -226,8 +226,8 @@ A user story is considered **Done** when:
 
 1. Clone the repository:
    ```bash
-   git clone git@github.com:LEIC-ES-2025-26-2LEIC13/T3.git
-   cd T3/smart_byte
+   git clone git@github.com:MiguelMirandaRocha/FEUP-LEIC-ESOF.git
+   cd FEUP-LEIC-ESOF/smart_byte
    ```
 
 2. Install dependencies:
